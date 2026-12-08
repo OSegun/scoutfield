@@ -6,6 +6,9 @@ implementation can be checked against the method without reading the code.
 Values here mirror `configs/*.yaml`. **The YAML is the source of truth**; if the two
 disagree, the YAML is right and this file is stale. Keep them in step in the same change.
 
+Every component described here is scoutfield's own implementation; the components, their
+modules and the third-party libraries are listed in [`PROVENANCE.md`](PROVENANCE.md).
+
 ---
 
 ## 1. The instrument
@@ -23,12 +26,11 @@ T < 1   overconfident
 T > 1   underconfident
 ```
 
-**The sweep is applied relative to a fitted temperature.** The pilot's surrogate
-reported the exactly calibrated posterior at `T = 1` by construction. A real network's
-raw logits are not calibrated, so its ECE bottoms out at the fitted `T*`, not at 1.
-Sweeping the raw temperature would therefore put the calibrated point somewhere other
-than 1, and "T = 4" would denote a different manipulation in each phase. The effective
-divisor is `T* × T`, so sweep `T = 1` is the calibrated point exactly as in the pilot.
+**The sweep is applied relative to a fitted temperature.** A real network's raw logits
+are not calibrated, so its ECE bottoms out at the fitted `T*`, not at 1. Sweeping the raw
+temperature would put the calibrated point somewhere other than 1, and "T = 4" would
+denote a different manipulation for every network. The effective divisor is `T* × T`, so
+sweep `T = 1` is the calibrated point.
 `CNNClassifier` takes `reference_temperature = T*` and applies this internally; the
 `observe()` signature is unchanged.
 
@@ -36,7 +38,7 @@ divisor is `T* × T`, so sweep `T = 1` is the calibrated point exactly as in the
 A temperature fitted on laboratory validation data does not transfer to field imagery:
 under the PlantVillage-to-PlantDoc shift the network is overconfident at the
 lab-fitted point, so a grid centred there never reaches underconfidence, the half of
-the pilot's grid where most of its effect lay. Stage 02 therefore fits:
+the grid where the earlier pilot study (`PROVENANCE.md`) found most of its effect. Stage 02 therefore fits:
 
 | Reference | Fitted on | Used for |
 | --- | --- | --- |
@@ -44,7 +46,7 @@ the pilot's grid where most of its effect lay. Stage 02 therefore fits:
 | `shift_fitted` | PlantDoc `shift_fit` | the planner sweep, PPO training and the τ sweep (`reference_condition: shift_fitted` in `configs/sweep.yaml` and `configs/ppo_field32.yaml`) |
 
 Relative to `shift_fitted`, `T = 1` is calibrated on field imagery, so the grid
-`0.3 … 4` straddles it as the pilot's did. Stage 02 asserts this: on `shift_eval` the
+`0.3 … 4` straddles it. Stage 02 asserts this: on `shift_eval` the
 signed calibration error must be positive at every `T < 1` and negative at every
 `T > 1`, or the run stops.
 
@@ -78,7 +80,7 @@ exact, to floating-point equality of the arg-max.
 | Parameter | Value | Why this value |
 | --- | --- | --- |
 | Backbone | EfficientNet-B0, ImageNet-pretrained | smallest member of a family with strong transfer; fine-tunes in minutes on a free-tier GPU; exports cleanly to ONNX. The binding constraint is a weekly Kaggle quota, so a backbone needing a day of training is out of scope regardless of accuracy. |
-| Head | `Dropout(0.3) → Linear(1280, 1)` | one logit, decision boundary at 0, matching the pilot's scalar instrument exactly. Dropout must be a real `nn.Module` so it can be reactivated at inference for MC-dropout. |
+| Head | `Dropout(0.3) → Linear(1280, 1)` | one logit, decision boundary at 0, the scalar the temperature instrument divides. Dropout must be a real `nn.Module` so it can be reactivated at inference for MC-dropout. |
 | Output | single raw logit, no sigmoid in the model | the calibration code needs the raw logit; a sigmoid buried in the model is the most likely cause of the invariance failing. |
 | Image size | 224 | standard EfficientNet-B0 input; changing it changes the pretrained receptive field. |
 | Optimizer | AdamW, head 3e-4 / backbone 3e-5 | discriminative rates: a randomly initialised head at full LR against a pretrained backbone destroys pretrained features in the first steps. |
@@ -104,7 +106,7 @@ PlantDoc evaluation is where the calibration story becomes non-trivial.
 only shift measurement this project has.
 
 Both datasets are multi-class over (crop, condition) pairs and are collapsed to
-healthy / diseased to match the pilot's binary environment. Keep the fine-grained label
+healthy / diseased to match the binary environment. Keep the fine-grained label
 alongside the binary one: per-class calibration explains *why* the model is miscalibrated
 in a way an aggregate ECE cannot.
 
@@ -180,10 +182,10 @@ PlantVillage `test` split. Three reasons, in order of weight:
    ceiling on it, with near-zero calibration error. A false positive then essentially
    cannot occur at τ = 0.75, so the precision-for-recall trade this study exists to
    measure has no room to appear.
-3. **It keeps the two phases comparable.** The pilot pinned BASE_ACC at 0.816 from Ahmad et
-   al. (2023), the accuracy of a classifier in deployment rather than in the lab. The shift
-   accuracy is the matching operating point here, so a difference between the phases is
-   attributable to the classifier rather than to a change of operating point.
+3. **It is a deployment operating point.** Ahmad et al. (2023) report 0.816 as the
+   accuracy of plant-disease classifiers in deployment rather than in the lab, the value
+   the earlier pilot study fixed for its surrogate. The shift accuracy is the matching
+   operating point here, measured rather than assumed.
 
 The `test` split is therefore the **control** condition: it establishes that the
 temperature instrument works on a real network — accuracy invariant across the sweep —
@@ -196,16 +198,15 @@ condition, and its accuracy is not BASE_ACC.
 | --- | --- | --- |
 | Temperature fit | LBFGS on log-T, NLL; lab on PlantVillage `val`, shift on PlantDoc `shift_fit` | Guo et al. (2017) |
 | Shift split | `shift_fit_fraction` = 0.5, `shift_split_seed` = 0, stratified by binary label | the fit needs one scalar, the evaluation needs a pool per class; half each way |
-| Temperature sweep | 0.30, 0.50, 1.00, 2.00, 3.00, 4.00 | matches the pilot exactly, so the two phases are directly comparable |
+| Temperature sweep | 0.30, 0.50, 1.00, 2.00, 3.00, 4.00 | the grid of the earlier pilot study, so its ratios can be set beside these span by span |
 | Sweeps written | `val`, `test` relative to lab; `shift_eval` relative to shift; `shift_eval` relative to lab | the third is the planner condition, the fourth the lab-calibrated one |
-| ECE bins | 15, equal-width | matches the pilot's convention. Two ECE implementations with different binning give different numbers; comparing this phase's ECE to the pilot's 0.0037 / 0.1980 only means something if both were computed the same way — so import the pilot's implementation rather than rewriting it. |
+| ECE bins | 15, equal-width over [0, 1], half-open `(lo, hi]` | Two ECE implementations with different binning give different numbers, so one convention is fixed in `scoutfield/perception/metrics.py` and used by every metric there. |
 | MC-dropout samples | 30 | diminishing returns beyond ~30 for a single dropout layer |
 | Ensemble members | 5 | each member is a full stage 01 fine-tune, about 40 GPU-minutes on Kaggle's T4 (step 1 of run `r2026-11-13`), so four new members cost about 2.7 GPU-hours; more would take a large share of a weekly quota. Members must differ in initialisation *and* data order — ensembling checkpoints that differ only in data order understates real ensemble diversity. |
 
 Beyond ECE, report **signed** calibration error. ECE takes an absolute value and discards
-the sign, and the pilot's refuted hypothesis H2 is precisely a finding about direction
-mattering more than magnitude: overconfidence trades precision for recall, while
-underconfidence loses both.
+the sign, and the direction of miscalibration can matter more than its magnitude:
+overconfidence trades precision for recall, while underconfidence loses both.
 
 Every split, at its fitted temperature and at every `T` of the sweep, reports these
 metrics (`scoutfield/perception/metrics.py`, written to `calibration_sweep.json`):
@@ -213,19 +214,19 @@ metrics (`scoutfield/perception/metrics.py`, written to `calibration_sweep.json`
 | Metric | Definition | Why it is reported |
 | --- | --- | --- |
 | Accuracy | share of hard predictions that match the label | the instrument's invariant: identical at every `T` |
-| ECE | gap between confidence and accuracy in each of 15 equal-width bins, averaged with each bin weighted by its share of predictions; the pilot's implementation | the pilot's calibration measure, so the phases compare |
+| ECE | `Σ_b (n_b / n) × |conf_b − acc_b|` over the non-empty bins `b` of 15 equal-width, half-open `(lo, hi]` bins, with `n_b` predictions, mean confidence `conf_b` and accuracy `acc_b` (Guo et al., 2017) | the standard calibration measure |
 | Signed calibration error | the same weighted average without the absolute value, which equals mean confidence minus accuracy | keeps the direction ECE discards: positive is overconfident |
 | Maximum calibration error | largest gap in any bin | the worst region, which an average hides |
 | NLL | mean binary negative log-likelihood of the reported probability of disease | a proper scoring rule, the quantity the temperature fit minimises |
 | Brier score | mean squared difference between the reported probability of disease and the label | a proper scoring rule that, unlike NLL, stays bounded on confident mistakes |
 | Mean confidence | mean reported probability of the predicted class | shows which way `T` moved the classifier |
 
-Confidence, in ECE and its relatives, is the probability of the *predicted* class, as in
-the pilot.
+Confidence, in ECE and its relatives, is the probability of the *predicted* class,
+`max(p, 1 − p)`.
 
 ### Uncertainty methods
 
-Roadmap item 7 compares three ways for the classifier to state how sure it is, on one
+Stage 07 compares three ways for the classifier to state how sure it is, on one
 axis (`experiments/07_uncertainty.py`, `scoutfield/perception/uncertainty.py`, settings
 under `uncertainty` in `configs/perception.yaml`, stage `07_uncertainty`).
 
@@ -282,8 +283,8 @@ replacement, so an episode reuses a meaningful fraction of the healthy pool and 
 episodes are not fully independent in the logits they see.
 
 This is a bootstrap from the empirical logit distribution rather than draws from a
-generative model, and it is a departure from the pilot, whose Gaussian surrogate could
-supply unlimited independent draws. The trade is deliberate — the empirical distribution
+generative model, which a synthetic surrogate could supply without limit. The trade is
+deliberate — the empirical distribution
 is the real classifier's, including whatever asymmetry and heavy tails it has, which is
 the point of this phase — but it means confidence intervals over episodes understate
 variance slightly, and a result resting on differences smaller than the pool's granularity
@@ -294,51 +295,184 @@ should not be trusted. Report the pool sizes alongside any such result; they are
 
 ## 3. Environment
 
-`configs/ppo_field32.yaml`. Inherited from the pilot unless noted.
+`configs/ppo_field32.yaml`, section `env`. Code: `scoutfield/envs/`.
 
-| Parameter | Pilot | Here | Why the change |
-| --- | --- | --- | --- |
-| Grid | 12×12 | **32×32** | the pilot's budget permitted near-total coverage, so there was nothing for selectivity to buy and a fixed lawnmower sweep was near-optimal by construction |
-| Budget | 190.0 | **640.0** | 640 / (1.0 + 0.6) = 400 steps over 1024 cells → optimistic ceiling 0.391. Diagonal moves cost `translate × √2` and revisits are unavoidable, so measured coverage is lower. Verify empirically. |
-| Prior | 0.15 | 0.15 | unchanged |
-| Patch | 5×5 | 5×5 | unchanged |
-| τ (confirmation) | 0.75 | 0.75, **swept** | see the τ note below |
-| Observation | 5×5 patch + 3 scalars | **+ 8×8 global belief map** | an agent that cannot see past its neighbourhood cannot plan a route to a distant high-belief region; it can only hill-climb. Fixed 8×8 so obs dimension does not grow with field size. Downsample by **mean** pooling, not max — max lets one confident cell dominate a region and hides the uncertainty structure the planner exists to exploit. Pad with the prior, not zeros: zero asserts "certainly healthy", a claim with no evidence. |
-| Energy | `hover 1.0`, `translate 0.6` | unchanged | changing them would break comparability with the pilot |
-| Reward | `α=1.0, λ=6.0, μ=0.15` | unchanged | information gain + detection bonus − energy cost. Inherited from the pilot and held fixed for the whole run, so no result depends on reward tuning. |
-| Disease field | Neyman–Scott cluster process | unchanged | field epidemiology reports aggregated, not uniform, patterns (Heck et al., 2021). `sigma` is the aggregation dial, and aggregation is *measured* via the Morisita index rather than asserted. |
-| `n_parents` | 3 | **18** | holds prevalence constant across the scale change — see below |
-| `offspring_mean` | 14 | 14 | unchanged |
+### One episode
 
-**Prevalence is held constant across the scale change, and this is not cosmetic.** The
-Neyman–Scott parameters generate an absolute *count* of diseased cells, not a density.
-Inheriting the pilot's `n_parents = 3` at 32×32 would drop prevalence to a small fraction
-of the pilot's, a change arriving silently alongside the grid change, so that two things
-move at once and neither result is attributable. `n_parents = 18` holds the pilot's
-prevalence (0.1697); `tests/test_env_parity.py`
-(`test_scaled_field_holds_the_pilot_prevalence`) measures it over 30 seeds on every test
-run.
+1. A disease field is drawn. Every cell's belief is set to the prior.
+2. The drone starts at the start cell and looks once at it, at no cost. This look is
+   step 0.
+3. Each step the planner chooses one of eight moves. The drone pays for the move and one
+   look, arrives, and looks at the cell under it.
+4. The look updates that cell's belief. If the belief reaches τ, the cell is called
+   diseased.
+5. The episode ends as soon as the remaining energy cannot pay for the dearest move.
 
-Note 18, not the 21 that naive area scaling (1024 / 144 = 7.1×) suggests: clusters overlap
-more at higher density, so the value is measured rather than derived.
+### Parameters
 
-This matters because prevalence moves planner performance on its own: a prevalence
-change can reorder the planners, and would then be reported as a calibration effect.
+| Parameter | Value | Why this value |
+| --- | --- | --- |
+| Grid | 32 × 32 | large enough that the budget below reaches well under half the field, so a planner has to choose where not to go |
+| Start | `centre`, cell (16, 16) | one fixed opening position for every planner; a config value (`start`) |
+| Prior | 0.15 | every cell's belief at the start, close to the field's measured prevalence |
+| Budget | 640 energy units | 640 / (1.0 + 0.6) = 400 straight steps over 1024 cells: an optimistic coverage ceiling of 0.391 |
+| Look cost (`energy.hover`) | 1.0 | one look: hovering and capturing an image |
+| Flight cost (`energy.translate`) | 0.6 per cell | a diagonal step costs `0.6 × √2` |
+| τ (confirmation) | 0.75, **swept** | see *"The τ caveat"* below |
+| Belief clip (`belief_eps`) | 1e-6 | keeps belief, and a reported probability before its log-odds are taken, strictly inside (0, 1) |
+| Patch | 5 × 5 | the local view in the observation |
+| Global map | 8 × 8 | fixed size, so the observation does not grow with the field |
+| Reward weights | `alpha` 1.0, `lam` 6.0, `mu` 0.15 | see *"Reward"* below |
 
-**Coverage ceiling, verified empirically rather than assumed:** the analytic bound for
-32×32 at budget 640 is 0.3906. Measured Lawnmower coverage is read from
-`results/summary.json` and must sit at or just below that bound for the intended ≤40%
-regime to hold.
+**Energy is in abstract units, not joules.** The look and flight costs are chosen values
+with no physical source: a look costs more than a cell of flight, and a full sweep of the
+field costs far more than the budget. There is no reserve for a return to base; the
+budget is spent on scouting alone. The metric name `detections_per_joule` in the code is
+kept for continuity and means **detections per abstract energy unit**.
 
-**Belief update.** Bayesian, via likelihood ratio. This is what makes miscalibration a
-*systematic bias in belief dynamics* rather than additive noise — and that mechanism is
-the project's contribution, not an implementation detail.
+### Moves and costs
 
-**Termination.** Episodes end when the energy budget cannot fund another move. That is a
-genuine terminal state: there is no future return to bootstrap. In the Gymnasium wrapper
-it is `terminated=True, truncated=False`. Getting this backwards makes SB3 bootstrap a
-value that does not exist — a bug that still trains, still improves, and quietly caps
-final performance.
+Eight unit moves, indices 0 to 7 in compass order: N, NE, E, SE, S, SW, W, NW
+(`scoutfield/envs/energy.py`). There is no stay action.
+
+```
+cost of a step = hover + translate × distance        distance = 1 or √2
+```
+
+**A move off the grid is refused.** The drone keeps its position, pays the look cost only
+(1.0), and looks again at the same cell.
+
+**Stopping rule.** The episode ends when the remaining energy is no more than the cost of
+the dearest move, `hover + translate × √2` = 1.8485. The budget can therefore never be
+overdrawn. There is no step cap: energy alone ends an episode.
+
+### Disease field
+
+A Neyman–Scott cluster process (Heck et al., 2021: field epidemiology reports
+aggregated, not uniform, disease) in `scoutfield/envs/disease_field.py`:
+
+1. Draw the number of parent foci from Poisson(`n_parents`) and place each uniformly at
+   random in the continuous square [0, 32) × [0, 32).
+2. Give each parent Poisson(`offspring_mean`) offspring, each displaced from its parent
+   by a Gaussian with standard deviation σ (`cluster_sigma`) cells in each direction.
+3. Map each offspring to a cell by flooring its coordinates. Offspring that land off the
+   grid are discarded. A cell is diseased if at least one offspring lands in it; a
+   parent's own cell is diseased only if an offspring lands there.
+
+| Parameter | Value | Why this value |
+| --- | --- | --- |
+| `n_parents` | 18 | the parameters generate an absolute count of diseased cells, not a density, so prevalence is measured at this grid size: mean 0.17 over 30 seeds at σ 1.5 (`tests/test_disease_field.py` holds it in [0.15, 0.19]) |
+| `offspring_mean` | 14 | cluster size |
+| `cluster_sigma` | 1.5; swept over 0.75, 1.5, 3.0 (`cluster_sigmas` in `configs/sweep.yaml`) | the aggregation dial: smaller σ, tighter clusters |
+
+Prevalence matters because it moves planner performance on its own: a prevalence change
+can reorder the planners, and would then be read as a calibration effect.
+
+**Aggregation is measured, not asserted.** The Morisita index (Morisita, 1962) is
+computed over 4 × 4-cell quadrats (`morisita_quadrat` in `configs/sweep.yaml`):
+
+```
+I = Q × Σ x_q (x_q − 1) / (N (N − 1))
+```
+
+where `Q` is the number of quadrats, `x_q` the diseased cells in quadrat `q`, and `N` the
+diseased cells in the field. It is undefined (NaN) when `N < 2`. A field of independent
+cells scores about 15/16 with 16-cell quadrats, because a binary cell holds at most one
+case; clustered fields score above that, and higher as σ shrinks.
+
+**A new field every episode.** The first `reset` of an environment uses the field it was
+built with; every later `reset` draws a new field from the same generator. The sweep
+builds one environment per episode; PPO training keeps one environment per worker, so
+it meets a new field every episode.
+
+### Observation and belief
+
+**Only the cell under the drone is observed.** A look passes that cell's true label to
+the classifier, which returns the probability of disease for a held-out image of that
+class (`scoutfield/perception/adapter.py`).
+
+**Simulation assumption: every look is an independent image.** A revisit draws a new
+image of the cell's class from the logit pool. A real camera revisiting a cell would see
+much the same scene again, so repeated looks here are more independent than they would
+be in a field. Planners that revisit cells may therefore look more robust here than they
+would be in a real field.
+
+**Belief update.** Bayesian, in odds form (`scoutfield/envs/belief.py`):
+
+```
+odds(b′) = odds(b) × [p / (1 − p)] / [π / (1 − π)]        odds(x) = x / (1 − x)
+```
+
+with `b` the cell's belief before the look, `p` the reported probability, clipped to
+[1e-6, 1 − 1e-6], and `π` the prior 0.15. Dividing out the prior odds means a report of
+`p = π` carries no evidence, and from the prior one report gives a belief equal to the
+report. The new belief is clipped to [1e-6, 1 − 1e-6]. A miscalibrated `p` therefore
+biases belief in one direction, rather than adding noise: that mechanism is the project's
+contribution, not an implementation detail.
+
+**Confirmation.** A cell is called diseased when its belief is at least τ (`b ≥ τ`).
+Only the cell under the drone can be called. A call is permanent: a called cell is never
+called again. True positives and false alarms are kept apart.
+
+**Observation vector** (206 values with the global map, 78 without):
+
+| Part | Values | Detail |
+| --- | --- | --- |
+| Local patch | 75 | 5 × 5 cells around the drone, three channels in this order: belief; binary entropy of the belief in bits (0 to 1); visits squashed as `v / (1 + v)`. Flattened channel by channel. Patch cells off the grid are 0 in every channel. |
+| Scalars | 3 | remaining energy as a fraction of the budget; row and column, each divided by `n − 1` |
+| Global belief map | 64 | belief mean-pooled to 8 × 8. Mean, not max: max lets one confident cell dominate a region and hides the uncertainty structure the planner exists to use. A grid that does not divide by 8 is padded with the prior, not 0: 0 asserts "certainly healthy", a claim with no evidence. |
+| Global position map | 64 | 1 in the 8 × 8 block holding the drone, 0 elsewhere |
+
+`env.observation.global_belief_map: false` drops the two maps, so their contribution can
+be measured.
+
+### Reward
+
+Used for PPO training only; the hand-written planners do not read it.
+
+```
+reward = alpha × (drop in total map entropy, in bits) + lam × (new true detections) − mu × (energy cost of the step)
+```
+
+| Weight | Value | Purpose |
+| --- | --- | --- |
+| `alpha` | 1.0 | rewards information: the entropy of every cell's belief, summed over the map, before the step minus after it |
+| `lam` | 6.0 | rewards each new true positive; a false alarm earns nothing |
+| `mu` | 0.15 | charges the energy the step cost, so wasted flight is penalised |
+
+The weights are chosen values, held fixed for the whole run so that no result depends on
+reward tuning.
+
+### Metrics reported by the environment
+
+| Key | Definition |
+| --- | --- |
+| `recall` | true positives / every diseased cell in the field; NaN on a field with no disease, and left out of every average |
+| `precision` | true positives / all calls; 0 when nothing was called, flagged by `precision_defined` |
+| `detections_per_joule` | true positives / energy spent: detections per abstract energy unit |
+| `false_alarms` | calls on healthy cells |
+| `coverage` | cells looked at least once / all cells |
+| `time_to_first_detection` | the step of the first true positive; NaN when there is none, and left out of every average |
+
+**Coverage ceiling.** The analytic bound for 32 × 32 at budget 640 is 0.3906, reached only
+if every step is a straight move to a new cell. A Lawnmower episode from the centre
+reaches it exactly: 399 straight steps of 1.6, leaving 1.6, which cannot pay for a
+diagonal, and 400 distinct cells with the start.
+
+**Termination.** Running out of energy is a genuine terminal state: there is no future
+return to bootstrap. The Gymnasium wrapper reports it as `terminated=True,
+truncated=False`. Getting this backwards makes SB3 bootstrap a value that does not exist,
+a bug that still trains, still improves, and quietly caps final performance.
+
+### Seeding
+
+A run is reproducible from `(agent, seed, T, τ, σ)`. The field's generator is a child
+stream spawned from one `numpy.random.SeedSequence([seed, round(1000 × σ)])`
+(`scoutfield/utils/seeding.py`); the classifier's image draws and the planner each use a
+generator seeded with `seed`. `T` and τ enter no seed, so at one seed every temperature
+and threshold meets the same fields (common random numbers), and differences come from
+the manipulation rather than from luck. No unseeded generator, clock or process id
+enters the field, the environment or the planners; `tests/test_independence.py` checks.
 
 ### The τ caveat
 
@@ -347,8 +481,8 @@ exceeds τ; temperature scaling moves reported confidence, so it moves how often
 crosses any fixed threshold. Raising `T` pushes probabilities toward 0.5 and makes
 crossing τ = 0.75 rarer; lowering it makes crossing commoner.
 
-Some portion of the pilot's 13.4× collapse is therefore attributable to the threshold
-rather than to miscalibration, and the same holds for any ratio measured here.
+Part of any degradation ratio is therefore an effect of the threshold rather than of
+miscalibration.
 `experiments/05_tau_sensitivity.py` measures the underconfident-span ratio (`T` 1 → 4)
 over τ ∈ {0.55, 0.60, 0.65, 0.70, 0.75, 0.85, 0.90} (`tau_sensitivity.tau_grid` in
 `configs/sweep.yaml`). Baselines run every cluster scale. PPO runs the reduced grid
@@ -362,16 +496,19 @@ measured dependence is in `docs/RESULTS.md`, section *"4. τ sensitivity"*.
 
 ## 4. Planners
 
-| Planner | Source | Role |
-| --- | --- | --- |
-| Lawnmower | pilot, imported | fixed boustrophedon sweep; the baseline that beat everything in the pilot |
-| Random | pilot, imported | uniform random move; the pilot ships no Spiral agent |
-| GreedyEntropy | pilot, imported | one-step myopic information gain; the pilot's robust performer (1.84× degradation, `T` 0.3 → 4) |
-| PPO | here | Stable-Baselines3, `MlpPolicy`, `[256, 256]` |
-| Oracle | here | sees true labels; defines regret |
+Every planner implements one interface, `act(obs, env) -> int`, with an optional
+`reset(env)` (`scoutfield/planners/base.py`), and every planner runs in the same
+environment, sees the same observation and pays the same energy.
 
-Baselines are **imported unchanged** from the pilot. Reimplementing them would mean
-comparing against this project's version of the baseline rather than the published one.
+| Planner | Module | Rule |
+| --- | --- | --- |
+| Lawnmower | `baselines.py` | a fixed boustrophedon sweep that ignores what it observes. Waypoints are every cell, row by row along the column axis: row 0 west to east, row 1 east to west, and so on. It starts at the waypoint nearest the start cell (the first in sweep order on a tie), moves one cell at a time towards the next waypoint, and on reaching the last turns round and follows the sweep backwards until the energy runs out. |
+| GreedyEntropy | `baselines.py` | moves to the on-grid neighbour with the highest `H(b) − 0.05 × visits`, where `H(b)` is the binary entropy of the neighbour's belief in bits and `visits` its looks so far (`planners.greedy_entropy.visit_penalty` in `configs/sweep.yaml`). Not divided by move cost. Exact ties are broken uniformly at random. |
+| Random | `baselines.py` | a uniformly random move among all eight, including moves off the grid, which are refused and cost a look |
+| PPO | `ppo.py` | Stable-Baselines3, `MlpPolicy`, `[256, 256]` |
+| Oracle | `oracle.py` | a greedy clairvoyant reference: sees the true labels; defines regret |
+
+Each hand-written planner takes a generator seeded with the evaluation seed.
 
 ### PPO
 
@@ -390,10 +527,11 @@ comparing against this project's version of the baseline rather than the publish
 
 ### Oracle, and the honesty about it
 
-Optimal routing under an energy budget is a variant of the orienteering problem and is
-NP-hard, so a genuinely optimal oracle is out of reach at 32×32. The implemented oracle is
-greedy nearest-diseased-cell, which is a **lower bound** on the true ceiling and must be
-labelled as such wherever it appears. Overstating it as "optimal" would understate every
+The oracle is a **greedy clairvoyant reference, not a globally optimal planner.** It sees
+the true labels and flies to the nearest diseased cell it has not called. Optimal routing
+under an energy budget is a variant of the orienteering problem and is NP-hard, so a
+genuinely optimal oracle is out of reach at 32×32. The greedy oracle is a **lower bound**
+on the true ceiling and is labelled as such wherever it appears. Overstating it as "optimal" would understate every
 planner's regret — the flattering direction, and reason enough to be careful.
 
 The oracle still confirms detections *through the classifier*, so it inherits the same
@@ -422,7 +560,7 @@ Declared 13 November 2026, before the full re-run.
 
 | Metric | Role | Definition, per episode, then averaged over a run's episodes |
 | --- | --- | --- |
-| Detections per joule | **primary**, as in the pilot | confirmed true positives / energy spent |
+| Detections per joule | **primary** | confirmed true positives / energy spent, in abstract energy units |
 | F1 | secondary | 2 × precision × recall / (precision + recall); 0 when both are 0 |
 | False alarms per joule | secondary | confirmed false positives / energy spent |
 
@@ -445,17 +583,18 @@ probability that a run at the lower temperature beats a run at the higher:
 | overconfident | 0.3 → 1 | 1.23× | 1.59× |
 | underconfident | 1 → 4 | 10.86× | 1.16× |
 
-The pilot values are from `scoutplan/results/summary.json` at `v1.0.0` (`dpj_iqm`). Most of
-the pilot's collapse lies on the underconfident half, so a comparison between the phases is
-like-for-like only span by span.
+The pilot values are from the earlier pilot study, read from `scoutplan/results/summary.json`
+at `v1.0.0` (`dpj_iqm`; see `PROVENANCE.md`). Most of the pilot's collapse lies on the
+underconfident half, so a comparison between the two studies is like-for-like only span by
+span.
 
 ### Pre-registered predictions
 
 Recorded 13 November 2026, before the run that tests them. Each is judged on the
 `shift_eval` pool, relative to the shift-fitted temperature, at τ = 0.75, from the
 detections-per-joule IQM in `summary.json` (`degradation` for P1–P3, `cells` for P4,
-`conditions` for P5). The decision rule for each is fixed here, and each will be reported
-as held or not held, whichever it turns out to be.
+`conditions` for P5). The decision rule for each is fixed here, and each is reported as
+held or not held in `docs/RESULTS.md`, section *"5. Pre-registered predictions"*.
 
 | | Prediction | Pilot value | Held if |
 | --- | --- | --- | --- |
@@ -547,7 +686,7 @@ under `demo`; the conditions it reproduces are read from the sweep's own configu
 | Image preprocessing | NumPy and Pillow, held equal to the training code's evaluation transform by a test |
 | Plan panel observations | the stored PlantDoc `shift_eval` logit pool, scaled by the shift-fitted temperature times T |
 | Field, energy, τ grid | `configs/ppo_field32.yaml` and `configs/sweep.yaml`, read, not repeated |
-| Planners | Lawnmower and GreedyEntropy from the pilot; PPO through its exported policy |
+| Planners | Lawnmower and GreedyEntropy (`scoutfield/planners/baselines.py`); PPO through its exported policy |
 | Default seed | chosen by `experiments/08_choose_demo_seed.py`: among 30 candidates, the seed whose single episodes at T = 1 and T = 4 are closest, in mean relative difference, to the sweep's IQM for the three planners |
 | Sample images | chosen by rule from the stage 02 pools: correct images at evenly spaced quantiles of confidence and the most confident mistakes |
 | Compare panel | the run's `summary.json`, the same file `docs/RESULTS.md` quotes |
@@ -621,6 +760,8 @@ The run's final CSV, JSON and figure files are also copied into `results/` and
 - Lakshminarayanan, B., Pritzel, A., & Blundell, C. (2017). Simple and scalable
   predictive uncertainty estimation using deep ensembles. *NIPS 2017*.
   https://arxiv.org/abs/1612.01474
+- Morisita, M. (1962). Iσ-index, a measure of dispersion of individuals. *Researches on
+  Population Ecology, 4*(1), 1–7. https://doi.org/10.1007/BF02533903
 - Schulman, J., Wolski, F., Dhariwal, P., Radford, A., & Klimov, O. (2017). Proximal
   policy optimization algorithms. *arXiv:1707.06347*.
 - Singh, D., Jain, N., Jain, P., Kayal, P., Kumawat, S., & Batra, N. (2020). PlantDoc: A
@@ -628,5 +769,3 @@ The run's final CSV, JSON and figure files are also copied into `results/` and
   25th COMAD*, 249–253. https://doi.org/10.1145/3371158.3371196
 - Tan, M., & Le, Q. (2019). EfficientNet: Rethinking model scaling for convolutional
   neural networks. *ICML 36*.
-
-The pilot's full reference list (58 entries) is in the companion repository.

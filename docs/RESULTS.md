@@ -19,7 +19,7 @@ point. Below 1 the classifier is sharpened (overconfident); above 1 it is soften
 
 ## 1. Perception
 
-Roadmap items 1 and 3. Source: `results/perception_summary.json`,
+Source: `results/perception_summary.json`,
 `results/calibration_sweep.json`. EfficientNet-B0, best epoch 7.
 
 | Metric | PlantVillage `test`, lab-fitted | PlantDoc `shift_eval`, shift-fitted | PlantDoc `shift_eval`, lab-fitted |
@@ -97,7 +97,7 @@ together. No PlantDoc file is byte-identical to a PlantVillage file.
 
 ## 2. Environment
 
-Roadmap item 4. Source: `configs/ppo_field32.yaml`, `results/summary.json`
+Source: `configs/ppo_field32.yaml`, `results/summary.json`
 (`environment`, `cells`). 32 × 32 field, energy budget 640.
 
 | Quantity | Value |
@@ -123,7 +123,7 @@ it falls towards 1 as `sigma` widens the clusters.
 
 ## 3. Planners
 
-Roadmap items 5 and 8. Source: `results/summary.json`, `results/sweep_results.csv`.
+Source: `results/summary.json`, `results/sweep_results.csv`.
 735 runs on the `shift_eval` pool at τ = 0.75, 20 episodes each. IQM with 95% stratified
 bootstrap CI over 5 evaluation seeds and 3 cluster scales; 15 runs per cell for each
 baseline and 45 for PPO, whose three independently trained policies are each evaluated
@@ -252,7 +252,7 @@ The two detections-per-joule intervals overlap.
 
 ## 4. τ sensitivity
 
-Roadmap item 6. Source: `results/tau_sensitivity.csv`,
+Source: `results/tau_sensitivity.csv`,
 `results/tau_sensitivity_summary.json`.
 
 Effect size is the detections-per-joule ratio between `T` = 1 and `T` = 4 (the
@@ -298,8 +298,9 @@ overlap; for GreedyEntropy the intervals do not overlap.
 
 ## 6. Comparison with the pilot, on matched spans
 
-The pilot (`scoutplan@v1.0.0`, `results/summary.json` in that repository) used a
-temperature-scaled surrogate classifier on a 12 × 12 field. The same three spans are
+The earlier pilot study (`scoutplan` `v1.0.0`, `results/summary.json` in that
+repository; see `docs/PROVENANCE.md`) used a temperature-scaled surrogate classifier on a
+12 × 12 field. The same three spans are
 compared here; the magnitudes are not expected to match.
 
 | Planner | Span | Pilot | This run |
@@ -315,7 +316,7 @@ compared here; the magnitudes are not expected to match.
 
 ## 7. Uncertainty methods
 
-Roadmap item 7. Read from `results/uncertainty_comparison.json` and
+Read from `results/uncertainty_comparison.json` and
 `results/member1_summary.json` to `results/member4_summary.json`; the method is in
 `docs/METHOD.md`, section *"2. Perception"*, subsection *"Uncertainty methods"*. Three
 methods are compared on the same images: temperature scaling (the stage 01 classifier),
@@ -390,7 +391,7 @@ dropout off, so MC-dropout is not available in the demonstration.
 
 ## 8. Deployment
 
-Roadmap item 9. Read from `results/export_record.json` and
+Read from `results/export_record.json` and
 `results/deployment_latency.json`; the method is in `docs/METHOD.md`, section
 *"6. Deployment"*.
 
@@ -443,8 +444,8 @@ All in `figures/`, drawn by `experiments/make_figures.py` from the files above.
 
 ## 10. What the pilot measured
 
-For comparison. These are real, from 195 executed runs in the companion repository
-(`scoutplan@v1.0.0`) — not from this repo.
+For comparison. These are from 195 executed runs of the earlier pilot study
+(`scoutplan` `v1.0.0`; `docs/PROVENANCE.md`), not from this repository.
 
 | Finding | Value |
 | --- | --- |
@@ -458,4 +459,4 @@ For comparison. These are real, from 195 executed runs in the companion reposito
 Two hypotheses refuted: the advantage did not grow with spatial clustering, and
 performance was **not** monotone in ECE — direction governs, not magnitude. The learned
 planner lost to the lawnmower baseline at every temperature. All of that was reported
-rather than hidden, and the same standard applies to whatever this repository finds.
+rather than hidden; this repository reports its own results to the same standard.

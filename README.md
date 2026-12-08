@@ -1,9 +1,10 @@
 # scoutfield
 
-**Does a classifier's miscalibration change where a drone should fly?** The implementation
-phase of a completed pilot study — replacing the pilot's synthetic confidence instrument
-with a fine-tuned EfficientNet-B0 and its REINFORCE agent with PPO, to find out whether the
-pilot's effect was real or an artefact of the surrogate.
+**Does a classifier's miscalibration change where a drone should fly?** scoutfield answers
+with a fine-tuned EfficientNet-B0 crop-disease classifier, temperature scaling at fixed
+accuracy, and a PPO planner on a simulated 32 × 32 field under an energy budget. It asks
+the question an earlier pilot study asked with a synthetic classifier, and is independent
+software: see [`docs/PROVENANCE.md`](docs/PROVENANCE.md).
 
 | | |
 | --- | --- |
@@ -15,10 +16,9 @@ pilot's effect was real or an artefact of the surrogate.
 [![tests](https://github.com/OSegun/scoutfield/actions/workflows/ci.yml/badge.svg)](https://github.com/OSegun/scoutfield/actions/workflows/ci.yml)
 [![python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![pilot](https://img.shields.io/badge/pilot-scoutplan%20v1.0.0-2C5F2D)](https://github.com/OSegun/scoutplan)
 
-> **Status: complete for run `r2026-11-13`.** Every roadmap item is done: the pipeline is
-> built and has run end to end, and the results are reported in
+> **Status: complete for run `r2026-11-13`.** Every stage of the pipeline has run end to
+> end, and the results are reported in
 > [`docs/RESULTS.md`](docs/RESULTS.md).
 > The classifier's ONNX latency is measured on a laptop; temperature scaling, MC-dropout
 > and a deep ensemble are compared on field images. Nothing here has been peer-reviewed.
@@ -26,10 +26,6 @@ pilot's effect was real or an artefact of the surrogate.
 > **Live demonstration: <https://scoutfield.streamlit.app/>** (Streamlit Community Cloud).
 > It sleeps after 12 hours without visitors; the first visit after that wakes it, which
 > takes up to a minute.
->
-> The **completed** work is the pilot study: 195 executed runs and 8 figures, frozen in the
-> companion repository [**scoutplan**](https://github.com/OSegun/scoutplan)
-> and pinned here at `v1.0.0`. This repository extends it; it does not replace it.
 
 ---
 
@@ -48,19 +44,19 @@ while confidence does.** Sweep `T`, hold accuracy fixed, and any change in plann
 performance is attributable to calibration alone. That is the whole experimental design,
 and it needs no budget.
 
-## Where this repository stands
+## What the repository contains
 
-| Roadmap item | State |
+| Part | What it is |
 | --- | --- |
-| 1. Fine-tune EfficientNet-B0; hold out PlantDoc | implemented |
-| 2. `CNNClassifier` behind the pilot's `observe()` | implemented; contract tests pass with the CNN swapped in |
-| 3. Temperature sweep on the real classifier | implemented |
-| 4. `FieldScoutEnv`: 32×32, ≤40% coverage | implemented |
-| 5. PPO to convergence | implemented |
-| 6. τ sensitivity | implemented |
-| 7. MC-dropout, deep ensembles, reliability diagrams | implemented: temperature scaling, MC-dropout and a five-member deep ensemble compared on PlantDoc `shift_eval`, raw and with each method's fitted temperature (Figure 16); calibration only, not flown by the planners |
-| 8. Oracle planner; regret | implemented |
-| 9. ONNX export, latency, deployed interface | implemented: classifier and PPO policy exported and verified; latency measured on a laptop CPU; demonstration live on Streamlit Community Cloud at <https://scoutfield.streamlit.app/> and runs offline on a laptop. A Google Cloud Run copy is optional and not deployed; its container is defined in `Dockerfile` |
+| Classifier | EfficientNet-B0 fine-tuned on PlantVillage, with PlantDoc held out as field images |
+| `CNNClassifier` | the classifier behind one method, `observe(true_label)`, the environment's only contact with perception |
+| Temperature sweep | calibration varied at fixed accuracy on the real classifier |
+| `FieldScoutEnv` | a 32×32 simulated field whose energy budget caps coverage near 39% |
+| PPO | a learned planner, trained to a flat learning curve on three seeds |
+| τ sensitivity | every degradation ratio measured across a grid of confirmation thresholds |
+| Uncertainty methods | temperature scaling, MC-dropout and a five-member deep ensemble compared on PlantDoc `shift_eval`, raw and with each method's fitted temperature (Figure 16); calibration only, not flown by the planners |
+| Oracle and regret | a greedy clairvoyant reference and each planner's gap to it |
+| Deployment | classifier and PPO policy exported and verified; latency measured on a laptop CPU; demonstration live on Streamlit Community Cloud at <https://scoutfield.streamlit.app/> and runs offline on a laptop. A Google Cloud Run copy is optional and not deployed; its container is defined in `Dockerfile` |
 
 Results are in [`docs/RESULTS.md`](docs/RESULTS.md). Every number there is read from the
 files in `results/`, which are copies of one run's outputs; if the two disagree, the
@@ -73,8 +69,8 @@ document is wrong.
 Run `r2026-11-13`: 735 evaluation runs and a 2610-run τ sweep, on PlantDoc field images
 the classifier was never trained on, with `T` relative to the temperature fitted on field
 images. Detections per joule degrades by the ratios below across three spans of `T`
-(IQM, 95% stratified bootstrap CI). The pilot's values for the same spans are beside
-them.
+(IQM, 95% stratified bootstrap CI). The earlier pilot study's values for the same spans
+are beside them (related work, below).
 
 | Planner | Full, `T` 0.3 → 4 | Overconfident, `T` 0.3 → 1 | Underconfident, `T` 1 → 4 |
 | --- | --- | --- | --- |
@@ -108,27 +104,23 @@ the revision the results were taken from:
 
 ---
 
-## What the pilot measured
+## Related work
 
-The pilot's results, from 195 executed runs, read from `results/summary.json` in
-[scoutplan](https://github.com/OSegun/scoutplan) at `v1.0.0`. Detections per joule, IQM.
-
-| Pilot finding | Span | Value |
-| --- | --- | --- |
-| Lawnmower detections/joule | `T` = 0.3 → `T` = 4 | 0.0781 → 0.0058 = 13.4× |
-| GreedyEntropy degradation | `T` = 0.3 → `T` = 4 | 1.84× |
-| Ranking reversal | at `T` = 4 | GreedyEntropy beats Lawnmower 7.3× |
-
-The pilot measured that magnitude at a single confirmation threshold, τ = 0.75, and its
-own threats-to-validity section required a τ sensitivity analysis before quoting it as a
-general effect size. This repository runs that analysis.
+[scoutplan](https://github.com/OSegun/scoutplan) `v1.0.0` is an earlier pilot study by the
+same author. It asks the same question with a synthetic, temperature-scaled classifier on
+a 12 × 12 field, a REINFORCE agent and three hand-written planners, over 195 runs, and
+reports Lawnmower's detections per energy unit falling 13.4× from `T` = 0.3 to `T` = 4 at
+τ = 0.75. scoutfield uses none of its code. What the pilot did, which of its results are
+compared here and where they are read from are in
+[`docs/PROVENANCE.md`](docs/PROVENANCE.md); the comparison itself is in `docs/RESULTS.md`,
+section *"6. Comparison with the pilot, on matched spans"*.
 
 ### Known limitations
 
 Stated here rather than left for a reviewer to find.
 
-- **The headline table pools three cluster scales.** The pilot found planner performance
-  varies strongly with σ. Aggregating over σ is a deliberate choice for the temperature
+- **The headline table pools three cluster scales.** Planner performance can vary
+  strongly with σ. Aggregating over σ is a deliberate choice for the temperature
   comparison, not a claim that σ does not matter.
 - **No single effect size exists without its threshold.** The degradation depends
   strongly on the confirmation threshold τ, and differently for each planner; every ratio
@@ -145,7 +137,7 @@ Stated here rather than left for a reviewer to find.
   measured on a laptop CPU, stated in `docs/RESULTS.md`, section *"8. Deployment"*; no
   drone or embedded computer was measured, and latency says nothing about the model's
   field behaviour.
-- **No drone flew.** The field is simulated throughout, as in the pilot.
+- **No drone flew.** The field is simulated throughout.
 
 ---
 
@@ -159,8 +151,7 @@ make install-dev
 make test
 ```
 
-`make test` runs the contract tests against the pinned pilot. If they fail on a fresh
-clone, the installed pilot is not the pinned `v1.0.0`.
+`make test` runs the test suite. It needs no network, no dataset and no trained model.
 
 ## Usage
 
@@ -216,64 +207,39 @@ Reproducing any specific number: [`docs/REPRODUCING.md`](docs/REPRODUCING.md).
 ## Architecture
 
 ```
-                 scoutplan @ v1.0.0  (frozen pilot, pip-installed)
-                 ┌────────────────────────────────────┐
-                 │ field.py    Neyman-Scott field      │
-                 │ env.py      ScoutEnv, Bayesian      │
-                 │             belief, energy model    │
-                 │ agents.py   Lawnmower, Random,      │
-                 │             GreedyEntropy, REINFORCE│
-                 │ perception.py  CalibratedClassifier │
-                 └──────────────┬─────────────────────┘
-                                │ imported, never copied
-                 ┌──────────────▼─────────────────────┐
-                 │ scoutfield                          │
-                 │  perception/  EfficientNet-B0,      │
-                 │               temperature scaling   │
-                 │               MC-dropout, ensembles │
-                 │               (stage 07)            │
-                 │  envs/        FieldScoutEnv(ScoutEnv)│
-                 │  planners/    PPO (SB3), oracle     │
-                 │  analysis/    IQM + bootstrap CIs   │
-                 │  app/         ONNX, latency, UI     │
-                 └─────────────────────────────────────┘
+  configs/*.yaml                    every parameter, read at run time
+        │
+  ┌─────▼──────────────────────────────────────────────────────────┐
+  │ scoutfield                                                     │
+  │  perception/  EfficientNet-B0, temperature scaling,            │
+  │               MC-dropout and ensembles (stage 07),             │
+  │               CNNClassifier.observe(true_label)                │
+  │  envs/        disease field, belief update, energy model,      │
+  │               FieldScoutEnv, Gymnasium adapter                 │
+  │  planners/    Lawnmower, GreedyEntropy, Random, oracle, PPO    │
+  │  analysis/    IQM and stratified bootstrap intervals           │
+  │  app/         ONNX export, latency, demonstration              │
+  └─────┬──────────────────────────────────────────────────────────┘
+        │
+  experiments/01 … 08              one driver per stage, reading and
+                                   writing the artefact store
 ```
 
 ### The one interface that matters
 
-The pilot's environment talks to perception through exactly one method:
+The environment talks to perception through exactly one method:
 
 ```python
-CalibratedClassifier.observe(true_label: int) -> tuple[float, int]
-#                                                (probability, hard_prediction)
+CNNClassifier.observe(true_label: int) -> tuple[float, int]
+#                                        (probability, hard_prediction)
 ```
 
-`scoutfield.perception.CNNClassifier` satisfies that same signature while backing it with
-a real network. Everything downstream — belief update, energy accounting, reward, the four
-baseline planners — is untouched. That is deliberate: if the result changes, the classifier
-is the only thing that changed, so the comparison is clean. It is also what licenses
-comparing this phase's results with the pilot's.
-`tests/test_pilot_contract.py` fails if the signature drifts.
-
-### Depend, don't fork
-
-```
-scoutplan @ git+https://github.com/OSegun/scoutplan.git@v1.0.0
-```
-
-Two rules follow, and both are load-bearing:
-
-- **Never copy a file out of the pilot into this repo.** Two diverging copies of `env.py`
-  with nobody able to say which is authoritative is the failure mode this structure
-  prevents.
-- **Never edit the pilot to make something here work.** Subclass instead.
-  `FieldScoutEnv(ScoutEnv)` overrides `_obs()`; the published baseline stays exactly as
-  described, and the override is visibly *this project's* contribution rather than a
-  silent mutation.
-
-> **Module names.** The pilot ships flat top-level modules, so after installation
-> `import env`, `import agents` and `import perception` resolve to the *pilot*. Anything
-> here is `scoutfield.<...>`. Keep that distinction visible in every import line.
+The environment hands over the true label of the cell under the drone; the classifier
+draws a held-out image of that class, runs it through the network and returns the
+temperature-scaled probability with the hard prediction. Everything downstream — belief
+update, energy accounting, reward, every planner — sees only that pair. If a result
+changes with `T`, the classifier's calibration is the only thing that changed.
+`tests/test_instrument.py` fails if the signature drifts.
 
 ---
 
@@ -283,17 +249,17 @@ Two rules follow, and both are load-bearing:
 scoutfield/
 ├── scoutfield/                 the library — importable, small, no CLI
 │   ├── perception/             datasets · model · train · metrics · calibrate · adapter
-│   ├── envs/                   field_env · gym_wrapper
-│   ├── planners/               ppo · oracle (baselines imported from the pilot)
+│   ├── envs/                   disease_field · belief · energy · field_env · gym_wrapper
+│   ├── planners/               base · baselines · oracle · ppo
 │   ├── analysis/               stats — IQM, stratified bootstrap, P(improvement)
 │   ├── app/                    export_onnx · inference · streamlit_app
 │   └── utils/                  paths · seeding · checkpoint
 │
-├── experiments/                runnable entry points, one per roadmap stage
+├── experiments/                runnable entry points, one per pipeline stage
 ├── configs/                    YAML — no hyperparameter lives in code
 ├── notebooks/                  Kaggle kernels, git-tracked, synced via the API
-├── docs/                       METHOD.md · REPRODUCING.md · RESULTS.md
-├── tests/                      contract tests against the pinned pilot
+├── docs/                       METHOD.md · REPRODUCING.md · RESULTS.md · PROVENANCE.md
+├── tests/                      unit and contract tests; no network or model needed
 ├── results/  figures/          one run's final outputs, copied from the artefact store
 └── checkpoints/                created locally, untracked
 ```
@@ -302,7 +268,8 @@ scoutfield/
 implementation can be checked against the method without reading the code.
 `docs/REPRODUCING.md` maps each reported number to the exact command that produces it.
 `docs/RESULTS.md` holds the numbers themselves and is written *from* the summary
-files.
+files. `docs/PROVENANCE.md` lists every component, the module that implements it and the
+third-party libraries it uses.
 
 ---
 
@@ -340,28 +307,30 @@ kaggle kernels push -p notebooks/01_perception_finetune   # local -> Kaggle, one
 
 ---
 
-## Roadmap
+## Pipeline stages
 
-The nine items of work, each with the criterion it was judged complete by. All nine are
-complete; their results are in `docs/RESULTS.md`.
+Each stage, the driver that runs it, and the check it must pass. Their results are in
+`docs/RESULTS.md`.
 
-| # | Work | Judged complete when | State |
+| Stage | Driver | What it does | Check |
 | --- | --- | --- | --- |
-| 1 | Fine-tune EfficientNet-B0 on PlantVillage; hold out PlantDoc | accuracy and per-class ECE reported on both sets; checkpoint reproducible from a seed | ✅ |
-| 2 | `CNNClassifier` behind `observe()` | `make test` passes with the CNN swapped in; pilot baselines run unmodified | ✅ |
-| 3 | Temperature sweep on the real classifier | accuracy invariant to 4 d.p. across `T` — or a documented explanation of why not | ✅ |
-| 4 | `FieldScoutEnv`: 32×32, ≤40% coverage, global belief map | coverage ceiling verified empirically; obs dimension asserted in a test | ✅ |
-| 5 | PPO to convergence | curve plateaus over ≥3 seeds; beats or loses to lawnmower with a stated reason | ✅ |
-| 6 | τ sensitivity | effect size reported as a curve over τ, not a single number | ✅ |
-| 7 | MC-dropout + deep ensembles; reliability diagrams | three uncertainty methods compared on one axis | ✅ |
-| 8 | Oracle planner; regret | every planner's gap to the ground-truth ceiling quantified | ✅ |
-| 9 | ONNX export, measured latency, deployed interface | latency measured on stated hardware, not estimated | ✅ demonstration live at <https://scoutfield.streamlit.app/> |
+| 01 | `01_finetune_perception.py` | fine-tunes EfficientNet-B0 on PlantVillage, with PlantDoc held out | accuracy and per-class ECE reported on both sets; checkpoint reproducible from a seed |
+| 02 | `02_calibrate.py` | fits the lab and shift temperatures and sweeps `T` relative to each | accuracy invariant to 4 d.p. across `T`; signed error changes sign at `T` = 1 |
+| 03 | `03_train_ppo.py` | trains PPO on the 32×32 field, three seeds | learning curve flat at the end on every seed; coverage ceiling checked before training |
+| 04 | `04_sweep.py` | flies every planner at every `T`, seed and cluster scale | every planner meets the same fields and pays the same energy |
+| 05 | `05_tau_sensitivity.py` | repeats the comparison over a grid of τ | each ratio reported as a curve over τ, not a single number |
+| 06 | `make_figures.py` | draws every figure from the stored results | no number hard-coded |
+| 07 | `07_uncertainty.py` | compares temperature scaling, MC-dropout and a deep ensemble | all three scored on the same images and the same axis |
+| 08 | `08_*.py` | exports the classifier and the PPO policy to ONNX and measures latency | predictions identical after export; latency measured on stated hardware |
+
+The oracle and each planner's regret against it are computed within stage 04. The
+demonstration is live at <https://scoutfield.streamlit.app/>.
 
 ---
 
 ## Ground rules
 
-Inherited from the pilot, and the reason its numbers held up.
+The rules every result here follows.
 
 1. **Seed everything.** A run that does not reproduce from `(agent, seed, T, τ, σ)` is
    not a result.
@@ -369,8 +338,8 @@ Inherited from the pilot, and the reason its numbers held up.
    proposed method through the interface.
 3. **No number is hard-coded into a document.** Results are read from summary
    files, so text and data cannot drift apart.
-4. **Negative results are reported.** The pilot published two refuted hypotheses and an
-   underperforming agent. That standard holds here.
+4. **Negative results are reported.** A prediction that does not hold, or a planner that
+   loses, is stated plainly.
 5. **Results and figures are written only by the code that produces them, never by
    hand.** A wrong figure means wrong code or wrong data.
 
@@ -395,7 +364,7 @@ Cite this repository, the release a number appears in, and the run it comes from
 }
 ```
 
-The pilot it extends:
+The earlier pilot study, cited as related work:
 
 ```bibtex
 @software{odusina2026scoutplan,

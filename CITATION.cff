@@ -30,7 +30,7 @@ keywords:
   - precision agriculture
   - UAV
 
-# The pilot this project extends, pinned as a dependency.
+# An earlier pilot study by the same author, cited as related work (docs/PROVENANCE.md).
 references:
   - type: software
     title: "ScoutPlan: calibration-aware active sensing for energy-constrained aerial crop scouting"
@@ -42,5 +42,5 @@ references:
     repository-code: "https://github.com/OSegun/scoutplan"
     notes: >-
       Pilot study: 195 executed runs with a surrogate classifier, establishing that
-      calibration error at fixed accuracy changes planner performance. Pinned as a
-      dependency of this repository.
+      calibration error at fixed accuracy changes planner performance. A separate
+      work; this repository uses none of its code.

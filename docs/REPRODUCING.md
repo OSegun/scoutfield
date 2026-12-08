@@ -15,8 +15,9 @@ make install-dev
 make test          # must pass on a fresh clone
 ```
 
-`make test` runs the contract tests against the pinned pilot (`scoutplan@v1.0.0`). If they
-fail here, the dependency pin is wrong — fix that before anything else.
+`make test` runs the test suite. It needs no network, no dataset and no trained model, so
+a failure on a fresh clone is a fault in the code or the install, not in the data — fix it
+before anything else.
 
 Datasets are not vendored. PlantVillage and PlantDoc are attached to the Kaggle notebooks
 (mounted at `/kaggle/input/<slug>`) or downloaded to `./data/<slug>` locally. Slugs are in
@@ -242,16 +243,19 @@ decimal places. Asserted in `experiments/02_calibrate.py`; a failure means tempe
 applied after a softmax or the prediction is recomputed from scaled values.
 
 **ECE shape.** ECE is minimised at `T = 1` and rises in both directions. If it becomes
-monotone in `T`, the parameterisation is broken and the pilot's H2 result is no longer
-testable. Covered by `tests/test_pilot_contract.py`.
+monotone in `T`, the parameterisation is broken and the direction of miscalibration can no
+longer be told apart. Covered by `tests/test_instrument.py`.
 
-**The interface.** `CNNClassifier.observe` matches `CalibratedClassifier.observe` exactly.
-Covered by `tests/test_pilot_contract.py`.
+**The interface.** `CNNClassifier.observe` takes exactly one argument, the true label, and
+returns a probability and a hard prediction that does not move with `T`. Covered by
+`tests/test_instrument.py`.
 
-**Environment parity.** `FieldScoutEnv` must not override `step`, `info`, `_bayes_update`
-or `_observe_current` — those carry the energy model and the reward, and overriding them
-would make these numbers incomparable to the pilot's. Covered by
-`tests/test_env_parity.py`.
+**Environment rules.** The belief update, the move costs, the stopping rule, the
+observation layout and the reward each match `docs/METHOD.md`, section *"3. Environment"*,
+on hand-computed cases, and every planner pays the same energy. Covered by
+`tests/test_belief.py`, `tests/test_energy.py`, `tests/test_disease_field.py`,
+`tests/test_field_env.py` and `tests/test_planners.py`. `tests/test_independence.py`
+checks that no unseeded randomness enters the field, the environment or the planners.
 
 ---
 
