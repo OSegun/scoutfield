@@ -1,5 +1,5 @@
 """
-Roadmap item 9: measure the exported classifier's inference latency.
+Stage 08: measure the exported classifier's inference latency.
 
     python experiments/08_export_onnx.py          # first, once
     python experiments/08_measure_latency.py      # writes deployment_latency.json

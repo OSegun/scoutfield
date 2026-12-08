@@ -4,12 +4,13 @@ PPO via Stable-Baselines3.
 Run:
     python -m scoutfield.planners.ppo --config configs/ppo_field32.yaml
 
-Why PPO rather than the pilot's REINFORCE
-------------------------------------------
-REINFORCE was chosen in the pilot for one reason only: it needs no deep learning
-framework, so it runs on a bare NumPy kernel. That constraint bought
-reproducibility at the cost of sample efficiency, and it is one of the three named
-causes of the learned agent losing to a fixed sweep at every temperature.
+Why PPO rather than REINFORCE
+-----------------------------
+The earlier pilot study (docs/PROVENANCE.md) used REINFORCE,
+because it needs no deep learning framework and runs on a bare NumPy kernel. That
+bought reproducibility at the cost of sample efficiency, and the pilot names it as
+one of three causes of its learned agent losing to a fixed sweep at every
+temperature.
 
 PPO's clipped objective and value baseline cut gradient variance substantially,
 which is what this problem needs: the reward is dominated by rare detection
@@ -21,8 +22,7 @@ observation change would be wrong.
 
 Honesty requirement
 -------------------
-The pilot reported plainly that its learned agent lost. If PPO also loses, that
-gets reported the same way, with a stated reason. The comparison is only worth
+If PPO loses to a baseline, that is reported plainly, with a stated reason. The comparison is only worth
 anything if the answer was allowed to be negative.
 """
 
@@ -34,7 +34,7 @@ from pathlib import Path
 
 
 class PPOPlanner:
-    """Trained SB3 policy exposed through the pilot's Agent contract.
+    """Trained SB3 policy exposed through the planner interface, ``act(obs, env) -> int``.
 
     The wrapper is thin on purpose: the evaluation sweep should not know whether
     a planner is learned or hand-written, so that all five planners go through
@@ -177,8 +177,7 @@ def train_ppo(config, seed: int | None = None, classifier=None,
     recorded rather than asserted in prose.
 
     The reward weights are read from the config and never tuned here: they are
-    the pilot's, held fixed for the whole run, so no result depends on reward
-    tuning.
+    held fixed for the whole run, so no result depends on reward tuning.
     """
     from stable_baselines3 import PPO
     from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv

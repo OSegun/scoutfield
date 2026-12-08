@@ -12,9 +12,6 @@
 #
 # Requires "Internet: on" in the notebook's settings panel.
 
-# The pilot, pinned to an immutable tag so the published baseline cannot drift.
-scoutplan @ git+https://github.com/OSegun/scoutplan.git@v1.0.0
-
 gymnasium>=0.29
 stable-baselines3>=2.3
 pyyaml>=6.0

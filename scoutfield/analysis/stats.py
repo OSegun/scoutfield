@@ -10,13 +10,10 @@ deviation computed over three samples is close to meaningless. The interquartile
 mean discards the top and bottom quartiles and is far more stable at the sample
 sizes a no-budget project can afford.
 
-The pilot used exactly this and the numbers held. Same method here, so the two
-phases are directly comparable — a different estimator would make the comparison
-between phases partly an artefact of the statistics.
-
-Prefer importing the pilot's implementation where one exists, for the same reason
-metrics.py imports its ECE: two implementations that differ slightly produce
-numbers that cannot be compared.
+The earlier pilot study (docs/PROVENANCE.md) reported the same estimator, so the
+ratios docs/RESULTS.md sets beside the pilot's are computed the same way; a
+different estimator would make that comparison partly an artefact of the
+statistics.
 """
 
 from __future__ import annotations

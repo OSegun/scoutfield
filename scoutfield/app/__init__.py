@@ -1,9 +1,9 @@
 """
-The deployable part of ScoutField. Roadmap item 9.
+The deployable part of ScoutField.
 
-Roadmap items 1-8 answer a research question. This turns the answer into
-something a person can run: export the classifier to ONNX, measure real inference
-latency on real hardware, and put a usable interface in front of it.
+The experiments answer a research question. This package turns the answer into
+something a person can run: the classifier exported to ONNX, its inference latency
+measured on stated hardware, and an interface in front of it.
 
 Measure latency, do not estimate it. An estimate is not a result, and "runs at
 interactive speed on commodity hardware" is a claim that has to be earned with a

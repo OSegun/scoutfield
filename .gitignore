@@ -15,7 +15,7 @@ venv/
 # and re-run.
 #
 # Generated does not mean untracked. Summaries, sweep CSVs and figures ARE
-# tracked, as they are in the pilot: docs/RESULTS.md quotes numbers from them, and
+# tracked: docs/RESULTS.md quotes numbers from them, and
 # a reader who cannot open the file the number came from has to take the document
 # on trust. Weights stay out — they are large and live on Kaggle.
 results/**

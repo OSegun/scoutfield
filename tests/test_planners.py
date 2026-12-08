@@ -1,7 +1,7 @@
 """
 Planner contract tests.
 
-Every planner — the pilot's baselines, the oracle and PPO — goes through one
+Every planner, the three hand-written baselines, the oracle and PPO, goes through one
 evaluation path, so they must all satisfy one interface: ``act(obs, env) -> int``
 with an optional ``reset(env)``. A planner that needs special handling in the
 sweep is a planner that is not being compared on equal terms.
@@ -16,7 +16,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from tests.test_env_parity import make_field_env
+from tests.test_field_env import make_env as make_field_env
 
 
 def _synthetic_classifier(seed: int = 0):
@@ -44,17 +44,12 @@ def _run(agent, env) -> dict:
 @pytest.mark.parametrize("name", ["lawnmower", "random", "greedy_entropy", "oracle"])
 def test_every_planner_satisfies_the_agent_contract(name):
     """One interface for all planners, learned or not."""
-    from agents import GreedyEntropyAgent, LawnmowerAgent, RandomAgent
-
-    from scoutfield.planners.oracle import OraclePlanner
+    from scoutfield.config import load_config
+    from scoutfield.planners import OraclePlanner, make_baseline
 
     rng = np.random.default_rng(0)
-    agent = {
-        "lawnmower": lambda: LawnmowerAgent(rng),
-        "random": lambda: RandomAgent(rng),
-        "greedy_entropy": lambda: GreedyEntropyAgent(rng),
-        "oracle": OraclePlanner,
-    }[name]()
+    settings = load_config("configs/sweep.yaml").section("planners")
+    agent = OraclePlanner() if name == "oracle" else make_baseline(name, rng, settings)
 
     info = _run(agent, make_field_env(seed=0, budget=120.0))
     for key in ("recall", "precision", "detections_per_joule",
@@ -62,20 +57,95 @@ def test_every_planner_satisfies_the_agent_contract(name):
         assert key in info
 
 
-def test_oracle_bounds_the_baselines_on_detections_per_joule():
-    """The oracle is a ceiling, not a competitor.
+def test_oracle_bounds_the_lawnmower_on_detections_per_joule():
+    """The oracle is a reference, not a competitor.
 
     A baseline beating it would mean the oracle is not seeing ground truth, or is
-    paying different energy — either way the regret it defines would be wrong.
+    paying different energy; either way the regret it defines would be wrong.
     """
-    from agents import LawnmowerAgent
-
-    from scoutfield.planners.oracle import OraclePlanner
+    from scoutfield.planners import LawnmowerPlanner, OraclePlanner
 
     oracle = _run(OraclePlanner(), make_field_env(seed=0, budget=240.0))
-    lawn = _run(LawnmowerAgent(np.random.default_rng(0)),
+    lawn = _run(LawnmowerPlanner(np.random.default_rng(0)),
                 make_field_env(seed=0, budget=240.0))
     assert oracle["detections_per_joule"] >= lawn["detections_per_joule"]
+
+
+def test_lawnmower_sweeps_in_boustrophedon_order_without_revisits():
+    """T-P1: from the start cell it walks to the nearest waypoint, then follows the sweep."""
+    from scoutfield.planners import LawnmowerPlanner
+    from scoutfield.planners.baselines import boustrophedon_waypoints
+
+    wp = boustrophedon_waypoints(4)
+    assert wp[:8] == [(0, 0), (0, 1), (0, 2), (0, 3), (1, 3), (1, 2), (1, 1), (1, 0)]
+
+    env = make_field_env(seed=0, start=[0, 0])
+    env.reset()
+    planner = LawnmowerPlanner(np.random.default_rng(0))
+    planner.reset(env)
+    path = [env.pos]
+    for _ in range(2 * env.n - 1):
+        env.step(planner.act(None, env))
+        path.append(env.pos)
+    assert path == boustrophedon_waypoints(env.n)[:2 * env.n]
+    assert len(set(path)) == len(path)
+
+
+def test_lawnmower_from_the_centre_never_revisits_before_the_budget_ends():
+    from scoutfield.planners import LawnmowerPlanner
+
+    env = make_field_env(seed=0)
+    info = _run(LawnmowerPlanner(np.random.default_rng(0)), env)
+    assert int((env.visits > 0).sum()) == info["steps"] + 1  # every step a new cell
+
+
+def test_random_planner_is_seeded_and_uniform():
+    """T-P2: same seed, same actions; each of the eight within 1% of 1/8."""
+    from scoutfield.planners import RandomPlanner
+
+    env = make_field_env(seed=0)
+    env.reset()
+    p1, p2 = RandomPlanner(np.random.default_rng(4)), RandomPlanner(np.random.default_rng(4))
+    s1 = [p1.act(None, env) for _ in range(10000)]
+    s2 = [p2.act(None, env) for _ in range(10000)]
+    assert s1 == s2
+    freq = np.bincount(s1, minlength=8) / len(s1)
+    assert np.all(np.abs(freq - 1 / 8) < 0.01), freq
+
+
+def test_greedy_entropy_picks_the_best_scoring_neighbour():
+    """T-P3: the most uncertain on-grid neighbour, net of the visit penalty; ties at random."""
+    from scoutfield.planners import GreedyEntropyPlanner
+
+    env = make_field_env(seed=0)
+    env.reset()
+    r, c = env.pos
+    env.belief[:, :] = 0.05
+    env.visits[:, :] = 0
+    env.belief[r, c + 1] = 0.5          # east: entropy 1 bit
+    env.belief[r + 1, c] = 0.5          # south: also 1 bit, but visited twice
+    env.visits[r + 1, c] = 2
+    planner = GreedyEntropyPlanner(np.random.default_rng(0), visit_penalty=0.05)
+    assert planner.act(None, env) == 2  # E
+
+    env.visits[r + 1, c] = 0            # now a tie between E and S
+    picks = {GreedyEntropyPlanner(np.random.default_rng(s), 0.05).act(None, env)
+             for s in range(50)}
+    assert picks == {2, 4}
+
+
+def test_greedy_entropy_never_leaves_the_grid():
+    from scoutfield.envs.energy import MOVES
+    from scoutfield.planners import GreedyEntropyPlanner
+
+    env = make_field_env(seed=0, start=[0, 0])
+    env.reset()
+    env.belief[:, :] = 0.05
+    planner = GreedyEntropyPlanner(np.random.default_rng(0), 0.05)
+    for _ in range(50):
+        a = planner.act(None, env)
+        dr, dc = MOVES[a]
+        assert 0 <= env.pos[0] + dr < env.n and 0 <= env.pos[1] + dc < env.n
 
 
 def test_regret_is_zero_when_matching_the_oracle():

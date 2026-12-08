@@ -1,5 +1,5 @@
 """
-Roadmap item 9: check the deployed path on the demonstration's real photographs.
+Stage 08: check the deployed path on the demonstration's real photographs.
 
     python experiments/08_select_samples.py       # first, once (chooses the samples)
     python experiments/08_check_demo_logits.py    # writes demo_logit_check.json

@@ -1,5 +1,5 @@
 """
-Roadmap item 9: export the trained PPO policy to ONNX for the demonstration.
+Stage 08: export the trained PPO policy to ONNX for the demonstration.
 
     python experiments/08_export_policy.py                      # ppo_seed0.zip from the store
     python experiments/08_export_policy.py --checkpoint <file>  # a local copy

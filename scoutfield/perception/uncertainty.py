@@ -1,5 +1,5 @@
 """
-Roadmap item 7: three uncertainty methods compared on one axis.
+Stage 07: three uncertainty methods compared on one axis.
 
 Run:
     python experiments/07_uncertainty.py train --member 1     # ... to 4, GPU

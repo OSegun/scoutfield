@@ -4,14 +4,14 @@ The classifier: EfficientNet-B0 with an MC-dropout-capable head.
 Why EfficientNet-B0
 -------------------
 It is the smallest member of a family with strong ImageNet transfer, it fine-tunes
-in minutes on a free-tier GPU, and it exports cleanly to ONNX for the deployment
-item on the roadmap. The project's binding constraint is a free Kaggle GPU with a
+in minutes on a free-tier GPU, and it exports cleanly to ONNX for the deployed
+demonstration. The project's binding constraint is a free Kaggle GPU with a
 weekly quota, so a backbone that needs a day of training is out of scope
 regardless of its accuracy.
 
 Why the head keeps dropout as a real layer
 ------------------------------------------
-Roadmap item 7 compares three uncertainty methods: temperature scaling,
+Stage 07 compares three uncertainty methods: temperature scaling,
 MC-dropout, and deep ensembles. MC-dropout requires dropout to stay *active at
 inference*, which means it must be an ``nn.Dropout`` module that can be switched
 back on after ``model.eval()`` — not a functional call baked into forward, and not
@@ -19,11 +19,10 @@ something the export path silently removes.
 
 Binary output, one logit
 ------------------------
-The environment is binary and the pilot's instrument acts on a single scalar
-logit with the decision boundary at 0. Matching that exactly — one output unit,
-BCEWithLogits, threshold at 0 — keeps temperature scaling in this project
-identical in form to temperature scaling in the pilot, which is what makes the
-two phases comparable.
+The environment is binary and the calibration instrument acts on a single scalar
+logit with the decision boundary at 0: one output unit, BCEWithLogits, threshold
+at 0. Dividing that one logit by a temperature cannot change its sign, so the
+hard prediction, and with it accuracy, is the same at every temperature.
 """
 
 from __future__ import annotations

@@ -1,13 +1,13 @@
 """
 Gymnasium adapter for Stable-Baselines3.
 
-The pilot's environment returns a 4-tuple ``(obs, reward, done, info)``.
-Gymnasium and SB3 expect a 5-tuple ``(obs, reward, terminated, truncated, info)``
-and a ``reset`` returning ``(obs, info)``.
+``FieldScoutEnv`` returns a 4-tuple ``(obs, reward, done, info)``, the interface the
+hand-written planners and the evaluation sweep use. Gymnasium and SB3 expect a
+5-tuple ``(obs, reward, terminated, truncated, info)`` and a ``reset`` returning
+``(obs, info)``.
 
-That translation lives here and only here. Putting it in ``FieldScoutEnv`` would
-mean the pilot's own baseline planners could no longer run in it unmodified,
-which would break the comparison this project exists to make.
+That translation lives here and only here, so every planner, learned or
+hand-written, is evaluated through the same environment and the same interface.
 
 The terminated / truncated distinction matters
 ----------------------------------------------
@@ -74,7 +74,7 @@ class GymScoutEnv(gym.Env):
         return np.asarray(obs, dtype=np.float64), self.env.info()
 
     def step(self, action: int):
-        """Translate the pilot's 4-tuple into the Gymnasium 5-tuple.
+        """Translate the environment's 4-tuple into the Gymnasium 5-tuple.
 
         ``done`` maps to ``terminated``; ``truncated`` stays False. See the module
         docstring for why that is not arbitrary.

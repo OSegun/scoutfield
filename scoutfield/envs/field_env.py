@@ -1,65 +1,239 @@
 ﻿"""
-FieldScoutEnv: the pilot's ScoutEnv at a scale where planning can pay off.
+FieldScoutEnv: a drone scouting a 32x32 field for disease under an energy budget.
 
-Two changes from the pilot, and the reasoning for each
-------------------------------------------------------
-**Scale: 12x12 -> 32x32 with coverage capped near 40%.** The pilot ran a 12x12
-grid with BUDGET = 190, which permitted close to total coverage. When you can
-visit almost every cell, there is nothing for selectivity to buy, and a fixed
-lawnmower sweep is close to optimal by construction. That is one of the three
-identified reasons the learned planner lost at every temperature. Scaling the
-field while holding the budget so that at most ~40% of cells are reachable forces
-genuine choices about where not to go — the regime where informative path
-planning can actually win, or fail for a reason worth reporting.
+What one episode is
+-------------------
+A field of true disease labels is drawn (``scoutfield.envs.disease_field``). The drone
+starts at the start cell (the centre by default) with every cell's belief at the prior,
+and looks once at the start cell, at no cost. Each step it chooses one of eight moves
+(``scoutfield.envs.energy.MOVES``), pays for the move and one look, and looks at the
+cell it arrives on: the classifier reports a probability of disease for a photograph of
+that cell's true class, and the cell's belief is updated (``scoutfield.envs.belief``).
+A revisit is a fresh look, with a new photograph drawn. When a cell's belief reaches
+the threshold tau, the cell is called diseased, permanently. The episode ends as soon as
+the remaining energy could no longer pay for the dearest move.
 
-**Observation: add a downsampled global belief map.** The pilot's agent saw a 5x5
-local patch plus three scalars. An agent that cannot see beyond its immediate
-neighbourhood cannot plan a route to a distant high-belief region; it can only
-hill-climb. Adding an 8x8 downsampled view of the full belief grid gives it the
-global structure it needs, at a fixed observation cost that does not grow with
-field size.
+Only the cell under the drone is ever observed. The 5x5 patch in the observation is
+what the planner is shown, not a sensor footprint.
 
-What must NOT change
---------------------
-The energy model, the Bayesian belief update, the reward weights and the ``info``
-dict are inherited unchanged. The pilot's fourth invariant — "Baselines get the
-same observation and pay the same energy as the learned agent. Never advantage
-the proposed method through the interface" — means the baselines run in *this*
-environment too, seeing this same observation. Do not build a separate, easier
-environment for the baselines.
+Simulation assumption: every look at a cell draws a new, independent image of the
+cell's true class from the logit pool. A real camera revisiting a cell would see much
+the same scene again, so repeated looks here are more independent than they would be in
+a field, and planners that revisit may look more robust than they would be.
+
+Why this scale, and the global map
+----------------------------------
+At 32x32 with a budget of 640 the drone can reach at most about 39% of the cells, so a
+planner has to choose where not to go; that is the regime where informative path
+planning can pay for itself. A 5x5 local view cannot plan a route to a distant
+high-belief region, so the observation also carries an 8x8 downsampled view of the
+whole belief grid and of the drone's position on it.
+
+Every planner, learned or hand-written, runs in this same environment, sees this same
+observation and pays this same energy. No planner is advantaged through the interface.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-# The pilot ships flat top-level modules; `env` here is the PILOT's module.
-from env import ScoutEnv
+from scoutfield.envs.belief import binary_entropy, is_confirmed, update_belief
+from scoutfield.envs.energy import MOVES, is_exhausted, step_cost
 
 
-class FieldScoutEnv(ScoutEnv):
-    """ScoutEnv scaled to a field where coverage is genuinely constrained.
+class FieldScoutEnv:
+    """The scouting environment. ``reset() -> obs``; ``step(a) -> (obs, reward, done, info)``.
 
-    Parameters beyond the pilot's:
-
-    global_map_size
-        Side length of the downsampled belief map appended to the observation.
-        Fixed rather than proportional to the grid, so observation dimension does
-        not change if the field is scaled again later — a policy trained at one
-        field size remains at least structurally loadable at another.
-    include_global_map
-        Ablation switch. With it off, the observation omits the global map, so
-        the map's contribution can be separated from that of the larger field.
-        Run ``r2026-11-13`` kept it on throughout; no ablation is reported.
+    Parameters
+    ----------
+    field
+        A ``DiseaseField``. Its first layout is used on the first ``reset``; every
+        later ``reset`` draws a new layout from the field's own generator, so a
+        long-lived environment (as in PPO training) meets a new field every episode.
+    classifier
+        Anything with ``observe(true_label) -> (probability, prediction)``.
+    budget, e_hover, e_translate
+        Energy per episode, cost of one look, cost per cell flown.
+    prior
+        Initial belief of every cell, and the prior odds the update divides out.
+    detect_threshold
+        tau: a cell is called diseased when its belief reaches it.
+    patch
+        Side of the local patch in the observation (odd).
+    alpha, lam, mu
+        Reward weights: entropy reduction, new true detections, energy cost.
+    belief_eps
+        Clip applied to reported probabilities and to beliefs.
+    start
+        Start cell ``(row, col)``, or ``"centre"`` for ``(n // 2, n // 2)``.
+    global_map_size, include_global_map
+        Side of the downsampled belief and position maps appended to the
+        observation, and whether to append them. With the map off, the
+        observation is the 78 local values only.
     """
 
-    def __init__(self, *args, global_map_size: int = 8,
-                 include_global_map: bool = True, **kwargs):
+    n_actions: int = len(MOVES)
+
+    def __init__(self, field, classifier, *, budget: float, prior: float,
+                 detect_threshold: float, patch: int, alpha: float, lam: float,
+                 mu: float, e_hover: float, e_translate: float, belief_eps: float,
+                 start, global_map_size: int, include_global_map: bool):
+        self.field = field
+        self.classifier = classifier
+        self.n = int(field.size)
+        self.budget = float(budget)
+        self.prior = float(prior)
+        self.tau = float(detect_threshold)
+        self.patch = int(patch)
+        if self.patch < 1 or self.patch % 2 == 0:
+            raise ValueError(f"patch must be a positive odd number, got {patch}")
+        self.alpha, self.lam, self.mu = float(alpha), float(lam), float(mu)
+        self.e_hover, self.e_translate = float(e_hover), float(e_translate)
+        self.belief_eps = float(belief_eps)
+        self.start = self._resolve_start(start)
         self.global_map_size = int(global_map_size)
         self.include_global_map = bool(include_global_map)
-        super().__init__(*args, **kwargs)
+        self._resets = 0
+        self.done = True
 
-    # -------------------------------------------------------------- overrides
+    # ------------------------------------------------------------------ API
+
+    def reset(self) -> np.ndarray:
+        """Start an episode: new field (after the first), prior belief, look at the start."""
+        if self._resets > 0:
+            self.field.redraw()
+        self._resets += 1
+
+        n = self.n
+        self.belief = np.full((n, n), self.prior, dtype=float)
+        self.visits = np.zeros((n, n), dtype=int)
+        self.detected: set[tuple[int, int]] = set()
+        self.false_alarm_cells: set[tuple[int, int]] = set()
+        self.n_diseased = int(np.asarray(self.field.labels).sum())
+        self.pos = self.start
+        self.energy_spent = 0.0
+        self.steps = 0
+        self.first_detection_step: int | None = None
+        self.done = False
+        self._look()
+        return self._obs()
+
+    def step(self, action: int):
+        """Move, pay, look once, update belief, and return ``(obs, reward, done, info)``."""
+        if self.done:
+            raise RuntimeError("step() called on a finished episode; call reset() first")
+        a = int(action)
+        if not 0 <= a < self.n_actions:
+            raise ValueError(f"action {action} is outside 0..{self.n_actions - 1}")
+
+        dr, dc = MOVES[a]
+        r, c = self.pos
+        nr, nc = r + dr, c + dc
+        if 0 <= nr < self.n and 0 <= nc < self.n:
+            distance = float(np.hypot(dr, dc))
+            self.pos = (nr, nc)
+        else:
+            distance = 0.0  # refused: stay put, pay only the look
+        cost = step_cost(distance, self.e_hover, self.e_translate)
+        self.energy_spent += cost
+        self.steps += 1
+
+        entropy_drop, new_true = self._look()
+        reward = self.alpha * entropy_drop + self.lam * new_true - self.mu * cost
+        self.done = is_exhausted(self.budget - self.energy_spent, self.e_hover,
+                                 self.e_translate)
+        return self._obs(), float(reward), self.done, self.info()
+
+    def info(self) -> dict:
+        """Episode metrics so far. Figures, analysis and the sweep read these keys."""
+        tp, fa = len(self.detected), len(self.false_alarm_cells)
+        calls = tp + fa
+        return {
+            "recall": tp / self.n_diseased if self.n_diseased else float("nan"),
+            "precision": tp / calls if calls else 0.0,
+            "precision_defined": calls > 0,
+            "detections_per_joule": tp / self.energy_spent if self.energy_spent > 0 else 0.0,
+            "false_alarms": fa,
+            "coverage": float((self.visits > 0).sum()) / (self.n * self.n),
+            "time_to_first_detection": (float("nan") if self.first_detection_step is None
+                                        else float(self.first_detection_step)),
+            "energy_spent": float(self.energy_spent),
+            "energy_remaining": float(self.budget - self.energy_spent),
+            "steps": int(self.steps),
+            "detections": tp,
+        }
+
+    @property
+    def obs_dim(self) -> int:
+        """Observation length: 3 * patch^2 + 3 local values, plus 2 * map^2 if the map is on."""
+        base = 3 * self.patch * self.patch + 3
+        if not self.include_global_map:
+            return base
+        return base + 2 * self.global_map_size * self.global_map_size
+
+    # ------------------------------------------------------------ internals
+
+    def _resolve_start(self, start) -> tuple[int, int]:
+        if isinstance(start, str):
+            if start != "centre":
+                raise ValueError(f"start must be 'centre' or [row, col], got {start!r}")
+            return (self.n // 2, self.n // 2)
+        r, c = (int(v) for v in start)
+        if not (0 <= r < self.n and 0 <= c < self.n):
+            raise ValueError(f"start {start} is off the {self.n}x{self.n} grid")
+        return (r, c)
+
+    def _look(self) -> tuple[float, int]:
+        """Observe the cell under the drone. Returns (entropy drop in bits, new true calls)."""
+        r, c = self.pos
+        label = int(self.field.labels[r, c])
+        p, _ = self.classifier.observe(label)
+        before = self.belief[r, c]
+        after = update_belief(before, p, self.prior, self.belief_eps)
+        self.belief[r, c] = after
+        self.visits[r, c] += 1
+        entropy_drop = float(binary_entropy(before) - binary_entropy(after))
+
+        new_true = 0
+        cell = (r, c)
+        if (cell not in self.detected and cell not in self.false_alarm_cells
+                and is_confirmed(after, self.tau)):
+            if label == 1:
+                self.detected.add(cell)
+                new_true = 1
+                if self.first_detection_step is None:
+                    self.first_detection_step = self.steps
+            else:
+                self.false_alarm_cells.add(cell)
+        return entropy_drop, new_true
+
+    def _local_patch(self) -> np.ndarray:
+        """Belief, entropy and squashed visits around the drone, channel-major.
+
+        Patch cells off the grid are 0 in every channel. Visits are squashed as
+        ``v / (1 + v)`` so they stay in [0, 1).
+        """
+        k = self.patch // 2
+        r, c = self.pos
+        channels = np.zeros((3, self.patch, self.patch), dtype=float)
+        r0, r1 = max(r - k, 0), min(r + k + 1, self.n)
+        c0, c1 = max(c - k, 0), min(c + k + 1, self.n)
+        pr0, pc0 = r0 - (r - k), c0 - (c - k)
+        rows = slice(pr0, pr0 + (r1 - r0))
+        cols = slice(pc0, pc0 + (c1 - c0))
+        b = self.belief[r0:r1, c0:c1]
+        v = self.visits[r0:r1, c0:c1]
+        channels[0, rows, cols] = b
+        channels[1, rows, cols] = binary_entropy(b)
+        channels[2, rows, cols] = v / (1.0 + v)
+        return channels.ravel()
+
+    def _scalars(self) -> np.ndarray:
+        """Remaining energy fraction, then row and column scaled to [0, 1]."""
+        r, c = self.pos
+        scale = max(self.n - 1, 1)
+        return np.array([(self.budget - self.energy_spent) / self.budget,
+                         r / scale, c / scale], dtype=float)
 
     def _coarse_belief(self) -> np.ndarray:
         """Mean-pool the belief grid down to ``global_map_size`` per side.
@@ -98,29 +272,16 @@ class FieldScoutEnv(ScoutEnv):
         return coarse
 
     def _obs(self) -> np.ndarray:
-        """Pilot observation, optionally with a downsampled global belief map.
+        """The 78 local values, then, if enabled, the 8x8 belief and position maps.
 
         Appending rather than replacing keeps the local patch, which carries the
         fine detail needed for the confirmation decision. The global map only
         supplies routing information.
         """
-        base = super()._obs()
-        if not self.include_global_map:
-            return base
-        return np.concatenate([
-            base,
-            self._coarse_belief().ravel(),
-            self._coarse_position().ravel(),
-        ]).astype(np.float64)
-
-    @property
-    def obs_dim(self) -> int:
-        """Observation dimension. Asserted in tests/test_env_parity.py so a
-        silent change cannot invalidate a trained policy."""
-        base = 3 * self.patch * self.patch + 3
-        if not self.include_global_map:
-            return base
-        return base + 2 * self.global_map_size * self.global_map_size
+        parts = [self._local_patch(), self._scalars()]
+        if self.include_global_map:
+            parts += [self._coarse_belief().ravel(), self._coarse_position().ravel()]
+        return np.concatenate(parts).astype(np.float64)
 
 
 def make_field_env(config, seed: int = 0, temperature: float = 1.0,
@@ -138,10 +299,13 @@ def make_field_env(config, seed: int = 0, temperature: float = 1.0,
     surrogate fallback: a run that silently substitutes synthetic logits for a
     real classifier would produce a number indistinguishable from a measured one.
 
-    A run must be reproducible from ``(agent, seed, T, tau, sigma)``, so every one
-    of those is threaded through explicitly rather than read from global state.
+    The field's generator is a child stream of one ``numpy.random.SeedSequence``
+    built from ``(seed, sigma)`` (``scoutfield.utils.seeding.field_rng``). ``T`` and
+    ``tau`` do not enter it, so at a given seed every temperature and threshold meets
+    the same fields. A run is reproducible from ``(agent, seed, T, tau, sigma)``.
     """
-    from field import DiseaseField
+    from scoutfield.envs.disease_field import DiseaseField
+    from scoutfield.utils.seeding import field_rng
 
     env_cfg = config.section("env")
     tau = float(env_cfg["detect_threshold"] if tau is None else tau)
@@ -175,12 +339,13 @@ def make_field_env(config, seed: int = 0, temperature: float = 1.0,
     field = DiseaseField(
         size=int(env_cfg["grid"]),
         sigma=sigma,
-        n_parents=int(env_cfg["n_parents"]),
-        offspring_mean=int(env_cfg["offspring_mean"]),
-        rng=np.random.default_rng(seed),
+        n_parents=float(env_cfg["n_parents"]),
+        offspring_mean=float(env_cfg["offspring_mean"]),
+        rng=field_rng(seed, sigma),
     )
 
-    observation = env_cfg.get("observation", {})
+    energy = env_cfg["energy"]
+    observation = env_cfg["observation"]
     kwargs = {
         "budget": float(env_cfg["budget"]),
         "patch": int(env_cfg["patch"]),
@@ -189,9 +354,12 @@ def make_field_env(config, seed: int = 0, temperature: float = 1.0,
         "alpha": float(env_cfg["alpha"]),
         "lam": float(env_cfg["lam"]),
         "mu": float(env_cfg["mu"]),
-        "global_map_size": int(observation.get("global_map_size", 8)),
-        "include_global_map": bool(observation.get("global_belief_map", True)),
-        "rng": np.random.default_rng(seed),
+        "e_hover": float(energy["hover"]),
+        "e_translate": float(energy["translate"]),
+        "belief_eps": float(env_cfg["belief_eps"]),
+        "start": env_cfg["start"],
+        "global_map_size": int(observation["global_map_size"]),
+        "include_global_map": bool(observation["global_belief_map"]),
     }
     kwargs.update(overrides)
     return FieldScoutEnv(field, classifier, **kwargs)
@@ -230,16 +398,16 @@ def _reference_temperature(condition: str, required: bool = True, store=None) ->
     return float(data[key])
 
 
-def coverage_ceiling(grid: int, budget: float, e_hover: float = 1.0,
-                     e_translate: float = 0.6) -> float:
+def coverage_ceiling(grid: int, budget: float, e_hover: float,
+                     e_translate: float) -> float:
     """Upper bound on the fraction of cells reachable within the budget.
 
-    Used to verify that ``configs/ppo_field32.yaml`` actually produces the
-    intended ~40% regime. Assuming it does, rather than checking, is how the
-    pilot ended up with a budget that permitted near-total coverage.
+    Used to verify that ``configs/ppo_field32.yaml`` produces the intended ~40%
+    regime: a budget that permits near-total coverage leaves nothing for a
+    selective planner to gain.
 
     The bound is optimistic — it assumes every step is a unit move to an unvisited
-    cell with no revisits — so the measured coverage will be lower. Report both.
+    cell with no revisits — so measured coverage is lower. Both are reported.
     """
     steps = budget / (e_hover + e_translate)
     return min(1.0, steps / (grid * grid))

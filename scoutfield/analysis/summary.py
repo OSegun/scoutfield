@@ -3,11 +3,11 @@ Aggregating sweep rows into ``results/summary.json``.
 
 Why a summary file exists at all
 --------------------------------
-A rule inherited from the pilot: every reported number comes from ``summary.json``
-and is never hard-coded into a document. Every figure and every document reads
+Every reported number comes from ``summary.json`` and is never hard-coded into a
+document. Every figure and every document reads
 from this one generated file, so text, figures and data cannot drift apart. The
 failure mode it prevents — a document quoting a number the code no longer
-produces — is silent, and it happened in the pilot once already.
+produces — is silent.
 
 Estimator choice is not free here. Per Agarwal et al. (2021) and Colas et al.
 (2018, 2019), the interquartile mean with a stratified bootstrap interval is used
@@ -33,7 +33,7 @@ from scoutfield.analysis.stats import (
     stratified_bootstrap_ratio_ci,
 )
 
-#: Detections per joule is the primary metric, as in the pilot. It counts only
+#: Detections per joule is the primary metric. It counts only
 #: true positives, so it rewards overconfidence; F1 and false alarms per joule are
 #: the secondary metrics that show the cost (docs/METHOD.md, "Metrics").
 METRICS = ("detections_per_joule", "recall", "precision", "f1",
@@ -44,7 +44,7 @@ METRICS = ("detections_per_joule", "recall", "precision", "f1",
 #: float. Every other column is required to be numeric — see ``read_rows``.
 TEXT_COLUMNS = ("agent", "run_id", "pool_split", "reference_condition")
 
-#: The pilot's spans, used when a caller supplies no config. The sweep config's
+#: The three spans, used when a caller supplies no config. The sweep config's
 #: ``degradation_spans`` is the source of truth.
 DEFAULT_SPANS = {"full": [0.30, 4.00], "overconfident": [0.30, 1.00],
                  "underconfident": [1.00, 4.00]}
@@ -123,7 +123,10 @@ def _cell(agent, temperature, condition, group, resamples, ci) -> dict:
     entry = {"agent": agent, "temperature": temperature,
              "reference_condition": condition, "n_runs": len(group)}
     for metric in METRICS:
-        keep = [i for i, r in enumerate(group) if r.get(metric) is not None]
+        # None is a missing column; NaN an undefined value (recall on a field with
+        # no disease, time to first detection when nothing was detected).
+        keep = [i for i, r in enumerate(group)
+                if r.get(metric) is not None and not np.isnan(r[metric])]
         if keep:
             values = np.array([group[i][metric] for i in keep], dtype=float)
             entry[metric] = _aggregate(values, strata[keep], resamples, ci)
@@ -192,10 +195,10 @@ def _degradation(by_cell, spans: dict, resamples: int = 10_000, ci: float = 0.95
 
     ``spans`` maps a name to ``[low, high]`` temperatures; the ratio is the value
     at ``low`` over the value at ``high``, so a planner that loses detections per
-    joule as the classifier softens has a ratio above 1. The pilot reported its
-    Lawnmower collapse over the full span, T = 0.3 to 4 (13.41x), which splits
-    into 1.23x on the overconfident half and 10.86x on the underconfident half;
-    reporting all three is what makes the comparison like-for-like.
+    joule as the classifier softens has a ratio above 1. A full-span ratio mixes
+    two different effects, so the overconfident and underconfident halves are
+    reported beside it; comparing a ratio with one from another study is
+    like-for-like only span by span.
 
     Each span carries the IQM at both ends, the ratio, a stratified bootstrap
     interval on the ratio, and the probability that a run at ``low`` beats a run
@@ -236,8 +239,8 @@ def _degradation(by_cell, spans: dict, resamples: int = 10_000, ci: float = 0.95
 def _rankings(by_cell) -> dict:
     """Agent ordering by detections-per-joule at each temperature.
 
-    The pilot's headline included a *ranking reversal* at T = 4, so the ordering
-    is recorded explicitly rather than left to be eyeballed off a chart.
+    A ranking can reverse between temperatures, so the ordering is recorded
+    explicitly rather than left to be eyeballed off a chart.
     """
     out = {}
     temperatures = sorted({t for _, t in by_cell})

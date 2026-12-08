@@ -1,24 +1,20 @@
 """
 Calibration metrics.
 
-The pilot already implements ECE in its ``perception.py`` and that implementation
-is the reference. Import it rather than reimplementing:
+Every metric here follows one convention. Confidence is the probability of the
+*predicted* class, ``max(p, 1 - p)``, and the binned metrics use equal-width bins over
+[0, 1] with half-open ``(lo, hi]`` membership, 15 bins unless stated. Two ECE
+implementations with different binning give different numbers, so the convention is
+fixed here and used by every metric in the module.
 
-    from perception import expected_calibration_error   # the PILOT's module
-
-Two implementations of ECE with different binning conventions produce different
-numbers, and comparing this phase's ECE to the pilot's 0.0037 / 0.1980 only means
-something if both were computed the same way.
-
-What this module adds beyond the pilot
---------------------------------------
-* MCE, NLL and Brier score. ECE alone hides the shape of the miscalibration, and
-  the pilot's refuted hypothesis H2 — that performance is monotone in ECE — is
-  precisely a finding about ECE being an insufficient summary. The *direction* of
-  miscalibration governed the outcome, not its magnitude.
+* ECE (Guo et al., 2017), the bin-weighted mean gap between confidence and accuracy.
+* MCE, NLL and Brier score. ECE alone hides the shape of the miscalibration, and a
+  performance that is not monotone in ECE is precisely a finding about ECE being an
+  insufficient summary: the *direction* of miscalibration can matter more than its
+  magnitude.
 * Signed calibration error, so over- and underconfidence are distinguishable in
-  a single number. This is the quantity H2's refutation says actually matters.
-* Reliability diagrams, per condition, for roadmap item 7.
+  a single number.
+* Reliability diagrams, per condition.
 * Per-class breakdowns. An aggregate ECE over an imbalanced binary problem can
   look excellent while one class is badly miscalibrated.
 """
@@ -29,20 +25,18 @@ import itertools
 
 import numpy as np
 
-# Bin edges follow the pilot's convention exactly: equal width over [0, 1] and a
-# half-open (lo, hi] membership test. Comparing this phase's ECE against the
-# pilot's 0.0037 / 0.1980 is only meaningful if the binning matches.
+# Clip for probabilities inside a logarithm (NLL).
 _EPS = 1e-12
 
 
 def confidence_and_correctness(
     probs: np.ndarray, labels: np.ndarray
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Map (P(disease), true label) to the pilot's (confidence, correct) pair.
+    """Map (P(disease), true label) to a (confidence, correct) pair.
 
-    The pilot's metrics take confidence in the *predicted* class, not the
-    probability of the positive class. Converting here, once, keeps every metric
-    in this module on the pilot's convention.
+    The metrics take confidence in the *predicted* class, not the probability of
+    the positive class. Converting here, once, keeps every metric in this module on
+    one convention.
     """
     probs = np.asarray(probs, dtype=float)
     labels = np.asarray(labels, dtype=int)
@@ -61,13 +55,37 @@ def _bin_stats(conf: np.ndarray, correct: np.ndarray, bins: int):
         yield int(m.sum()), float(conf[m].mean()), float(correct[m].mean()), float(lo), float(hi)
 
 
+def expected_calibration_error(conf: np.ndarray, correct: np.ndarray,
+                               n_bins: int = 15) -> float:
+    """Expected calibration error from confidences and correctness flags.
+
+    ``conf`` is the probability of the predicted class and ``correct`` is 1 where
+    the prediction was right. With ``n`` predictions, and for each non-empty bin
+    ``b`` its count ``n_b``, mean confidence and accuracy,
+
+        ECE = sum_b (n_b / n) * |mean_conf_b - accuracy_b|
+
+    Empty bins contribute nothing. NaN for an empty input.
+    """
+    conf = np.asarray(conf, dtype=float)
+    correct = np.asarray(correct, dtype=float)
+    if conf.size == 0:
+        return float("nan")
+    n = conf.size
+    return float(
+        sum(
+            (count / n) * abs(mean_conf - mean_acc)
+            for count, mean_conf, mean_acc, _, _ in _bin_stats(conf, correct, n_bins)
+        )
+    )
+
+
 def signed_calibration_error(probs: np.ndarray, labels: np.ndarray, bins: int = 15) -> float:
     """Confidence minus accuracy, bin-weighted, *without* the absolute value.
 
     Positive means overconfident, negative means underconfident. ECE takes the
-    absolute value and so throws away the sign — which, given that the pilot
-    found direction rather than magnitude to be what governs planner performance,
-    discards the informative part.
+    absolute value and so throws away the sign — the direction of miscalibration,
+    which can matter more to a planner than its magnitude.
     """
     conf, correct = confidence_and_correctness(probs, labels)
     if conf.size == 0:
@@ -154,7 +172,7 @@ def per_class_breakdown(probs: np.ndarray, labels: np.ndarray, bins: int = 15) -
     return out
 
 
-# Project visual identity, shared with the pilot's figures.
+# Project visual identity, shared by every figure.
 _FOREST = "#2C5F2D"
 _MOSS = "#97BC62"
 _TINT = "#EEF3EA"

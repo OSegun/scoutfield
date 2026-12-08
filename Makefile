@@ -5,14 +5,14 @@
 PY ?= python
 
 # ------------------------------------------------------------------ setup
-install:            ## install the library and the pinned pilot
+install:            ## install the library and its experiment dependencies
 	$(PY) -m pip install -e ".[perception,planning,figures]"
 
 install-dev: install
 	$(PY) -m pip install -e ".[dev,app]"
 
 # ------------------------------------------------------------------ checks
-test:               ## contract tests — must pass before any commit
+test:               ## the test suite — must pass before any commit
 	$(PY) -m pytest
 
 lint:

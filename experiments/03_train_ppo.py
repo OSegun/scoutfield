@@ -1,14 +1,14 @@
 """
-Roadmap items 4 and 5: PPO on the 32x32 field.
+Stage 03: PPO on the 32x32 field.
 
     python experiments/03_train_ppo.py --config configs/ppo_field32.yaml --seed 0
 
-Why PPO rather than the pilot's REINFORCE
-------------------------------------------
-REINFORCE was chosen in the pilot for one reason: it needs no deep learning framework, so
-it runs on a bare NumPy kernel. That bought reproducibility at the cost of sample
-efficiency, and it is one of three named causes of the learned agent losing to a fixed
-sweep at every temperature. PPO's clipped objective and value baseline cut gradient
+Why PPO rather than REINFORCE
+-----------------------------
+The earlier pilot study (docs/PROVENANCE.md) used REINFORCE, which
+needs no deep learning framework and runs on a bare NumPy kernel. That bought
+reproducibility at the cost of sample efficiency, and the pilot names it as one of three
+causes of its learned agent losing to a fixed sweep at every temperature. PPO's clipped objective and value baseline cut gradient
 variance, which is what a reward dominated by rare detection events needs.
 
 The other two causes are addressed by the *environment*, not the algorithm — a global
@@ -20,11 +20,11 @@ ablation switch rather than a hard-coded choice.
 Verify the coverage ceiling first
 ----------------------------------
 This script prints the ceiling before training. If it is not near 0.40 the budget in the
-config is wrong and the run will reproduce the pilot's problem — a field so cheap to cover
-that a lawnmower sweep is near-optimal by construction.
+config is wrong: a field so cheap to cover that a lawnmower sweep is near-optimal by
+construction leaves a selective planner nothing to gain, and the script stops.
 
-Honesty requirement: if PPO also loses, that gets reported the same way the pilot reported
-its loss, with a stated reason. The comparison is only worth anything if the answer was
+Honesty requirement: if PPO loses to a baseline, that is reported plainly, with a stated
+reason. The comparison is only worth anything if the answer was
 allowed to be negative.
 """
 
@@ -55,7 +55,7 @@ def main() -> None:
     if not 0.30 <= ceiling <= 0.55:
         raise SystemExit(
             f"ceiling {ceiling:.3f} is outside the intended regime — retune env.budget "
-            "in the config before training, or this run repeats the pilot's problem"
+            "in the config before training"
         )
 
     ckpt = train_ppo(cfg, seed=seed)

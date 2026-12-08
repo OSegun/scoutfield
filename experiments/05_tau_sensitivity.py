@@ -1,43 +1,30 @@
 """
-Roadmap item 6: sensitivity of the effect size to the confirmation threshold tau.
+Stage 05: sensitivity of the effect size to the confirmation threshold tau.
 
     python experiments/05_tau_sensitivity.py --config configs/sweep.yaml
 
-Why this blocks a headline number
-----------------------------------
-From the pilot write-up, chapter "4.10.3 Threats to validity":
-
-    "The confirmation threshold tau = 0.75 interacts with the temperature manipulation by
-    construction. A sensitivity analysis over tau is required before the effect size can
-    be quoted as a general magnitude rather than a magnitude at this threshold."
-
+Why every ratio is quoted with its tau
+--------------------------------------
+The confirmation threshold interacts with the temperature manipulation by construction.
 The interaction is structural, not incidental. A detection is confirmed when posterior
 belief exceeds tau. Temperature scaling moves reported confidence, so it moves how often
 belief crosses any fixed threshold. Raising T pushes probabilities toward 0.5 and makes
 crossing tau = 0.75 rarer; lowering T pushes them to the extremes and makes it commoner.
-Some portion of the pilot's 13.4x collapse is therefore attributable to the threshold
-rather than to miscalibration itself, and nobody currently knows how much.
-
-Until this runs, 13.4x may be quoted only as "at tau = 0.75".
+Part of any detections-per-joule ratio between two temperatures is therefore an effect
+of the threshold rather than of miscalibration itself. This stage measures how much, by
+repeating the comparison across a grid of thresholds.
 
 The output is a surface, not a corrected number
 ------------------------------------------------
-Detections-per-joule as a function of (tau, T), per planner. Three outcomes, each meaning
-something different:
-
-  * The effect persists at every tau — the finding generalises; report the surface and
-    quote the range.
-  * The effect vanishes at some tau — the pilot's headline was threshold-specific. That
-    is a substantial correction and gets reported as one.
-  * There is an optimal tau that varies with T — then tau should adapt to measured
-    calibration, which is a practical design recommendation and arguably a more useful
-    result than the original.
+Detections-per-joule as a function of (tau, T), per planner, and the T = 1 to T = 4
+ratio at each tau. The surface shows whether the effect persists at every tau, vanishes
+at some, or peaks at a tau that varies with T; docs/RESULTS.md reports which.
 
 Cost control
 ------------
-The full grid is |tau| x |T| x |seeds| x |agents|, several times the main sweep. Run
-baselines across the whole grid and PPO on a reduced tau set, and say so explicitly in the
-write-up rather than leaving the asymmetry for a reader to notice.
+The full grid is |tau| x |T| x |seeds| x |agents|, several times the main sweep. Baselines
+run across the whole grid and PPO on a reduced tau set; docs/RESULTS.md states the
+asymmetry.
 """
 
 from __future__ import annotations
@@ -145,9 +132,9 @@ def run_tau_sweep(cfg, agents=None, job_budget: int | None = None, store=None) -
 def effect_size_by_tau(results, low: float = 1.0, high: float = 4.0) -> dict:
     """Detections-per-joule ratio between T=1 and T=4, per tau and per agent.
 
-    The direct generalisation of the pilot's 13.4x. Reported with the IQM and a
-    bootstrap CI at every tau, never as a bare point estimate — the reason this
-    analysis exists is that a single number overstated its own generality.
+    The underconfident-span ratio, generalised over tau. Reported with the IQM and
+    a bootstrap CI at every tau, never as a bare point estimate: a single number at
+    one threshold overstates its own generality.
 
     ``results`` is an iterable of row dicts, as written by the sweep driver.
     """

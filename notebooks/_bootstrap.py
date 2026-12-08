@@ -104,8 +104,7 @@ from scoutfield.utils.artifacts import load_settings
 COMMIT = subprocess.run(["git", "rev-parse", "--short", "HEAD"],
                         capture_output=True, text=True).stdout.strip()
 SETTINGS = load_settings()
-print("repo commit:", COMMIT, "| scoutfield", scoutfield.__version__,
-      "| pilot pinned at", scoutfield.PILOT_TAG)
+print("repo commit:", COMMIT, "| scoutfield", scoutfield.__version__)
 print("run_id:", SETTINGS["run_id"])
 print("artefact store:", SETTINGS["hub_repo"])
 print("HF_TOKEN:", "present" if os.environ.get("HF_TOKEN") else "MISSING")

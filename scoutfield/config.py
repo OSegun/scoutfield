@@ -3,8 +3,6 @@ Configuration loading.
 
 No hyperparameter is defined in code. Every value comes from a YAML file under
 ``configs/`` so that a run is fully described by ``(config file, git commit)``.
-This is the same discipline the pilot enforces through ``experiment.py`` being
-the single source of truth for its parameters.
 """
 
 from __future__ import annotations

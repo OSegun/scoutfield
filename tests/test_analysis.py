@@ -41,7 +41,7 @@ def test_bootstrap_ci_brackets_the_point_estimate():
 
 
 def test_bootstrap_ci_is_reproducible_from_its_seed():
-    """An unseeded interval is not a result — the pilot's third invariant."""
+    """An unseeded interval is not a result: same seed, same interval."""
     values = np.random.default_rng(1).normal(5.0, 2.0, 40)
     strata = np.repeat(np.arange(8), 5)
     a = stratified_bootstrap_ci(values, strata, resamples=500,
@@ -118,8 +118,8 @@ def _write_sweep_csv(path, agents=("lawnmower", "greedy_entropy"),
 
 
 def test_summary_reports_degradation_and_ranking(tmp_path):
-    """The summary must carry the two things the pilot's headline was made of:
-    a per-agent degradation ratio and the ranking at each temperature."""
+    """The summary carries a per-agent degradation ratio and the ranking at each
+    temperature."""
     from scoutfield.analysis.summary import build_summary
 
     csv_path = _write_sweep_csv(tmp_path / "sweep.csv")
@@ -141,7 +141,7 @@ def test_summary_reports_degradation_and_ranking(tmp_path):
     # Every seed collapses, not just the average.
     assert span["lawnmower"]["probability_of_improvement"] == 1.0
 
-    # The ranking reverses at T=4, which is the pilot's finding restated.
+    # The fixture's ranking reverses at T=4, and the summary records it.
     assert summary["rankings"]["T1"][0]["agent"] == "lawnmower"
     assert summary["rankings"]["T4"][0]["agent"] == "greedy_entropy"
 

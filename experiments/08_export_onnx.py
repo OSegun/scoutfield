@@ -1,5 +1,5 @@
 """
-Roadmap item 9: export the trained classifier to ONNX.
+Stage 08: export the trained classifier to ONNX.
 
     python experiments/08_export_onnx.py                      # best.pt from the store
     python experiments/08_export_onnx.py --checkpoint <file>  # a local copy, offline

@@ -2,9 +2,8 @@
 Resumable execution.
 
 Kaggle enforces a nine-hour session ceiling and disconnects idle sessions long
-before that. The pilot solved the same problem with ``run_jobs.py`` checkpointing
-completed jobs to ``results/_done.json``; this module generalises that so both
-the sweep driver and the training loops share one mechanism.
+before that. This module records completed jobs so that the sweep driver and the
+training loops share one resume mechanism.
 
 The rule this enforces: a job that has completed is never re-run, and a job that
 was interrupted leaves no partial row in the results file. Half-written CSV rows

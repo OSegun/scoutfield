@@ -15,10 +15,10 @@ jobs:
         with:
           python-version: "3.11"
 
-      # CI's job is to catch interface drift against the pinned pilot, not to train
-      # a network — the GPU work belongs on Kaggle and would time out here.
+      # CI's job is to run the test suite and lint on every push, not to train a
+      # network — the GPU work belongs on Kaggle and would time out here.
       #
-      # torch is still required: the contract test asserting "ECE is minimised at the
+      # torch is still required: the test asserting "ECE is minimised at the
       # fitted temperature" calls perception.calibrate.fit_temperature, which
       # optimises log-T with LBFGS. The CPU wheel index keeps that to a ~200 MB
       # download instead of pulling the CUDA build.
@@ -28,7 +28,7 @@ jobs:
           pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
           pip install -e ".[dev,perception,planning,figures]"
 
-      # The whole suite, so env parity, planner, analysis and uncertainty regressions
+      # The whole suite, so environment, planner, analysis and uncertainty regressions
       # cannot land on main with a green badge.
       #
       # tests/test_app.py skips itself here, deliberately: it needs onnxruntime from

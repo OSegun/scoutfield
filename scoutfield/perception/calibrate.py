@@ -12,13 +12,12 @@ Three things happen here, in order
    overconfident under field shift, so only the shift-fitted one makes T = 1 the
    calibrated point for the condition the planners are scored on.
 
-2. **Sweep T** relative to each fitted temperature to reproduce the pilot's
-   instrument on a real classifier. The invariant below must hold on every sweep,
+2. **Sweep T** relative to each fitted temperature, so the sweep varies calibration at
+   fixed accuracy on a real classifier. The invariant below must hold on every sweep,
    and on ``shift_eval`` the signed error must change sign at T = 1.
 
 3. **MC-dropout and deep ensembles**: the functions stage 07 uses to compare them
-   with temperature scaling on the same axis (roadmap item 7,
-   ``scoutfield/perception/uncertainty.py``).
+   with temperature scaling on the same axis (``scoutfield/perception/uncertainty.py``).
 
 The invariant, restated because it is the whole experiment
 ----------------------------------------------------------
@@ -42,13 +41,9 @@ from pathlib import Path
 
 import numpy as np
 
-# The pilot's ECE is the reference implementation. Importing it rather than
-# reimplementing keeps this phase's numbers comparable with the published
-# 0.0037 / 0.1980 — two binning conventions would silently disagree.
-from perception import expected_calibration_error  # the PILOT's flat module
-
 from scoutfield.perception.metrics import (
     brier_score,
+    expected_calibration_error,
     maximum_calibration_error,
     negative_log_likelihood,
     per_class_breakdown,
@@ -58,7 +53,7 @@ from scoutfield.perception.metrics import (
 
 
 def sigmoid(z: np.ndarray) -> np.ndarray:
-    """Numerically clipped logistic link, matching the pilot's clipping range."""
+    """Logistic link with the logit clipped to [-60, 60], so exp() cannot overflow."""
     return 1.0 / (1.0 + np.exp(-np.clip(np.asarray(z, dtype=float), -60, 60)))
 
 
@@ -299,10 +294,9 @@ def summarise(logits, labels, temperatures, fitted_t: float, bins: int = 15) -> 
     """Sweep plus the fitted-temperature reference point and per-class detail.
 
     The sweep is applied to *calibrated* logits — the raw logits divided by the
-    fitted temperature — so that sweep T = 1 is the calibrated point, exactly as
-    it was in the pilot. Sweeping the raw temperature instead would place the
-    calibrated point somewhere other than 1 and make "T = 4" mean a different
-    manipulation in each phase.
+    fitted temperature — so that sweep T = 1 is the calibrated point. Sweeping the
+    raw temperature instead would place the calibrated point somewhere other than
+    1 and make "T = 4" mean a different manipulation for every network.
     """
     logits = np.asarray(logits, dtype=float)
     calibrated = logits / float(fitted_t)
@@ -343,8 +337,9 @@ def check_sign_change(sweep: dict, name: str = "shift_eval") -> None:
     This is what centring the sweep on the shift-fitted temperature is for: T = 1
     is then the calibrated point under shift, so sharpening (T < 1) is
     overconfident and softening (T > 1) underconfident. If the sign does not flip,
-    the sweep does not straddle the calibrated point and the comparison with the
-    pilot's two halves is not like-for-like. Raises rather than continuing.
+    the sweep does not straddle the calibrated point, and the overconfident and
+    underconfident spans are not what their names say. Raises rather than
+    continuing.
     """
     bad = []
     for key, row in sweep.items():

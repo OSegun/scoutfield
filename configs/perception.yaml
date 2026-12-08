@@ -20,7 +20,7 @@ data:
   # ImageNet-pretrained backbone; `segmented` removes the background, which is the
   # very cue that fails under shift, so training on it would flatter the model.
   plantvillage_variant: color
-  # Binary healthy/diseased, matching the pilot's ScoutEnv label space.
+  # Binary healthy/diseased, matching the environment's label space.
   # PlantDoc names no class "healthy", so the mapping is enumerated explicitly in
   # scoutfield/perception/datasets.py rather than inferred from the directory name.
   binarise: true
@@ -35,7 +35,7 @@ data:
 model:
   backbone: efficientnet_b0
   pretrained: true
-  # Dropout is kept active at inference for MC-dropout uncertainty (roadmap item 7),
+  # Dropout is kept active at inference for MC-dropout uncertainty (stage 07),
   # so it must be a real layer in the head, not a functional call.
   head_dropout: 0.3
   freeze_backbone_epochs: 1
@@ -68,14 +68,14 @@ calibration:
   # Seed for that split, separate from the training seed so changing one does not
   # silently move the other.
   shift_split_seed: 0
-  # Swept afterwards to reproduce the pilot's instrument on a real classifier.
+  # Swept afterwards: the calibration instrument, applied to a real classifier.
   # Accuracy MUST be invariant across this sweep to 4 d.p.
   temperature_sweep: [0.30, 0.50, 1.00, 2.00, 3.00, 4.00]
   ece_bins: 15
   mc_dropout_samples: 30
   ensemble_members: 5
 
-# Roadmap item 7: temperature scaling, MC-dropout and a deep ensemble compared on
+# Stage 07: temperature scaling, MC-dropout and a deep ensemble compared on
 # one axis. Run by experiments/07_uncertainty.py; described in docs/METHOD.md,
 # section "2. Perception", subsection "Uncertainty methods".
 uncertainty:

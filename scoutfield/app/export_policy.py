@@ -35,7 +35,7 @@ OUTPUT_NAME = "action_scores"
 
 
 class ONNXPolicy:
-    """An exported PPO policy behind the pilot's Agent contract, run by onnxruntime.
+    """An exported PPO policy behind the planner interface, run by onnxruntime.
 
     ``act(obs, env) -> int``, as every planner in the sweep. No torch import.
     """

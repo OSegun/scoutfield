@@ -1,4 +1,4 @@
-# Evaluation sweep. Mirrors the pilot's design so the two are directly comparable.
+# Evaluation sweep: every planner, temperature, seed and cluster scale.
 #
 # Statistics follow Agarwal et al. (2021) and Colas et al. (2018, 2019):
 # interquartile mean with stratified bootstrap confidence intervals, never
@@ -6,12 +6,21 @@
 
 seed: 0
 
-# The pilot ships no Spiral agent despite earlier drafts naming one; its
-# non-learned baselines are Lawnmower, Random and GreedyEntropy.
+# Hand-written baselines (Lawnmower, Random, GreedyEntropy), the learned planner
+# (PPO) and the greedy clairvoyant reference (Oracle).
 agents: [lawnmower, random, greedy_entropy, ppo, oracle]
 
+# Parameters of the hand-written planners.
+planners:
+  greedy_entropy:
+    # Score of a neighbour = binary entropy of its belief (bits) minus this much per
+    # look already taken there, so the planner does not keep returning to cells it
+    # has already examined.
+    visit_penalty: 0.05
+
 # Relative to the reference temperature below, so T = 1 is the calibrated point.
-# The pilot's grid exactly, so the two phases compare like-for-like.
+# The same grid as the earlier pilot study (docs/PROVENANCE.md), so ratios compare
+# span by span.
 temperatures: [0.30, 0.50, 1.00, 2.00, 3.00, 4.00]
 seeds: [0, 1, 2, 3, 4]
 
@@ -35,8 +44,7 @@ ppo_train_seeds: [0, 1, 2]
 pool_split: shift_eval
 # Which fitted temperature the grid is relative to: the one fitted on `shift_fit`.
 # Centring on it makes T = 1 calibrated under shift, so the grid covers both the
-# overconfident half (T < 1) and the underconfident half (T > 1), as the pilot's
-# did. The lab-fitted temperature is overconfident under shift, and a grid centred
+# overconfident half (T < 1) and the underconfident half (T > 1). The lab-fitted temperature is overconfident under shift, and a grid centred
 # on it never reaches underconfidence.
 reference_condition: shift_fitted
 # Extra conditions, each run once at T = 1 relative to its own fitted temperature
@@ -45,25 +53,28 @@ reference_condition: shift_fitted
 named_conditions: [lab_fitted]
 cluster_sigmas: [0.75, 1.50, 3.00]
 
-# Held at the pilot's prevalence — see the note in configs/ppo_field32.yaml.
+# Field parameters, as in configs/ppo_field32.yaml (see the note there).
 n_parents: 18
 offspring_mean: 14
 
 eval_episodes: 20
 
 # Degradation is reported over three spans of the grid, each as the
-# detections-per-joule ratio low / high. The pilot's 13.4x is the full span; most
-# of it lies on the underconfident half. Reporting one span alone, or comparing
-# different spans across the two phases, is not like-for-like.
+# detections-per-joule ratio low / high. Reporting one span alone, or comparing
+# different spans across studies, is not like-for-like. The earlier pilot study's
+# values on each span are quoted in docs/METHOD.md for comparison.
 degradation_spans:
-  full:            [0.30, 4.00]   # the span of the pilot's 13.4x
-  overconfident:   [0.30, 1.00]   # pilot Lawnmower 1.23x, GreedyEntropy 1.59x
-  underconfident:  [1.00, 4.00]   # pilot Lawnmower 10.86x, GreedyEntropy 1.16x
+  full:            [0.30, 4.00]
+  overconfident:   [0.30, 1.00]
+  underconfident:  [1.00, 4.00]
 
-# Field aggregation at 32x32, measured with the pilot's Morisita index over this
-# many seeds at each cluster scale and written into the sweep summary. 30 matches
-# the seed count of the prevalence check in tests/test_env_parity.py.
+# Field aggregation at 32x32, measured with the Morisita index over this many seeds
+# at each cluster scale and written into the sweep summary. 30 matches the seed
+# count of the prevalence check in tests/test_disease_field.py.
 morisita_seeds: 30
+# Side of the square Morisita quadrats, in cells: 4 x 4 quadrats tile the 32x32
+# grid exactly (64 quadrats). The index depends on the quadrat size, so it is fixed.
+morisita_quadrat: 4
 
 # Sensitivity of the effect size to the confirmation threshold tau, which interacts
 # with temperature by construction (docs/METHOD.md, "The tau caveat"). PPO runs a
@@ -80,7 +91,7 @@ statistics:
   ci: 0.95
   stratify_by: [agent, temperature]
 
-# Resumable, like the pilot's run_jobs.py. The done-registry and the CSV are pushed
+# Resumable. The done-registry and the CSV are pushed
 # to the artefact store together (every `push_every_jobs` in configs/artifacts.yaml
 # and at the end of each invocation) and pulled back on start, so a new session
 # resumes exactly where the store says the run is. To start over, use a new run_id.

@@ -1,5 +1,5 @@
 """
-Roadmap item 7: the uncertainty-method comparison.
+Stage 07: the uncertainty-method comparison.
 
 The comparison is only as good as its two least obvious parts: that MC-dropout
 draws really differ (with dropout switched off, all thirty would be one

@@ -80,15 +80,13 @@ def load_pool(pool_split: str, store=None) -> dict[int, np.ndarray]:
 
 
 def make_planner(name: str, seed: int):
-    """A baseline planner from the pilot, seeded as the sweep seeds it."""
-    from agents import GreedyEntropyAgent, LawnmowerAgent
+    """A baseline planner, built and seeded as the sweep builds and seeds it."""
+    from scoutfield.planners.baselines import make_baseline
 
-    rng = np.random.default_rng(seed)
-    if name == "lawnmower":
-        return LawnmowerAgent(rng)
-    if name == "greedy_entropy":
-        return GreedyEntropyAgent(rng)
-    raise KeyError(f"unknown planner {name!r}; have {', '.join(BASELINES)}")
+    if name not in BASELINES:
+        raise KeyError(f"unknown planner {name!r}; have {', '.join(BASELINES)}")
+    return make_baseline(name, np.random.default_rng(seed),
+                         _sweep_config().section("planners"))
 
 
 def run_episode(planner, settings: DemoSettings, pool: dict[int, np.ndarray],

@@ -63,7 +63,7 @@ class ResumeRefused(RuntimeError):
 
 
 def member_files(member: int) -> dict[str, str]:
-    """Store names of one deep-ensemble member's files (roadmap item 7)."""
+    """Store names of one deep-ensemble member's files (stage 07)."""
     return {"last": f"member{member}_last.pt", "best": f"member{member}_best.pt",
             "summary": f"member{member}_summary.json"}
 

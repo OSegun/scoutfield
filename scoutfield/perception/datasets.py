@@ -18,7 +18,7 @@ destroys the only shift measurement this project has.
 
 Label space
 -----------
-The pilot's environment is binary: a cell is healthy or diseased. Both datasets
+The environment is binary: a cell is healthy or diseased. Both datasets
 are multi-class over (crop, condition) pairs, so they are collapsed to
 healthy / diseased. Keep the original fine-grained label alongside the binary
 one — per-class calibration is far more informative than an aggregate ECE when

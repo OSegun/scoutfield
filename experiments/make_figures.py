@@ -8,8 +8,8 @@ Inputs are pulled from stages 02 to 05 and 07 of the run named in
 needs the uncertainty-method comparison of stage 07 (``experiments/07_uncertainty.py``)
 and is drawn only when that exists, or fails if asked for with ``--only 16`` without it.
 
-Rules inherited from the pilot, and why each exists
-----------------------------------------------------
+Rules, and why each exists
+--------------------------
 * Every number is read from a generated results file. Nothing is hard-coded. Never
   regenerate a document before regenerating the figures, or text and data disagree and
   nobody notices.
@@ -41,13 +41,14 @@ PALETTE = {
     "tint2": "#E3EEDB", "warm": "#F2EEE6", "ink": "#1F2A1F", "muted": "#6B7A6B",
 }
 
-# Numbering continues from the pilot write-up, which used Figures 1-8.
+# Numbered 9 to 16. Numbers 1 to 8 are the figures of the earlier pilot study
+# (docs/PROVENANCE.md), so one number never names two different figures.
 FIGURES = {
     9:  "Perception_Calibration_Under_Shift",     # PlantVillage vs PlantDoc reliability
     10: "Temperature_Sweep_Real_Classifier",      # accuracy invariance + ECE curve
     11: "Coverage_Ceiling_Field32",               # verifies the ~40% regime
     12: "PPO_Learning_Curves",                    # >=3 seeds, IQM with CI band
-    13: "Detections_Per_Joule_By_Temperature",    # the pilot's headline, re-measured
+    13: "Detections_Per_Joule_By_Temperature",    # the headline metric across T
     14: "Tau_Sensitivity_Surface",                # unblocks the effect size
     15: "Regret_Against_Oracle",
     16: "Uncertainty_Method_Comparison",          # temp scaling vs MC-dropout vs ensemble
@@ -202,9 +203,10 @@ def figure_11_coverage_ceiling(plt) -> Path:
     fig, ax = plt.subplots(figsize=(6, 3.6))
     ax.plot(budgets, ceilings, color=PALETTE["forest"])
     chosen = float(env_cfg["budget"])
+    chosen_ceiling = coverage_ceiling(env_cfg["grid"], chosen, env_cfg["energy"]["hover"],
+                                      env_cfg["energy"]["translate"])
     ax.axvline(chosen, color=PALETTE["leaf"], linestyle="--", linewidth=1)
-    ax.annotate(f"budget = {chosen:g}\nceiling = "
-                f"{coverage_ceiling(env_cfg['grid'], chosen):.3f}",
+    ax.annotate(f"budget = {chosen:g}\nceiling = {chosen_ceiling:.3f}",
                 (chosen, 0.55), fontsize=8, color=PALETTE["ink"],
                 xytext=(8, 0), textcoords="offset points")
     ax.set_xlabel("energy budget")
@@ -237,11 +239,11 @@ def figure_12_ppo_curves(curves: list[dict], plt) -> Path:
 
 
 def figure_13_detections_per_joule(summary, plt) -> Path:
-    """The pilot's headline metric, re-measured on a real classifier.
+    """Detections per joule against temperature, per planner.
 
     T = 1 is the calibrated point under shift. Left of it the classifier is
     overconfident, right of it underconfident; the two halves are shaded because
-    the pilot's effect lived almost entirely in the right-hand one.
+    they are reported as separate spans.
     """
     fig, ax = plt.subplots(figsize=(6.4, 4))
     temps_all = summary["temperatures"]
@@ -306,7 +308,7 @@ def figure_14_tau_surface(tau_summary, plt) -> Path:
                         ha="right")
 
     ax.axvline(0.75, color=PALETTE["muted"], linestyle="--", linewidth=1)
-    ax.annotate("pilot tau = 0.75", (0.75, ax.get_ylim()[1]), fontsize=8,
+    ax.annotate("configured tau = 0.75", (0.75, ax.get_ylim()[1]), fontsize=8,
                 color=PALETTE["muted"], xytext=(4, -12), textcoords="offset points")
     ax.set_xlabel("confirmation threshold tau")
     ax.set_ylabel("detections/joule ratio, T=1 over T=4")

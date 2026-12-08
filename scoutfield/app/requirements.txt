@@ -3,9 +3,6 @@
 # installs it. No PyTorch, torchvision or Stable-Baselines3: the app runs both models
 # with ONNX Runtime. The repository itself is not installed; the app adds its root
 # to the import path. Versions are those a clean install resolved on Python 3.12.
-#
-# The pilot, pinned to the tag that produced the published baseline.
-scoutplan @ git+https://github.com/OSegun/scoutplan.git@v1.0.0
 numpy==2.5.4
 pyyaml==6.0.3
 # the artefact store, read without a token

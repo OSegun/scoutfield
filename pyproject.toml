@@ -1,7 +1,7 @@
 [project]
 name = "scoutfield"
 version = "0.2.0"
-description = "Calibration-aware informative path planning for energy-constrained aerial crop scouting: a real classifier and a PPO planner replacing the pilot's surrogate instrument"
+description = "Calibration-aware informative path planning for energy-constrained aerial crop scouting: a fine-tuned crop-disease classifier, temperature scaling at fixed accuracy, and a PPO planner"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -17,11 +17,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 
-# The pilot is a dependency, not a fork. Pinned to an immutable tag that produced the
-# published numbers, so this repo can never silently change the baseline it is measured
-# against. v1.0.0 resolves to commit df6644a8.
 dependencies = [
-    "scoutplan @ git+https://github.com/OSegun/scoutplan.git@v1.0.0",
     "numpy>=1.24",
     "pyyaml>=6.0",
     # The artefact store every stage reads from and writes to.
@@ -38,7 +34,6 @@ dev        = ["pytest>=8.0", "ruff>=0.5"]
 
 [project.urls]
 Homepage = "https://github.com/OSegun/scoutfield"
-"Pilot study" = "https://github.com/OSegun/scoutplan"
 
 [build-system]
 requires = ["setuptools>=68"]

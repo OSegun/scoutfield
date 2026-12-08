@@ -1,24 +1,22 @@
 ﻿"""
-The interface contract between a real classifier and the pilot's environment.
+The interface between a real classifier and the scouting environment.
 
 Why this file exists
 --------------------
-The pilot's ``ScoutEnv`` calls perception through exactly one method:
+``FieldScoutEnv`` calls perception through exactly one method:
 
-    CalibratedClassifier.observe(true_label: int) -> tuple[float, int]
+    observe(true_label: int) -> tuple[float, int]
 
-From the pilot's developer contract: "Swapping in the real CNN means changing
-only this method." ``CNNClassifier`` below is that swap. It must match the
-signature exactly — same call, same return shape, same types — because the
-study's claim is that *calibration error at fixed accuracy* changes planner
-performance, and testing whether that survives a real classifier requires the
-classifier to be the only thing that changed.
+``CNNClassifier`` below implements it. Keeping the interface to this one call means
+the environment knows nothing about images, and the classifier is the only thing
+that changes when the instrument changes. The project's claim is that *calibration
+error at fixed accuracy* changes planner performance, and that is testable only if
+the classifier is the only thing that changed.
 
 How it works
 ------------
 The environment hands over a ground-truth label for the cell the drone is over.
-The pilot's surrogate answered by sampling a latent logit from a class-conditional
-Gaussian. This class instead draws a real image of that class from a held-out
+This class draws a real image of that class from a held-out
 pool, runs it through the network, and returns the temperature-scaled probability
 together with the hard prediction.
 
@@ -63,7 +61,7 @@ def _sigmoid(z: float) -> float:
 
 
 class CNNClassifier:
-    """Fine-tuned EfficientNet-B0 exposed through the pilot's observe() contract.
+    """Fine-tuned EfficientNet-B0 exposed through ``observe(true_label)``.
 
     Parameters
     ----------
@@ -86,13 +84,12 @@ class CNNClassifier:
         ``shift_fit``). The effective divisor is ``reference_temperature *
         temperature``.
 
-        This indirection is what makes the sweep mean the same thing it meant in
-        the pilot. The pilot's surrogate reported the exactly calibrated
-        posterior at T = 1 by construction; a real network's raw logits are
-        miscalibrated, so its ECE bottoms out at the fitted T, not at 1. Sweeping
-        the raw temperature would therefore put the calibrated point somewhere
-        other than 1 and make "T = 4" a different manipulation in each phase.
-        Sweeping relative to the fit keeps the two comparable.
+        This indirection is what makes sweep T = 1 the calibrated point. A real
+        network's raw logits are miscalibrated, so its ECE bottoms out at the
+        fitted T, not at 1. Sweeping the raw temperature would put the calibrated
+        point somewhere other than 1 and make "T = 4" mean a different
+        manipulation for every network. Sweeping relative to the fit keeps it
+        fixed.
     rng
         Seeded generator. Which image is drawn must be reproducible, or a run is
         not reproducible from its seed.
@@ -138,7 +135,7 @@ class CNNClassifier:
     def observe(self, true_label: int) -> tuple[float, int]:
         """Return ``(reported_probability_of_disease, hard_prediction)``.
 
-        Contract, enforced by tests/test_pilot_contract.py:
+        Contract, checked by tests/test_instrument.py:
 
         * exactly one positional argument, an int label
         * returns a 2-tuple of ``(float, int)``
@@ -157,9 +154,8 @@ class CNNClassifier:
     def accuracy(self) -> float:
         """Measured accuracy of the pooled logits. Does not vary with ``self.T``.
 
-        Note this is *measured*, unlike the pilot where accuracy was an input
-        parameter set from Ahmad et al. (2023). Whatever this returns becomes the
-        BASE_ACC of this phase and must be reported as such.
+        Note this is *measured* from the pool, not set as an input. On the pool the
+        sweep uses, it is the accuracy reported as BASE_ACC.
 
         Weighted by pool size per class, so it matches the accuracy that would be
         measured over the underlying split rather than a macro-average.

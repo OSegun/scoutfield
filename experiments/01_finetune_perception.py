@@ -1,13 +1,13 @@
 """
-Roadmap item 1: fine-tune EfficientNet-B0 on PlantVillage.
+Stage 01: fine-tune EfficientNet-B0 on PlantVillage.
 
     python experiments/01_finetune_perception.py --config configs/perception.yaml
 
 Writes ``best.pt``, ``last.pt`` and ``results/perception_summary.json`` and pushes
 them to stage ``01_perception`` of the artefact store; ``last.pt`` is pushed every
 epoch. Pass ``--resume`` to continue a run whose session died. The ``shift_eval``
-accuracy in the summary is this phase's BASE_ACC, replacing the pilot's cited
-0.816: it is measured here, not assumed.
+accuracy in the summary is the accuracy the planner sweep runs at (BASE_ACC): it is
+measured here, not assumed.
 
 Constraints that are not stylistic
 ----------------------------------

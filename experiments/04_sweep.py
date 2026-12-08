@@ -1,5 +1,5 @@
 ﻿"""
-Resumable evaluation sweep. The counterpart of the pilot's run_jobs.py.
+Stage 04: the resumable evaluation sweep.
 
     python experiments/04_sweep.py --config configs/sweep.yaml
 
@@ -143,20 +143,12 @@ def _pool(store, pool_split: str) -> dict:
 
 def _make_agent(name: str, seed: int, cfg, ppo_train_seed: int | None = None, store=None):
     """Construct one planner by name. All go through the same evaluation path."""
-    from agents import GreedyEntropyAgent, LawnmowerAgent, RandomAgent, ReinforceAgent
-
+    from scoutfield.planners.baselines import BASELINE_NAMES, make_baseline
     from scoutfield.planners.oracle import OraclePlanner
     from scoutfield.planners.ppo import PPOPlanner
 
-    rng = np.random.default_rng(seed)
-    if name == "lawnmower":
-        return LawnmowerAgent(rng)
-    if name == "random":
-        return RandomAgent(rng)
-    if name == "greedy_entropy":
-        return GreedyEntropyAgent(rng)
-    if name == "reinforce":
-        return ReinforceAgent(rng)
+    if name in BASELINE_NAMES:
+        return make_baseline(name, np.random.default_rng(seed), cfg.section("planners"))
     if name == "oracle":
         return OraclePlanner()
     if name == "ppo":
@@ -168,16 +160,22 @@ def _make_agent(name: str, seed: int, cfg, ppo_train_seed: int | None = None, st
 # -------------------------------------------------------------------- run
 
 def episode_metrics(info: dict) -> dict:
-    """The pilot's info keys plus the two secondary metrics.
+    """The environment's info keys plus the two secondary metrics.
 
     Detections per joule counts true positives only, so it favours overconfidence.
     F1 brings precision back in, and false alarms per joule prices the false
     confirmations an overconfident classifier makes. Both per episode, from the
     same ``info`` dict, so they average exactly like the primary metric.
+
+    Recall is NaN on a field with no disease, and so is F1; time to first detection
+    is NaN when nothing was detected. NaN values are left out of every average.
     """
     out = {k: float(info[k]) for k in INFO_KEYS}
     p, r = out["precision"], out["recall"]
-    out["f1"] = 2 * p * r / (p + r) if (p + r) > 0 else 0.0
+    if np.isnan(r):
+        out["f1"] = float("nan")
+    else:
+        out["f1"] = 2 * p * r / (p + r) if (p + r) > 0 else 0.0
     out["false_alarms_per_joule"] = out["false_alarms"] / max(1e-9, float(info["energy_spent"]))
     return out
 
@@ -185,7 +183,7 @@ def episode_metrics(info: dict) -> dict:
 def run_job(job: dict, cfg, classifier=None, store=None) -> dict:
     """Execute one evaluation run and return a flat row for the CSV.
 
-    Carries every key the pilot's ``info`` dict has, the secondary metrics, and the
+    Carries every key of the environment's ``info`` dict, the secondary metrics, and the
     calibration of the exact condition the run used: reference temperature,
     condition, effective divisor, ECE, signed calibration error and accuracy.
     ``classifier`` is injected by tests; otherwise the pool comes from stage 02.
@@ -240,7 +238,11 @@ def run_job(job: dict, cfg, classifier=None, store=None) -> dict:
 
     row = {**job, "episodes": episodes}
     for key in rows[0]:
-        row[key] = float(np.mean([r[key] for r in rows]))
+        values = np.array([r[key] for r in rows], dtype=float)
+        # NaN marks an undefined episode value (see episode_metrics); it is left
+        # out, and a job where every episode is undefined records NaN.
+        row[key] = float(np.mean(values[~np.isnan(values)])) if (~np.isnan(values)).any() \
+            else float("nan")
     row["ece"] = calibration.get("ece")
     row["signed_calibration_error"] = calibration.get("signed_calibration_error")
     row["accuracy"] = calibration.get("accuracy")
@@ -420,7 +422,8 @@ def main() -> None:
     summary = write_summary(csv_path, summary_path, cfg)
     env_cfg = load_config("configs/ppo_field32.yaml").section("env")
     summary["environment"] = field_statistics(env_cfg, cfg["cluster_sigmas"],
-                                              int(cfg["morisita_seeds"]))
+                                              int(cfg["morisita_seeds"]),
+                                              int(cfg["morisita_quadrat"]))
     summary["run_id"] = store.run_id
     with summary_path.open("w", encoding="utf-8") as fh:
         json.dump(summary, fh, indent=2)

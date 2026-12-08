@@ -1,5 +1,5 @@
 """
-Roadmap item 7: temperature scaling, MC-dropout and a deep ensemble on one axis.
+Stage 07: temperature scaling, MC-dropout and a deep ensemble on one axis.
 
     python experiments/07_uncertainty.py train --member 1    # then 2, 3, 4 (GPU)
     python experiments/07_uncertainty.py evaluate            # GPU; needs all members
