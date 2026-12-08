@@ -7,7 +7,7 @@ Run:
 Three things happen here, in order
 ----------------------------------
 1. **Fit two temperatures** by minimising NLL with the network frozen (Guo et al.,
-   2017): the *lab* temperature on PlantVillage validation, and the *shift*
+   2017): the *lab* temperature on PlantVillage ``val_calib``, and the *shift*
    temperature on the PlantDoc ``shift_fit`` half. A lab-fitted temperature is
    overconfident under field shift, so only the shift-fitted one makes T = 1 the
    calibrated point for the condition the planners are scored on.
@@ -320,7 +320,7 @@ def summarise(logits, labels, temperatures, fitted_t: float, bins: int = 15) -> 
 #: sweep uses; ``shift_eval_lab`` is the same images relative to the lab
 #: temperature, the condition a system calibrated in the lab meets in the field.
 SWEEPS = {
-    "val": ("val", "lab_fitted"),
+    "val_calib": ("val_calib", "lab_fitted"),
     "test": ("test", "lab_fitted"),
     "shift_eval": ("shift_eval", "shift_fitted"),
     "shift_eval_lab": ("shift_eval", "lab_fitted"),
@@ -330,7 +330,7 @@ SWEEPS = {
 #: recorded as that condition's calibration prevalence, the divisor of the planners'
 #: belief update, so the fit and its base rate cannot come from different images.
 CALIBRATION_SPLITS = {
-    "lab_fitted": "val",
+    "lab_fitted": "val_calib",
     "shift_fitted": "shift_fit",
 }
 
@@ -382,8 +382,8 @@ def check_sign_change(sweep: dict, name: str = "shift_eval") -> None:
 def run(config, checkpoint=None, store=None) -> dict:
     """Fit both temperatures, sweep every condition, build the pools, push them.
 
-    Reads the stage 01 checkpoint from the store unless ``checkpoint`` names a
-    local file. Writes ``results/calibration_sweep.json`` and the three logit
+    Reads stage 01's selected checkpoint (``selection.checkpoint_file``) from the
+    store unless ``checkpoint`` names a local file. Writes ``results/calibration_sweep.json`` and the three logit
     pools, and pushes all four to stage ``02_calibration``. The planner sweep reads
     its reference temperature, the calibration prevalence its belief update divides
     out, and its ECE column from that file, so the two stages cannot disagree about
@@ -396,6 +396,7 @@ def run(config, checkpoint=None, store=None) -> dict:
     )
     from scoutfield.perception.datasets import build_dataloaders
     from scoutfield.perception.model import build_model
+    from scoutfield.perception.train import selected_checkpoint_file
     from scoutfield.utils.artifacts import get_store, git_commit, sha256_of
     from scoutfield.utils.paths import checkpoints_dir, results_dir
 
@@ -403,8 +404,13 @@ def run(config, checkpoint=None, store=None) -> dict:
     cal_cfg = config.section("calibration")
     bins = int(cal_cfg.get("ece_bins", 15))
     temperatures = [float(t) for t in cal_cfg["temperature_sweep"]]
+    if str(cal_cfg["fit_temperature_on"]) != CALIBRATION_SPLITS["lab_fitted"]:
+        raise ValueError(
+            f"calibration.fit_temperature_on is {cal_cfg['fit_temperature_on']!r}, but the "
+            f"lab temperature is fitted on {CALIBRATION_SPLITS['lab_fitted']!r}")
 
-    checkpoint = Path(checkpoint) if checkpoint else store.pull("01_perception", "best.pt")
+    checkpoint = (Path(checkpoint) if checkpoint
+                  else store.pull("01_perception", selected_checkpoint_file(config)))
     model = build_model(config)
     model.load_state_dict(_load_model_state(checkpoint))
 

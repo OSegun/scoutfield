@@ -3,7 +3,7 @@ Stage 01: fine-tune EfficientNet-B0 on PlantVillage.
 
     python experiments/01_finetune_perception.py --config configs/perception.yaml
 
-Writes ``best.pt``, ``last.pt`` and ``results/perception_summary.json`` and pushes
+Writes ``selected.pt``, ``last.pt`` and ``results/perception_summary.json`` and pushes
 them to stage ``01_perception`` of the artefact store; ``last.pt`` is pushed every
 epoch. Pass ``--resume`` to continue a run whose session died. The ``shift_eval``
 accuracy in the summary is the accuracy the planner sweep runs at (BASE_ACC): it is
@@ -20,8 +20,10 @@ reseeds is not a continuation of the run it claims to continue.
 confidence calibration, which is this study's dependent variable. Enabling it would
 confound the thing being measured.
 
-**No early stopping on the validation split.** That split fits the temperature; using it
-for both leaks the calibration fit into model selection.
+**One job per PlantVillage split.** The epoch is selected on ``val_select`` by the rule
+in ``configs/perception.yaml`` (``selection``): highest accuracy, then lowest NLL, then
+the earliest epoch. The lab temperature is fitted on ``val_calib`` and ``test`` is read
+once, after the selection is fixed, so no reported number has chosen the weights.
 """
 
 from __future__ import annotations

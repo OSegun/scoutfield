@@ -45,7 +45,7 @@ a resumed sweep treats two different runs as the same completed job and skips on
 | Step | Command | Runtime (run `r2026-11-13`) | Produces, in the store |
 | --- | --- | --- | --- |
 | 0 | `python experiments/00_check_leakage.py --config configs/perception.yaml` | ~27 min including notebook setup, GPU session | `leakage_report.json` (stage `01_perception`) |
-| 1 | `python experiments/01_finetune_perception.py --config configs/perception.yaml` | ~40 min, GPU | `best.pt`, `last.pt`, `perception_summary.json` (stage `01_perception`) |
+| 1 | `python experiments/01_finetune_perception.py --config configs/perception.yaml` | ~40 min, GPU | `selected.pt`, `last.pt`, `perception_summary.json` (stage `01_perception`) |
 | 2 | `python experiments/02_calibrate.py --config configs/perception.yaml` | ~8 min, GPU | `calibration_sweep.json` and three logit pools (stage `02_calibration`) |
 | 3 | `python experiments/03_train_ppo.py --config configs/ppo_field32.yaml --seed <N>` | ~25 min per seed, GPU | `ppo_seed<N>.zip`, `ppo_seed<N>_resume.zip`, `ppo_curve_seed<N>.json` (stage `03_ppo`) |
 | 4 | `while JOB_BUDGET=60 python experiments/04_sweep.py --config configs/sweep.yaml; do :; done` | ~81 min for 735 jobs, CPU | `sweep_results.csv`, `summary.json`, `sweep_metadata.json` (stage `04_sweep`) |
@@ -61,7 +61,7 @@ Runtimes are wall-clock times from run `r2026-11-13` on Kaggle: GPU T4 x2 for st
 CPU for steps 4–6, and a Kaggle GPU for step 7 (the member summaries record `cuda`; the
 GPU model was not recorded). Steps 0 and 1 run in one notebook.
 
-Step 8 reads `best.pt` from stage `01_perception` of the store, exports it to ONNX, and
+Step 8 reads `selected.pt` from stage `01_perception` of the store, exports it to ONNX, and
 runs ONNX and PyTorch on the same inputs: the hard predictions must match and the logits
 must agree within the tolerance in `configs/deployment.yaml`, or the script exits
 non-zero. `--checkpoint <path>` exports a local copy instead, with no network. The
@@ -169,6 +169,7 @@ stage that produced it.
 
 | Number | Source file | Command |
 | --- | --- | --- |
+| Selected epoch, with its `val_select` accuracy and NLL | `perception_summary.json` → `selected_epoch`, `selected_val_select_accuracy`, `selected_val_select_nll`, `selection` | step 1 |
 | In-distribution accuracy (control) | `perception_summary.json` → `accuracy` | step 1 |
 | Accuracy under shift (BASE_ACC: `shift_eval`) | `perception_summary.json` → `accuracy_shift`, `accuracy_shift_eval` | step 1 |
 | Leakage counts | `leakage_report.json` | step 0 |
@@ -183,7 +184,7 @@ stage that produced it.
 | Regret against the oracle | computed from `summary.json` → `cells` as 1 − planner / oracle; Figure 15 | steps 4 and 6 |
 | Effect size against τ | `tau_sensitivity_summary.json`, `tau_sensitivity.csv` | step 5 |
 | Pre-registered predictions, held or not | judged from `summary.json` by the rules in `docs/METHOD.md`, section *"Pre-registered predictions"* | step 4 |
-| Ensemble members' accuracy and best epoch | `member<k>_summary.json` → `accuracy`, `accuracy_shift_eval`, `best_epoch` | step 7 |
+| Ensemble members' accuracy and selected epoch | `member<k>_summary.json` → `accuracy`, `accuracy_shift_eval`, `selected_epoch` | step 7 |
 | Uncertainty methods: accuracy, fitted temperature, ECE, signed error, NLL, Brier, raw and fitted | `uncertainty_comparison.json` → `methods` | step 7 |
 | Uncertainty methods: variance on right and wrong predictions | `uncertainty_comparison.json` → `methods` → `spread` | step 7 |
 | Agreement of temperature scaling with stage 02 | `uncertainty_comparison.json` → `consistency_with_stage02` | step 7 |

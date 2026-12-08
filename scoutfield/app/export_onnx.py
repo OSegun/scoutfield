@@ -3,7 +3,7 @@ ONNX export of the trained classifier, and its latency measurement.
 
 Run (settings in ``configs/deployment.yaml``):
     python experiments/08_export_onnx.py              # checkpoint from the store
-    python experiments/08_export_onnx.py --checkpoint <path/to/best.pt>
+    python experiments/08_export_onnx.py --checkpoint <path/to/selected.pt>
 
 Why ONNX
 --------
@@ -98,15 +98,23 @@ def resolve_checkpoint(config, store=None, override: str | Path | None = None
         path = Path(override)
         if not path.is_file():
             raise FileNotFoundError(
-                f"no checkpoint at {path}. Pass the path of a local best.pt, or omit "
+                f"no checkpoint at {path}. Pass the path of a local selected.pt, or omit "
                 f"--checkpoint to pull it from the artefact store."
             )
         return path, f"local file {_shown(path)}"
 
+    from scoutfield.config import load_config
+    from scoutfield.perception.train import selected_checkpoint_file
     from scoutfield.utils.artifacts import get_store
+    from scoutfield.utils.paths import repo_root
 
     store = store or get_store()
     stage, name = export_cfg["checkpoint_stage"], export_cfg["checkpoint_file"]
+    selected = selected_checkpoint_file(load_config(repo_root() / "configs" / "perception.yaml"))
+    if stage == "01_perception" and name != selected:
+        raise ValueError(
+            f"export.checkpoint_file is {name!r}, but stage 01 writes its selected epoch "
+            f"to {selected!r} (selection.checkpoint_file in configs/perception.yaml)")
     path = store.pull(stage, name)
     return path, f"store {store.remote_path(stage, name)}"
 

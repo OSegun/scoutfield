@@ -14,10 +14,11 @@ stage: 08_deployment
 work_dir: .artifact_cache/deployment
 
 export:
-  # The checkpoint exported: stage 01_perception of the current run. `best.pt` is
-  # the epoch every reported number was computed from; `last.pt` is resume state.
+  # The checkpoint exported: stage 01_perception of the current run. `selected.pt`
+  # (`selection.checkpoint_file` in configs/perception.yaml) is the epoch every
+  # reported number was computed from; `last.pt` is resume state.
   checkpoint_stage: 01_perception
-  checkpoint_file: best.pt
+  checkpoint_file: selected.pt
   # ONNX operator-set version. 18 was already the default of the export code before
   # this file existed, and every onnxruntime the `app` extra in pyproject.toml
   # allows (1.18 and later) runs it.

@@ -120,7 +120,7 @@ def compare(member_logits: dict, mc_logits: dict, labels: dict, fit_splits: dict
     """Score the three methods.
 
     ``member_logits[split]`` has shape ``(members, images)``, member 0 first (stage
-    01's ``best.pt``); ``mc_logits[split]`` has shape ``(draws, images)``, drawn on
+    01's selected checkpoint); ``mc_logits[split]`` has shape ``(draws, images)``, drawn on
     member 0. Every member and every draw must cover the same images in the same
     order, which holds because they read the same unshuffled evaluation loaders.
     """
@@ -148,7 +148,7 @@ def compare(member_logits: dict, mc_logits: dict, labels: dict, fit_splits: dict
 def check_consistency(methods: dict, calibration: dict, atol: float) -> dict:
     """Temperature scaling here must reproduce stage 02 on ``shift_eval``.
 
-    Member 0 is stage 01's ``best.pt``, the classifier stage 02 calibrated. If the
+    Member 0 is stage 01's selected checkpoint, the classifier stage 02 calibrated. If the
     shift-fitted temperature or the calibrated ``shift_eval`` ECE recomputed here
     differ from stage 02's by more than ``atol``, this comparison is not looking at
     the classifier the rest of the run used, and it stops.
@@ -184,7 +184,7 @@ def run(config, store=None) -> dict:
     )
     from scoutfield.perception.datasets import build_dataloaders
     from scoutfield.perception.model import build_model
-    from scoutfield.perception.train import member_files
+    from scoutfield.perception.train import member_files, selected_checkpoint_file
     from scoutfield.utils.artifacts import get_store, git_commit, sha256_of
     from scoutfield.utils.paths import results_dir
 
@@ -198,8 +198,8 @@ def run(config, store=None) -> dict:
     if 1 + len(unc["member_seeds"]) != n_members:
         raise ValueError("uncertainty.member_seeds must list ensemble_members - 1 seeds")
 
-    checkpoints = [("01_perception", "best.pt")] + [
-        (stage, member_files(k)["best"]) for k in range(1, n_members)]
+    checkpoints = [("01_perception", selected_checkpoint_file(config))] + [
+        (stage, member_files(config, k)["selected"]) for k in range(1, n_members)]
     missing = [f"{s}/{n}" for s, n in checkpoints if not store.has(s, n)]
     if missing:
         raise FileNotFoundError(

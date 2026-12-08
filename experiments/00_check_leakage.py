@@ -6,7 +6,8 @@ Leakage check: can the same image sit on both sides of a split?
 Runs before fine-tuning, in notebook 01. Every PlantVillage colour image and every
 PlantDoc image is hashed (SHA-1 of the file bytes, cached), and the report counts:
 
-* source keys, and identical files, found in more than one of train / val / test;
+* source keys, and identical files, found in more than one of train / val_select /
+  val_calib / test;
 * the same across PlantDoc's ``shift_fit`` and ``shift_eval`` halves;
 * identical files shared between PlantVillage and PlantDoc;
 * for comparison, identical files that a split by source key alone would leave on
@@ -48,7 +49,7 @@ def main() -> None:
     pv, pd = report["plantvillage"], report["plantdoc"]
     print(f"PlantVillage: {pv['n_images']} images, {pv['n_unique_contents']} distinct "
           f"files, split {pv['split_sizes']}")
-    print(f"  across train/val/test: {pv['source_keys_across_splits']} source keys, "
+    print(f"  across train/val_select/val_calib/test: {pv['source_keys_across_splits']} source keys, "
           f"{pv['contents_across_splits']} identical files "
           f"(a key-only split would leave {pv['key_only_split_contents_across_splits']})")
     print(f"PlantDoc: {pd['n_images']} images, split {pd['split_sizes']}")

@@ -5,9 +5,10 @@ Stage 07: temperature scaling, MC-dropout and a deep ensemble on one axis.
     python experiments/07_uncertainty.py evaluate            # GPU; needs all members
 
 ``train --member k`` fine-tunes ensemble member k exactly as stage 01 fine-tuned
-``best.pt`` (member 0): same code, hyperparameters and PlantVillage split, with the
-seed ``uncertainty.member_seeds[k - 1]`` from ``configs/perception.yaml``. Its files
-go to stage ``07_uncertainty``: ``member<k>_best.pt``, ``member<k>_last.pt`` (pushed
+``selected.pt`` (member 0): same code, hyperparameters, PlantVillage split and
+selection rule, with the seed ``uncertainty.member_seeds[k - 1]`` from
+``configs/perception.yaml``. Its files go to stage ``07_uncertainty``:
+``member<k>_selected.pt``, ``member<k>_last.pt`` (pushed
 every epoch) and ``member<k>_summary.json``. Run it again after a Kaggle session
 dies: a finished member is skipped and an unfinished one resumes from its last
 epoch.

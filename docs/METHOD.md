@@ -42,7 +42,7 @@ the grid where the earlier pilot study (`PROVENANCE.md`) found most of its effec
 
 | Reference | Fitted on | Used for |
 | --- | --- | --- |
-| `lab_fitted` | PlantVillage `val` | the in-distribution sweeps, and the lab-calibrated condition below |
+| `lab_fitted` | PlantVillage `val_calib` | the in-distribution sweeps, and the lab-calibrated condition below |
 | `shift_fitted` | PlantDoc `shift_fit` | the planner sweep, PPO training and the τ sweep (`reference_condition: shift_fitted` in `configs/sweep.yaml` and `configs/ppo_field32.yaml`) |
 
 Relative to `shift_fitted`, `T = 1` is calibrated on field imagery, so the grid
@@ -95,7 +95,7 @@ exact, to floating-point equality of the arg-max.
 
 | | Dataset | Role |
 | --- | --- | --- |
-| Train / val / test | PlantVillage | lab-condition imagery: uniform background, controlled lighting, single centred leaf |
+| Train / val_select / val_calib / test | PlantVillage | lab-condition imagery: uniform background, controlled lighting, single centred leaf |
 | Shift test | PlantDoc | field imagery: cluttered backgrounds, variable lighting, occlusion |
 
 Training on one and testing on the other is the distribution shift the study needs. Deep
@@ -157,15 +157,31 @@ identical files found in more than one split (both must be zero), identical file
 between PlantVillage and PlantDoc, and what a split by source key alone would have left
 on both sides. Its report is `leakage_report.json` in stage `01_perception`.
 
-**Validation fits the temperature, so it cannot also drive early stopping.** Doing both
-leaks the calibration fit into model selection. PlantVillage is therefore split three
-ways, not two:
+**One job per PlantVillage split.** A split that chooses the epoch, fits the temperature
+or reports a result can do only one of these: any two on the same images leak one into
+the other, and the reported number then measures, in part, the choice it was used for.
+PlantVillage is therefore split four ways:
 
 | Split | Fraction | Role |
 | --- | --- | --- |
 | `train` | remainder | fine-tuning |
-| `val` | `val_fraction` = 0.15 | fits the temperature, and nothing else |
-| `test` | `test_fraction` = 0.15 | early stopping, model selection, and the reported in-distribution accuracy |
+| `val_select` | half of `val` | chooses the epoch (*"Checkpoint selection"* below), and nothing else |
+| `val_calib` | the other half of `val` | fits the lab temperature, and its diseased share is the lab calibration prevalence; nothing else |
+| `test` | `test_fraction` = 0.15 | the reported in-distribution accuracy, read once, after the epoch is selected |
+
+`val` is drawn at `val_fraction` = 0.15 and `test` at `test_fraction` = 0.15, by group, as
+described below. `val` is then halved by the same groups, stratified by binary label so
+both halves keep its class balance (`data.val_select_fraction` = 0.5,
+`data.val_split_seed` = 0 in `configs/perception.yaml`). The seed is separate from the
+training seed, so changing one does not move the other. The whole of `val` is never
+offered to training or calibration; its membership hash is recorded beside those of the
+two halves.
+
+**The splits are pinned.** A split's membership hash is the SHA-256 of the sorted list of
+its images, each named by its last three path components, so the hash is the same on
+Kaggle and on a laptop. `data.expected_membership` in `configs/perception.yaml` records
+the hashes of `train`, `val`, `test`, `shift`, `shift_fit` and `shift_eval`, and building
+the splits stops if any recomputed hash differs.
 
 #### BASE_ACC
 
@@ -192,15 +208,43 @@ temperature instrument works on a real network — accuracy invariant across the
 and that the model is well calibrated where it was trained. It is not the experimental
 condition, and its accuracy is not BASE_ACC.
 
+### Checkpoint selection
+
+Stage 01 trains for `train.epochs` = 12 epochs and keeps one of them; every later stage
+uses that epoch's weights. The rule is fixed in `configs/perception.yaml` (`selection`)
+before any run, and `scoutfield/perception/train.py` refuses any other:
+
+1. the epoch with the highest `val_select` accuracy;
+2. among epochs tied on accuracy, the one with the lowest `val_select` negative
+   log-likelihood, at `T` = 1;
+3. among epochs tied on both, the earliest.
+
+PlantVillage accuracy sits near the ceiling, so ties on accuracy are common. The NLL
+break prefers the better calibrated of the tied epochs, and like the accuracy it is read
+from `val_select` alone. The selected weights are written to `selected.pt`
+(`selection.checkpoint_file`); `last.pt` carries the latest epoch and the per-epoch
+history, for resuming.
+
+| Element | Rule | Why |
+| --- | --- | --- |
+| Splits read during training | `train`, and `val_select` once per epoch | the epoch loop receives no other loader, so no split that reports a result or fits a temperature can influence which epoch is kept |
+| Per-epoch history | training loss, `val_select` accuracy, NLL and ECE, learning rate | the record the rule is applied to; it holds no other split |
+| After the last epoch | the selected epoch is reloaded; the lab temperature is fitted on `val_calib`; `test` and the PlantDoc halves are evaluated once | `results/perception_summary.json` records the selected epoch, its `val_select` accuracy and NLL, and the rule |
+| Ensemble members | the same rule, on the same `val_select`, written to `member<k>_selected.pt` | members differ only by seed |
+
+`tests/test_selection.py` runs the training code on recording loaders and fails if
+`test`, `val_calib` or a PlantDoc half is read before the last epoch and the last save of
+`selected.pt`, or if `test` is read more than once.
+
 ### Calibration
 
 | Parameter | Value | Source |
 | --- | --- | --- |
-| Temperature fit | LBFGS on log-T, NLL; lab on PlantVillage `val`, shift on PlantDoc `shift_fit` | Guo et al. (2017) |
+| Temperature fit | LBFGS on log-T, NLL; lab on PlantVillage `val_calib`, shift on PlantDoc `shift_fit` | Guo et al. (2017) |
 | Calibration prevalence | the diseased share of the split each temperature is fitted on, recorded beside it in `calibration_sweep.json` as `lab_fitted_calibration_prevalence` and `shift_fitted_calibration_prevalence`, with the split names under `calibration_splits` | a calibrated probability is a posterior at that split's base rate; the planners' belief update divides it out (section *"3. Environment"*, *"Observation and belief"*) |
 | Shift split | `shift_fit_fraction` = 0.5, `shift_split_seed` = 0, stratified by binary label | the fit needs one scalar, the evaluation needs a pool per class; half each way |
 | Temperature sweep | 0.30, 0.50, 1.00, 2.00, 3.00, 4.00 | the grid of the earlier pilot study, so its ratios can be set beside these span by span |
-| Sweeps written | `val`, `test` relative to lab; `shift_eval` relative to shift; `shift_eval` relative to lab | the third is the planner condition, the fourth the lab-calibrated one |
+| Sweeps written | `val_calib`, `test` relative to lab; `shift_eval` relative to shift; `shift_eval` relative to lab | the third is the planner condition, the fourth the lab-calibrated one |
 | ECE bins | 15, equal-width over [0, 1], half-open `(lo, hi]` | Two ECE implementations with different binning give different numbers, so one convention is fixed in `scoutfield/perception/metrics.py` and used by every metric there. |
 | MC-dropout samples | 30 | diminishing returns beyond ~30 for a single dropout layer |
 | Ensemble members | 5 | each member is a full stage 01 fine-tune, about 40 GPU-minutes on Kaggle's T4 (step 1 of run `r2026-11-13`), so four new members cost about 2.7 GPU-hours; more would take a large share of a weekly quota. Members must differ in initialisation *and* data order — ensembling checkpoints that differ only in data order understates real ensemble diversity. |
@@ -233,18 +277,18 @@ under `uncertainty` in `configs/perception.yaml`, stage `07_uncertainty`).
 
 | Method | What gives the probability | Second output |
 | --- | --- | --- |
-| Temperature scaling (Guo et al., 2017) | stage 01's `best.pt`, its logit divided by one fitted scalar | none |
+| Temperature scaling (Guo et al., 2017) | stage 01's `selected.pt`, its logit divided by one fitted scalar | none |
 | MC-dropout (Gal & Ghahramani, 2016) | the same classifier with the head's dropout (p = 0.3) left on: mean probability over 30 seeded draws | variance across the draws |
 | Deep ensemble (Lakshminarayanan et al., 2017) | five classifiers fine-tuned with the stage 01 recipe: mean of their probabilities | variance across the members |
 
 | Element | Rule | Why |
 | --- | --- | --- |
-| Ensemble members | member 0 is stage 01's `best.pt` (seed 0); members 1 to 4 are fine-tuned with seeds 1 to 4 (`uncertainty.member_seeds`) | the same code, hyperparameters, early-stopping rule and number of epochs as stage 01, so the members differ only by seed |
-| What a member seed changes | the head's initial weights, the order of the training data and the augmentation draws | the PlantVillage split is drawn from the top-level `seed` alone, so every member trains and stops on the same images; a test holds this |
+| Ensemble members | member 0 is stage 01's `selected.pt` (seed 0); members 1 to 4 are fine-tuned with seeds 1 to 4 (`uncertainty.member_seeds`) | the same code, hyperparameters, selection rule and number of epochs as stage 01, so the members differ only by seed |
+| What a member seed changes | the head's initial weights, the order of the training data and the augmentation draws | the PlantVillage split is drawn from the top-level `seed` alone, so every member trains and is selected on the same images; a test holds this |
 | Backbone start | the same ImageNet weights in every member | as in any fine-tuned ensemble; it limits how much the members can disagree, and is stated as a limitation |
 | MC-dropout draws | the head's only dropout layer applied to backbone features computed once per image, from a generator seeded with `uncertainty.mc_dropout_seed` | identical to 30 full forward passes with dropout on, at a thirtieth of the cost, and reproducible |
 | Scored splits | PlantDoc `shift_eval`, the planners' split; PlantVillage `test` as the in-distribution control | the comparison sits where the planners fly |
-| Raw and fitted | each method scored raw, and after its own temperature is fitted by the stage 02 NLL fit: on `shift_fit` for `shift_eval`, on `val` for `test` | temperature scaling is otherwise the only method fitted on field imagery, which would favour it |
+| Raw and fitted | each method scored raw, and after its own temperature is fitted by the stage 02 NLL fit: on `shift_fit` for `shift_eval`, on `val_calib` for `test` | temperature scaling is otherwise the only method fitted on field imagery, which would favour it |
 | Metrics | those of the table above, plus, for MC-dropout and the ensemble, mean variance on right and on wrong predictions | variance that is larger on wrong predictions carries information the probability alone does not |
 | Consistency with stage 02 | temperature scaling here must reproduce stage 02's shift-fitted temperature, `shift_eval` ECE and accuracy within 1e-3 (`uncertainty.consistency_atol`), or the stage stops | member 0 must be the classifier the rest of the run used |
 
@@ -413,7 +457,7 @@ with `b` the cell's belief before the look and `p` the reported probability, cli
 
 `π_cal` is the **calibration prevalence**: the diseased share of the split the reference
 temperature was fitted on, PlantDoc `shift_fit` for the shift-fitted condition and
-PlantVillage `val` for the lab-fitted one. Stage 02 records it beside the fitted
+PlantVillage `val_calib` for the lab-fitted one. Stage 02 records it beside the fitted
 temperature (`calibration_sweep.json`, section *"2. Perception"*, *"Calibration"*), and
 the sweep, the τ sweep, PPO training and the demonstration all read it from that record;
 a record without it stops the run. It is never set by hand.
@@ -640,12 +684,12 @@ its interval whether or not its prediction held.
 
 The trained classifier is exported to ONNX so that it runs with ONNX Runtime alone,
 without PyTorch, as an on-board computer would run it. The export reads the run's
-`best.pt` from stage `01_perception` of the artefact store (or a local copy passed with
+`selected.pt` from stage `01_perception` of the artefact store (or a local copy passed with
 `--checkpoint`) and writes into the gitignored artefact cache, never into the repository.
 
 | Setting | Value | Why |
 | --- | --- | --- |
-| Checkpoint | `01_perception/best.pt` | the epoch every reported number was computed from |
+| Checkpoint | `01_perception/selected.pt` | the epoch selected on `val_select` (section *"2. Perception"*, *"Checkpoint selection"*), from which every reported number was computed |
 | Opset | 18 | run by every onnxruntime the `app` extra allows (1.18 and later) |
 | Batch axis | dynamic | one image at a time on board; batches when replaying a pool |
 | Weights | inside the `.onnx` file | one file, so one SHA-256 covers the graph and the weights |

@@ -109,7 +109,7 @@ def test_the_environment_refuses_to_start_without_a_divisor():
 def test_stage02_prevalence_is_the_diseased_share_and_needs_both_classes():
     from scoutfield.perception.calibrate import CALIBRATION_SPLITS, calibration_prevalence
 
-    assert CALIBRATION_SPLITS == {"lab_fitted": "val", "shift_fitted": "shift_fit"}
+    assert CALIBRATION_SPLITS == {"lab_fitted": "val_calib", "shift_fitted": "shift_fit"}
     assert calibration_prevalence([1, 1, 1, 0]) == 0.75
     for one_class in ([1, 1], [0, 0, 0], []):
         with pytest.raises(ValueError):
@@ -293,7 +293,7 @@ def test_a_pool_from_another_split_is_rebuilt_not_used(store, tmp_path):
     from scoutfield.perception.adapter import load_or_build_logit_pool
 
     _store_with_pool(store, tmp_path, "old-split", "new-split")
-    with pytest.raises(FileNotFoundError, match="best.pt"):
+    with pytest.raises(FileNotFoundError, match="selected.pt"):
         load_or_build_logit_pool("shift_eval", store=store)
 
 

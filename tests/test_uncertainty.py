@@ -20,7 +20,7 @@ import pytest
 torch = pytest.importorskip("torch")
 
 ROOT = Path(__file__).resolve().parents[1]
-FIT_SPLITS = {"shift_eval": "shift_fit", "test": "val"}
+FIT_SPLITS = {"shift_eval": "shift_fit", "test": "val_calib"}
 
 
 def _model(seed=0):
@@ -107,14 +107,14 @@ def test_each_member_has_its_own_seed_and_files():
 
     cfg = _config()
     stage01 = run_target(cfg, None)
-    assert (stage01["stage"], stage01["best"], stage01["seed"]) == (
-        "01_perception", "best.pt", int(cfg["seed"]))
+    assert (stage01["stage"], stage01["selected"], stage01["seed"]) == (
+        "01_perception", "selected.pt", int(cfg["seed"]))
     seeds = cfg.section("uncertainty")["member_seeds"]
     for k in range(1, len(seeds) + 1):
         target = run_target(cfg, k)
         assert target["stage"] == cfg.section("uncertainty")["stage"]
         assert target["seed"] == seeds[k - 1]
-        assert target["best"] == member_files(k)["best"] == f"member{k}_best.pt"
+        assert target["selected"] == member_files(cfg, k)["selected"] ==             f"member{k}_selected.pt"
     with pytest.raises(ValueError, match="member 0 is 01_perception"):
         run_target(cfg, 0)
     with pytest.raises(ValueError, match="does not exist"):
@@ -185,7 +185,7 @@ def test_member_training_skips_finished_and_resumes_unfinished(store, tmp_path,
 def _synthetic(seed=0, n=400, members=5, draws=30):
     rng = np.random.default_rng(seed)
     labels, member_logits, mc_logits = {}, {}, {}
-    for split in ("shift_eval", "shift_fit", "test", "val"):
+    for split in ("shift_eval", "shift_fit", "test", "val_calib"):
         y = rng.integers(0, 2, n)
         signal = (2 * y - 1) * 2.0 + rng.normal(0, 2.0, n)
         labels[split] = y
@@ -283,10 +283,10 @@ def _fake_pipeline(store, tmp_path, monkeypatch, members):
     from scoutfield.utils.checkpoint import save_training_state
 
     for k in range(members):
-        path = tmp_path / ("best.pt" if k == 0 else f"member{k}_best.pt")
+        path = tmp_path / ("selected.pt" if k == 0 else f"member{k}_selected.pt")
         save_training_state(path, {"model": _model(seed=k).state_dict(), "epoch": 0})
         store.push("01_perception" if k == 0 else "07_uncertainty", [path], f"m{k}")
-    splits = ("shift_eval", "shift_fit", "test", "val")
+    splits = ("shift_eval", "shift_fit", "test", "val_calib")
     loaders = {s: _loader(n=6, seed=i) for i, s in enumerate(splits)}
     loaders["meta"] = {"membership": {s: f"hash-{s}" for s in splits}}
     monkeypatch.setattr(datasets, "build_dataloaders", lambda config: loaders)
@@ -312,7 +312,8 @@ def test_evaluate_runs_end_to_end_and_files_its_result(store, tmp_path, monkeypa
 
     out = uncertainty.run(cfg, store=store)
     assert [m["member"] for m in out["members"]] == [0, 1, 2, 3, 4]
-    assert out["split_sizes"] == {"shift_eval": 6, "shift_fit": 6, "test": 6, "val": 6}
+    assert out["split_sizes"] == {"shift_eval": 6, "shift_fit": 6, "test": 6,
+                                  "val_calib": 6}
     assert out["settings"]["member_seeds"] == [0, 1, 2, 3, 4]
     assert set(out["methods"]) == set(uncertainty.METHODS)
     assert store.has("07_uncertainty", "uncertainty_comparison.json")
@@ -328,7 +329,7 @@ def test_a_member_trains_into_its_own_files(store, tmp_path, monkeypatch):
     from scoutfield.perception import train as train_module
     from scoutfield.utils import paths
 
-    splits = ("train", "val", "test", "shift_fit", "shift_eval")
+    splits = ("train", "val_select", "val_calib", "test", "shift_fit", "shift_eval")
     loaders = {s: _loader(n=4, seed=i) for i, s in enumerate(splits)}
     loaders["meta"] = {"membership": {s: f"hash-{s}" for s in splits}}
     monkeypatch.setattr(datasets, "build_dataloaders", lambda config: loaders)
@@ -343,7 +344,7 @@ def test_a_member_trains_into_its_own_files(store, tmp_path, monkeypatch):
     assert summary["member"] == 1
     assert summary["seed"] == cfg.section("uncertainty")["member_seeds"][0]
     files = set(store.stage_entry("07_uncertainty")["files"])
-    assert {"member1_best.pt", "member1_last.pt", "member1_summary.json"} <= files
+    assert {"member1_selected.pt", "member1_last.pt", "member1_summary.json"} <= files
     assert store.stage_entry("01_perception") == {}
     written = json.loads((tmp_path / "member1_summary.json").read_text(encoding="utf-8"))
     assert written["member"] == 1
@@ -355,7 +356,7 @@ def test_evaluate_names_the_members_it_lacks(store, tmp_path, monkeypatch):
     from scoutfield.perception import uncertainty
 
     _fake_pipeline(store, tmp_path, monkeypatch, members=3)
-    with pytest.raises(FileNotFoundError, match="member3_best.pt.*--member"):
+    with pytest.raises(FileNotFoundError, match="member3_selected.pt.*--member"):
         uncertainty.run(_config(), store=store)
 
 

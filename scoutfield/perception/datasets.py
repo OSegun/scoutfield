@@ -512,15 +512,14 @@ def _split_by_source(items, val_fraction: float, test_fraction: float, seed: int
     return {name: [it for k in ks for it in groups[k]] for name, ks in parts.items()}
 
 
-def _split_shift(items, fit_fraction: float, seed: int,
-                 hashes: dict[str, str] | None = None):
-    """Split PlantDoc into ``shift_fit`` and ``shift_eval``, stratified by binary label.
+def _split_stratified(items, first_fraction: float, seed: int, names: tuple[str, str],
+                      hashes: dict[str, str] | None = None):
+    """Halve ``items`` by group into ``names``, stratified by binary label.
 
-    ``shift_fit`` fits the shift temperature; ``shift_eval`` is what the planners
-    are scored on. Grouping is the same as for PlantVillage, so near-identical
-    images cannot sit on both sides. A group takes its majority binary label for
-    stratification. Healthy and diseased groups are each split at
-    ``fit_fraction``, so both halves keep PlantDoc's class balance.
+    Grouping is the same as for the three-way PlantVillage split, so variants and
+    copies cannot sit on both sides. A group takes its majority binary label for
+    stratification. Healthy and diseased groups are each split at ``first_fraction``,
+    so both halves keep the class balance of ``items``.
     """
     import numpy as np
 
@@ -531,17 +530,63 @@ def _split_shift(items, fit_fraction: float, seed: int,
         by_label[int(sum(labels) * 2 >= len(labels))].append(key)
 
     rng = np.random.default_rng(seed)
-    fit_keys, eval_keys = [], []
+    first_keys, second_keys = [], []
     for label in (0, 1):
         keys = sorted(by_label[label])
         rng.shuffle(keys)
-        n_fit = round(fit_fraction * len(keys))
-        fit_keys += keys[:n_fit]
-        eval_keys += keys[n_fit:]
+        n_first = round(first_fraction * len(keys))
+        first_keys += keys[:n_first]
+        second_keys += keys[n_first:]
     return {
-        "shift_fit": [it for k in sorted(fit_keys) for it in groups[k]],
-        "shift_eval": [it for k in sorted(eval_keys) for it in groups[k]],
+        names[0]: [it for k in sorted(first_keys) for it in groups[k]],
+        names[1]: [it for k in sorted(second_keys) for it in groups[k]],
     }
+
+
+def _split_shift(items, fit_fraction: float, seed: int,
+                 hashes: dict[str, str] | None = None):
+    """Split PlantDoc into ``shift_fit`` and ``shift_eval``, stratified by binary label.
+
+    ``shift_fit`` fits the shift temperature; ``shift_eval`` is what the planners
+    are scored on. See ``_split_stratified``.
+    """
+    return _split_stratified(items, fit_fraction, seed, ("shift_fit", "shift_eval"), hashes)
+
+
+def _split_validation(items, select_fraction: float, seed: int,
+                      hashes: dict[str, str] | None = None):
+    """Split PlantVillage ``val`` into ``val_select`` and ``val_calib``.
+
+    ``val_select`` chooses the training epoch; ``val_calib`` fits the lab temperature,
+    and its diseased share is the lab calibration prevalence. Stratifying keeps that
+    share equal to the whole of ``val``'s. See ``_split_stratified``.
+    """
+    return _split_stratified(items, select_fraction, seed, ("val_select", "val_calib"),
+                             hashes)
+
+
+#: The four PlantVillage splits offered to training and calibration, one job each.
+PLANTVILLAGE_SPLITS = ("train", "val_select", "val_calib", "test")
+
+
+def _check_membership(membership: dict[str, str], expected: dict | None) -> None:
+    """Raise if a recorded split hash differs from the one just computed."""
+    if not expected:
+        return
+    unknown = sorted(set(expected) - set(membership))
+    if unknown:
+        raise KeyError(f"data.expected_membership names splits that do not exist: {unknown}")
+    moved = {name: (str(want), membership[name]) for name, want in expected.items()
+             if membership[name] != str(want)}
+    if moved:
+        raise ValueError(
+            "split membership differs from the recorded hashes in "
+            "data.expected_membership: "
+            + "; ".join(f"{name} recorded {want[:12]}, now {got[:12]}"
+                        for name, (want, got) in sorted(moved.items()))
+            + ". The datasets, their layout or the split settings differ from the "
+            "recorded run; nothing downstream would be comparable with it."
+        )
 
 
 def _crossings(parts: dict[str, list], key_fn) -> int:
@@ -576,14 +621,22 @@ def _describe(items) -> dict:
 def index_and_split(config) -> dict[str, object]:
     """Index both datasets and build every split, without touching torch.
 
-    Returns ``{"parts": {split: items}, "hashes": {dataset: {key: sha1}},
-    "classes": [...], "roots": {...}, "variant": str}``. Splits:
+    Returns ``{"parts": {split: items}, "membership": {split: hash},
+    "hashes": {dataset: {key: sha1}}, "classes": [...], "roots": {...},
+    "variant": str}``. Splits in ``parts``:
 
-    * ``train`` / ``val`` / ``test`` — PlantVillage, grouped by source key and
+    * ``train`` / ``test`` — PlantVillage, drawn with ``val`` by source key and
       content hash so variants and exact copies stay on one side.
+    * ``val_select`` / ``val_calib`` — ``val`` halved by the same groups, stratified
+      by binary label, at ``data.val_select_fraction`` with ``data.val_split_seed``.
+      ``val`` itself is not in ``parts``, so nothing can read the whole of it; its
+      hash is in ``membership``.
     * ``shift`` — all of PlantDoc.
     * ``shift_fit`` / ``shift_eval`` — PlantDoc halved, stratified by binary label,
       at ``calibration.shift_fit_fraction`` with ``calibration.shift_split_seed``.
+
+    Every hash listed in ``data.expected_membership`` is checked against the one
+    computed here, and a difference raises.
 
     Shared by ``build_dataloaders`` and the leakage check, so the split the check
     audits is the split training uses.
@@ -592,8 +645,6 @@ def index_and_split(config) -> dict[str, object]:
     cal_cfg = config.section("calibration")
     seed = int(config["seed"])
     val_fraction = float(data_cfg["val_fraction"])
-    # Held out from PlantVillage for early stopping and in-distribution reporting,
-    # keeping the validation split exclusively for the temperature fit.
     test_fraction = float(data_cfg.get("test_fraction", val_fraction))
     slugs = data_cfg["kaggle_slugs"]
     # Which of PlantVillage's three renderings to train on. Read from config rather
@@ -613,13 +664,22 @@ def index_and_split(config) -> dict[str, object]:
     }
     parts = _split_by_source(train_items, val_fraction, test_fraction, seed,
                              hashes=hashes[train_name])
+    val_items = parts.pop("val")
+    parts.update(_split_validation(val_items, float(data_cfg["val_select_fraction"]),
+                                   int(data_cfg["val_split_seed"]),
+                                   hashes=hashes[train_name]))
     parts["shift"] = shift_items
     parts.update(_split_shift(shift_items, float(cal_cfg["shift_fit_fraction"]),
                               int(cal_cfg["shift_split_seed"]), hashes=hashes[shift_name]))
 
+    membership = {name: membership_hash(items) for name, items in parts.items()}
+    membership["val"] = membership_hash(val_items)
+    _check_membership(membership, data_cfg.get("expected_membership"))
+
     classes = sorted({cls for _, cls in train_items} | {cls for _, cls in shift_items})
     return {
         "parts": parts,
+        "membership": membership,
         "hashes": hashes,
         "classes": classes,
         "roots": {"train": [str(r) for r in train_roots],
@@ -647,13 +707,16 @@ def leakage_report(config, indexed: dict | None = None) -> dict:
     def by_hash(table):
         return lambda path: table[item_key(path)]
 
-    pv_parts = {k: parts[k] for k in ("train", "val", "test")}
+    pv_parts = {k: parts[k] for k in PLANTVILLAGE_SPLITS}
     pd_parts = {k: parts[k] for k in ("shift_fit", "shift_eval")}
     all_pv = [it for k in pv_parts for it in pv_parts[k]]
     data_cfg = config.section("data")
     key_only = _split_by_source(all_pv, float(data_cfg["val_fraction"]),
                                 float(data_cfg.get("test_fraction", data_cfg["val_fraction"])),
                                 int(config["seed"]), hashes=None)
+    key_only.update(_split_validation(key_only.pop("val"),
+                                      float(data_cfg["val_select_fraction"]),
+                                      int(data_cfg["val_split_seed"]), hashes=None))
 
     pv_values = list(pv_hashes.values())
     report = {
@@ -677,7 +740,7 @@ def leakage_report(config, indexed: dict | None = None) -> dict:
             "contents_across_splits": _crossings(pd_parts, by_hash(pd_hashes)),
         },
         "plantvillage_plantdoc_identical_files": len(set(pv_values) & set(pd_hashes.values())),
-        "membership": {k: membership_hash(v) for k, v in parts.items()},
+        "membership": dict(indexed["membership"]),
     }
     report["cross_split_duplicates"] = (
         report["plantvillage"]["source_keys_across_splits"]
@@ -695,18 +758,20 @@ def _counts(values) -> dict:
 def build_dataloaders(config) -> dict[str, object]:
     """Return a dataloader per split, plus split metadata under ``"meta"``.
 
-    Splits: ``train``, ``val``, ``test``, ``shift``, ``shift_fit``, ``shift_eval``
-    (see ``index_and_split``). Constraints enforced here, each of which is
-    expensive to discover late:
+    Splits: ``train``, ``val_select``, ``val_calib``, ``test``, ``shift``,
+    ``shift_fit``, ``shift_eval`` (see ``index_and_split``). There is no ``val``
+    loader. Constraints enforced here, each of which is expensive to discover late:
 
     * **Split by source image and by content, not by file** — see ``_group_items``.
-    * **Validation fits the temperature**, so a separate ``test`` split carries
-      early stopping and reporting; fitting both on one split leaks.
+    * **One job per PlantVillage split**: ``val_select`` chooses the epoch,
+      ``val_calib`` fits the lab temperature, ``test`` reports; any two on one split
+      would leak.
     * **Normalisation is identical across every split.**
     * The shuffles are seeded from the config.
 
-    ``meta["membership"]`` holds each split's membership hash, which logit pools
-    carry so a pool built from a different split is detected rather than used.
+    ``meta["membership"]`` holds each split's membership hash, ``val`` included,
+    which logit pools carry so a pool built from a different split is detected rather
+    than used.
     """
     from torch.utils.data import DataLoader
 
@@ -741,7 +806,7 @@ def build_dataloaders(config) -> dict[str, object]:
     meta["roots"] = indexed["roots"]
     meta["plantvillage_variant"] = indexed["variant"]
     meta["n_fine_classes"] = len(classes)
-    meta["membership"] = {name: membership_hash(items) for name, items in parts.items()}
+    meta["membership"] = dict(indexed["membership"])
 
     # The shift set exists to measure degradation under distribution shift. If every
     # one of its images carries the same binary label, the measurement is

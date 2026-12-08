@@ -1,7 +1,7 @@
 """
 Stage 08: export the trained classifier to ONNX.
 
-    python experiments/08_export_onnx.py                      # best.pt from the store
+    python experiments/08_export_onnx.py                      # selected.pt from the store
     python experiments/08_export_onnx.py --checkpoint <file>  # a local copy, offline
     python experiments/08_export_onnx.py --push               # also file it in the store
 
@@ -30,7 +30,7 @@ def main() -> None:
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", default=DEFAULT_CONFIG)
     parser.add_argument("--checkpoint", default=None,
-                        help="a local best.pt to export instead of the one in the store")
+                        help="a local selected.pt to export instead of the one in the store")
     parser.add_argument("--push", action="store_true",
                         help="upload the export to stage 08_deployment of the store")
     args = parser.parse_args()

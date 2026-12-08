@@ -57,7 +57,7 @@ env:
   pool_split: shift_fit
   # Which fitted temperature T = 1 means during training: the one fitted on
   # `shift_fit`, so PPO trains at the shift-calibrated point the sweep centres on.
-  # The other value, `lab_fitted`, is the temperature fitted on PlantVillage val.
+  # The other value, `lab_fitted`, is the temperature fitted on PlantVillage val_calib.
   reference_condition: shift_fitted
   observation:
     # A 5x5 local patch alone cannot plan a route to a distant high-belief region,

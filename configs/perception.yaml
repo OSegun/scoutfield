@@ -24,12 +24,35 @@ data:
   # PlantDoc names no class "healthy", so the mapping is enumerated explicitly in
   # scoutfield/perception/datasets.py rather than inferred from the directory name.
   binarise: true
-  # Two held-out splits from PlantVillage, deliberately separate: `val` fits the
-  # temperature (Guo et al., 2017) and `test` carries early stopping and
-  # in-distribution reporting. Using one split for both leaks the calibration fit
-  # into the stopping decision.
+  # PlantVillage is split four ways, one job each (docs/METHOD.md, section
+  # "2. Perception", subsection "Data"):
+  #   train       fits the weights
+  #   val_select  chooses the epoch (`selection` below)
+  #   val_calib   fits the lab temperature (Guo et al., 2017)
+  #   test        reports the in-distribution accuracy, read once, after selection
+  # A split that did two of these jobs would leak one into the other. `val` is drawn
+  # at `val_fraction` and `test` at `test_fraction`, by source-image group; `val` is
+  # then halved by group, stratified by binary label so both halves keep its class
+  # balance, at `val_select_fraction` with `val_split_seed`. That seed is separate
+  # from the training seed so changing one does not move the other. The whole `val`
+  # is never offered to training; its membership hash is still recorded, so
+  # val_select + val_calib = val can be checked.
   val_fraction: 0.15
   test_fraction: 0.15
+  val_select_fraction: 0.5
+  val_split_seed: 0
+  # Membership hashes (SHA-256 of the sorted last-three-path-component names, see
+  # `membership_hash` in scoutfield/perception/datasets.py) of the splits recorded
+  # in results/perception_summary.json, `splits.membership`. Building the splits
+  # recomputes them and stops on any difference, so the training, test and PlantDoc
+  # splits cannot move between runs. Splits not listed here are not checked.
+  expected_membership:
+    train: a3eb92b94d6d63d57fa2911b3bd2745ddfa03149443f4b1c295fc2eb0899b9e6
+    val: ae03b42a9eaf7dbedd921dda579bcf31c4810101c2fb11c7af3054579aa658a9
+    test: 62d48e90cb1471c2f9c17e0b29ca0d4349aa75894d88fde38266e8625a0f6627
+    shift: 3b583005589e090ae194cf5d20183247dce6869ca56f479bc6da9738d6da3251
+    shift_fit: c74d795c8114deef7090c609760219f4309c5c16761b583e9b021f7475397aea
+    shift_eval: 50162f4af94f9b44ae9a79500d2e6c3e0d0774e48f4b5013d2fb2c2d4cdeb084
   num_workers: 2
 
 model:
@@ -54,10 +77,25 @@ train:
   checkpoint_every_epoch: true
   checkpoint_dir: checkpoints/perception
 
+# Which epoch's weights every later stage uses. Fixed before any run and enforced in
+# code: scoutfield/perception/train.py refuses any other split, metric or tie rule.
+# The rule: the epoch with the highest `val_select` accuracy; among epochs tied on
+# accuracy, the one with the lowest `val_select` negative log-likelihood (NLL, at
+# T = 1); among epochs tied on both, the earliest. PlantVillage accuracy sits near
+# the ceiling, so accuracy ties are common, and the NLL break prefers the better
+# calibrated of the tied epochs without reading any other split.
+selection:
+  split: val_select
+  metric: accuracy
+  tie_breaks: [nll, earliest]
+  # The selected epoch's weights. Deep-ensemble members (stage 07) write
+  # member<k>_<this name>. Read by stages 02, 07 and 08 and by the logit-pool loader.
+  checkpoint_file: selected.pt
+
 calibration:
-  # Fitted on the validation split by minimising NLL, per Guo et al. (2017).
+  # Fitted on PlantVillage `val_calib` by minimising NLL, per Guo et al. (2017).
   # This is the LAB temperature (`lab_fitted_temperature`).
-  fit_temperature_on: val
+  fit_temperature_on: val_calib
   # A temperature fitted on lab imagery is overconfident under field shift, so a
   # sweep centred on it never reaches underconfidence. PlantDoc is therefore halved:
   # `shift_fit` fits the SHIFT temperature by the same NLL method, and `shift_eval`
@@ -80,13 +118,13 @@ calibration:
 # section "2. Perception", subsection "Uncertainty methods".
 uncertainty:
   # Every file of this comparison: the extra members' checkpoints and the results.
-  # Same run as stage 01, because member 0 is that run's best.pt.
+  # Same run as stage 01, because member 0 is that run's selected checkpoint.
   stage: 07_uncertainty
-  # Training seeds of members 1 to 4; member 0 is 01_perception/best.pt (top-level
-  # `seed`). A member seed changes the head's initial weights, the order of the
-  # training data and the augmentation draws. It never changes the PlantVillage
-  # split, which stays drawn with the top-level `seed`, so every member trains,
-  # stops and is evaluated on the same images. The backbone starts from the same
+  # Training seeds of members 1 to 4; member 0 is 01_perception/selected.pt
+  # (top-level `seed`). A member seed changes the head's initial weights, the order
+  # of the training data and the augmentation draws. It never changes the
+  # PlantVillage split, which stays drawn with the top-level `seed`, so every member
+  # trains, is selected by the same rule on the same images and is evaluated on them. The backbone starts from the same
   # ImageNet weights in every member, as in any fine-tuned ensemble; that limits
   # member diversity and is stated as a limitation. 1 + len(member_seeds) must equal
   # calibration.ensemble_members.
@@ -97,8 +135,8 @@ uncertainty:
   # NLL fit as stage 02, so no method is favoured by being the only one fitted.
   # Scored split: the split its temperature is fitted on. shift_eval (what the
   # planners are scored on) pairs with shift_fit; the lab test split, the
-  # in-distribution control, pairs with val, as in stage 02.
-  fit_splits: {shift_eval: shift_fit, test: val}
+  # in-distribution control, pairs with val_calib, as in stage 02.
+  fit_splits: {shift_eval: shift_fit, test: val_calib}
   # Stage 02's shift-fitted temperature and shift_eval ECE are recomputed here from
   # member 0. A larger difference stops the stage: it would mean this comparison is
   # not looking at the classifier the rest of the run used.

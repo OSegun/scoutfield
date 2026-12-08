@@ -25,7 +25,7 @@ fmt:
 train-perception:   ## 1. fine-tune EfficientNet-B0 on PlantVillage
 	$(PY) experiments/01_finetune_perception.py --config configs/perception.yaml
 
-calibrate:          ## 2. fit T on val; sweep T; evaluate the PlantDoc shift
+calibrate:          ## 2. fit T on val_calib and shift_fit; sweep T; evaluate the shift
 	$(PY) experiments/02_calibrate.py --config configs/perception.yaml
 
 train-ppo:          ## 3. PPO on the 32x32 field

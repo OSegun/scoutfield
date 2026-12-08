@@ -149,7 +149,7 @@ def test_push_is_refused_for_a_checkpoint_the_run_did_not_record(exported, store
     from scoutfield.app import export_onnx
 
     store.push("01_perception", [exported["checkpoint"]], "a different checkpoint",
-               names={str(exported["checkpoint"]): "best.pt"})
+               names={str(exported["checkpoint"]): "selected.pt"})
     other = tmp_path / "other.pt"
     other.write_bytes(exported["checkpoint"].read_bytes() + b"\0")
     monkeypatch.setattr(export_onnx, "work_dir", lambda cfg, run: tmp_path / run)

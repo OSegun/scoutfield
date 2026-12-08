@@ -260,11 +260,14 @@ def load_or_build_logit_pool(split: str, store=None) -> dict[int, np.ndarray]:
 
     The expected membership is read from ``calibration_sweep.json`` in the store.
     A stored pool whose membership matches is used as is. A missing or mismatched
-    pool is rebuilt from the stage 01 checkpoint, which needs the datasets on this
+    pool is rebuilt from stage 01's selected checkpoint, which needs the datasets on this
     machine, and the rebuilt pool must then match the recorded membership; if it
     does not, the data here is not the data the run used, and that raises.
     """
+    from scoutfield.config import load_config
+    from scoutfield.perception.train import selected_checkpoint_file
     from scoutfield.utils.artifacts import get_store
+    from scoutfield.utils.paths import repo_root
 
     store = store or get_store()
     calibration = store.pull_json("02_calibration", "calibration_sweep.json")
@@ -277,7 +280,8 @@ def load_or_build_logit_pool(split: str, store=None) -> dict[int, np.ndarray]:
     if cached is not None and pool_membership(cached) == expected:
         return load_logit_pool(cached)
 
-    checkpoint = store.pull("01_perception", "best.pt")
+    perception = load_config(repo_root() / "configs" / "perception.yaml")
+    checkpoint = store.pull("01_perception", selected_checkpoint_file(perception))
     pool, membership = build_logit_pool(checkpoint, split=split)
     if membership != expected:
         raise ValueError(
