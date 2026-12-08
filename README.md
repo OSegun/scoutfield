@@ -178,13 +178,14 @@ python experiments/02_calibrate.py           --config configs/perception.yaml
 python experiments/03_train_ppo.py           --config configs/ppo_field32.yaml
 python experiments/04_sweep.py               --config configs/sweep.yaml
 python experiments/05_tau_sensitivity.py     --config configs/sweep.yaml
+python experiments/09_energy_sensitivity.py  --config configs/sweep.yaml
 python experiments/07_uncertainty.py train --member 1   # then 2, 3 and 4
 python experiments/07_uncertainty.py evaluate
 python experiments/make_figures.py
 ```
 
 Same commands via `make train-perception`, `make calibrate`, `make train-ppo`, `make
-sweep`, `make tau`, `make figures`.
+sweep`, `make tau`, `make energy`, `make figures`.
 
 The demonstration is live at <https://scoutfield.streamlit.app/>. Three panels show the
 coupling under the conditions the experiment measured; a fourth, "Analyse your leaves",
@@ -319,6 +320,7 @@ Each stage, the driver that runs it, and the check it must pass. Their results a
 | 03 | `03_train_ppo.py` | trains PPO on the 32×32 field, three seeds | learning curve flat at the end on every seed; coverage ceiling checked before training |
 | 04 | `04_sweep.py` | flies every planner at every `T`, seed and cluster scale | every planner meets the same fields and pays the same energy |
 | 05 | `05_tau_sensitivity.py` | repeats the comparison over a grid of τ | each ratio reported as a curve over τ, not a single number |
+| 09 | `09_energy_sensitivity.py` | repeats the comparison with a return reserve, and at three ratios of flight cost to look cost | every condition meets the same fields as stage 04; every cost condition holds the coverage ceiling |
 | 06 | `make_figures.py` | draws every figure from the stored results | no number hard-coded |
 | 07 | `07_uncertainty.py` | compares temperature scaling, MC-dropout and a deep ensemble | all three scored on the same images and the same axis |
 | 08 | `08_*.py` | exports the classifier and the PPO policy to ONNX and measures latency | predictions identical after export; latency measured on stated hardware |

@@ -49,6 +49,11 @@ env:
   energy:
     hover: 1.0
     translate: 0.6
+    # Keep the energy of a straight flight back to the start cell, and charge that
+    # flight when the episode ends (docs/METHOD.md, "Return reserve"). Off: the budget
+    # is spent on scouting alone, as in every planner sweep. Stage 09 switches it on
+    # as one of its conditions (energy_sensitivity in configs/sweep.yaml).
+    return_reserve: false
   # Which split the agent observes through during TRAINING. PPO trains on the
   # PlantDoc `shift_fit` half and is scored on `shift_eval` (configs/sweep.yaml), so
   # the policy never trains on the logits it is evaluated against. Both halves are

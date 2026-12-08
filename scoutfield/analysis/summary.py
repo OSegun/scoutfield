@@ -42,7 +42,16 @@ METRICS = ("detections_per_joule", "recall", "precision", "f1",
 
 #: Sweep columns that are labels, not measurements, and must not be coerced to
 #: float. Every other column is required to be numeric — see ``read_rows``.
-TEXT_COLUMNS = ("agent", "run_id", "pool_split", "reference_condition")
+TEXT_COLUMNS = ("agent", "run_id", "pool_split", "reference_condition", "energy_condition")
+
+#: Route and energy measures, per episode then averaged over a run's episodes. Written to
+#: every sweep CSV but aggregated only in the energy-sensitivity summary, so summary.json
+#: keeps the metrics above.
+ROUTE_METRICS = ("detections", "distinct_cells", "revisits", "path_length",
+                 "energy_spent", "return_energy")
+
+#: The energy settings each stage 09 row records, copied into its summary.
+ENERGY_SETTINGS = ("budget", "hover", "translate", "return_reserve")
 
 #: The three spans, used when a caller supplies no config. The sweep config's
 #: ``degradation_spans`` is the source of truth.
@@ -118,11 +127,12 @@ def _strata(group: list[dict]) -> np.ndarray:
     return np.array([f"{r['seed']}|{r.get('ppo_train_seed')}" for r in group])
 
 
-def _cell(agent, temperature, condition, group, resamples, ci) -> dict:
+def _cell(agent, temperature, condition, group, resamples, ci,
+          metrics: tuple[str, ...] = METRICS) -> dict:
     strata = _strata(group)
     entry = {"agent": agent, "temperature": temperature,
              "reference_condition": condition, "n_runs": len(group)}
-    for metric in METRICS:
+    for metric in metrics:
         # None is a missing column; NaN an undefined value (recall on a field with
         # no disease, time to first detection when nothing was detected).
         keep = [i for i, r in enumerate(group)
@@ -255,6 +265,48 @@ def _rankings(by_cell) -> dict:
         out[f"T{temperature:g}"] = [{"agent": a, "detections_per_joule": v}
                                     for a, v in scored]
     return out
+
+
+def build_energy_summary(csv_path: str | Path, config) -> dict[str, Any]:
+    """Aggregate stage 09's CSV, one block per energy condition.
+
+    Each condition gets what ``build_summary`` gives the reference condition (cells keyed
+    ``<agent>@T<t>``, the degradation spans and the rankings), with the route and energy
+    measures added to every cell, and the energy settings it ran at. Conditions are never
+    pooled. Detections per energy unit is in each condition's own units, so it is
+    compared across conditions only through unit-free quantities: the degradation
+    ratios, the rankings, and the route measures. The default condition is stage 04's
+    reference rows, which this stage does not re-run.
+    """
+    rows = read_rows(csv_path)
+    stats_cfg = config.section("statistics")
+    resamples = int(stats_cfg.get("bootstrap_resamples", 10_000))
+    ci = float(stats_cfg.get("ci", 0.95))
+    spans = dict(config.get("degradation_spans", DEFAULT_SPANS))
+    reference = str(config["reference_condition"])
+
+    out: dict[str, dict] = {}
+    for condition in sorted({r["energy_condition"] for r in rows}):
+        group_rows = [r for r in rows if r["energy_condition"] == condition]
+        by_cell: dict[tuple, list[dict]] = defaultdict(list)
+        for row in group_rows:
+            by_cell[(row["agent"], row["temperature"])].append(row)
+        out[condition] = {
+            "settings": {k: group_rows[0][k] for k in ENERGY_SETTINGS},
+            "cells": {f"{agent}@T{t:g}": _cell(agent, t, reference, group, resamples, ci,
+                                               metrics=METRICS + ROUTE_METRICS)
+                      for (agent, t), group in sorted(by_cell.items())},
+            "degradation": _degradation(by_cell, spans, resamples, ci),
+            "rankings": _rankings(by_cell),
+            "n_rows": len(group_rows),
+        }
+    return {
+        "conditions": out,
+        "default_condition": "stage 04 reference rows (summary.json), not re-run here",
+        "reference_condition": reference,
+        "source_csv": str(Path(csv_path)),
+        "estimator": "iqm + stratified bootstrap (Agarwal et al. 2021)",
+    }
 
 
 def write_summary(csv_path: str | Path, out_path: str | Path, config=None) -> dict:

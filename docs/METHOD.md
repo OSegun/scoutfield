@@ -351,7 +351,9 @@ should not be trusted. Report the pool sizes alongside any such result; they are
    look, arrives, and looks at the cell under it.
 4. The look updates that cell's belief. If the belief reaches τ, the cell is called
    diseased.
-5. The episode ends as soon as the remaining energy cannot pay for the dearest move.
+5. The episode ends as soon as the remaining energy cannot pay for the dearest move. With
+   the return reserve on (stage 09 only), it ends earlier, while a straight flight back to
+   the start cell is still affordable, and that flight is charged.
 
 ### Parameters
 
@@ -363,6 +365,7 @@ should not be trusted. Report the pool sizes alongside any such result; they are
 | Budget | 640 energy units | 640 / (1.0 + 0.6) = 400 straight steps over 1024 cells: an optimistic coverage ceiling of 0.391 |
 | Look cost (`energy.hover`) | 1.0 | one look: hovering and capturing an image |
 | Flight cost (`energy.translate`) | 0.6 per cell | a diagonal step costs `0.6 × √2` |
+| Return reserve (`energy.return_reserve`) | off | on only in stage 09's `return_reserve` condition; see *"Return reserve"* below |
 | τ (confirmation) | 0.75, **swept** | see *"The τ caveat"* below |
 | Belief clip (`belief_eps`) | 1e-6 | keeps belief, and a reported probability before its log-odds are taken, strictly inside (0, 1) |
 | Patch | 5 × 5 | the local view in the observation |
@@ -371,9 +374,81 @@ should not be trusted. Report the pool sizes alongside any such result; they are
 
 **Energy is in abstract units, not joules.** The look and flight costs are chosen values
 with no physical source: a look costs more than a cell of flight, and a full sweep of the
-field costs far more than the budget. There is no reserve for a return to base; the
-budget is spent on scouting alone. The metric name `detections_per_joule` in the code is
-kept for continuity and means **detections per abstract energy unit**.
+field costs far more than the budget. In the planner sweep (stage 04) and the τ sweep
+(stage 05) there is no reserve for a return to base: the budget is spent on scouting
+alone, and an episode ends wherever the drone is. Stage 09 measures the effect of a
+return reserve and of other cost ratios (*"Energy conditions"* below). The metric name
+`detections_per_joule` in the code is kept for continuity and means **detections per
+abstract energy unit**.
+
+**What the energy model leaves out.** The model charges a fixed amount per look and per
+cell flown, and nothing else. It does not represent:
+
+| Factor | What the model assumes instead |
+| --- | --- |
+| Airspeed | every cell is flown at one unstated speed, so a cell always costs the same |
+| Altitude | the drone flies at one height; climbing and descending cost nothing |
+| Wind | still air: a cell costs the same in every direction |
+| Payload | the aircraft's mass never changes |
+| Acceleration and turning | a turn, a stop and a start cost nothing beyond the cells flown |
+| Take-off and landing | neither is charged |
+| Battery voltage sag | every unit of the budget is equally available, to the last one |
+| Temperature | battery capacity and power draw do not depend on it |
+| Onboard computing | running the classifier and the planner draws no power |
+
+Each of these would change what a look or a cell of flight costs on a real aircraft, and
+several would change it during a flight. The results therefore compare planners under one
+abstract cost model; they are not predictions of flight time or battery use for any
+aircraft.
+
+### Return reserve
+
+Switched on by `env.energy.return_reserve` (`configs/ppo_field32.yaml`); off in every
+planner sweep, on in stage 09's `return_reserve` condition. Code:
+`scoutfield/envs/energy.py`, class `ReturnFlightReserve`.
+
+The flight home is one straight line from the drone's cell to the start cell, flown
+without stopping to look:
+
+```
+return cost = translate × d        d = straight-line (Euclidean) distance to the start cell, in cells
+```
+
+The episode ends after the first step at which
+
+```
+remaining ≤ hover + translate × √2 + translate × (d + √2)
+```
+
+that is, when the remaining energy no longer covers the dearest move *and* the flight
+home from the farthest cell that move could reach. Measuring the flight home one move
+ahead is what keeps the reserve: the next step costs at most the dearest move and can
+carry the drone up to √2 cells further from home, so a rule that measured the flight home
+from the current cell could leave it short by up to `translate × √2` = 0.85 units. Under
+this rule the energy left after every step covers the flight home.
+
+When the episode ends, the return cost from the final cell is added to the energy spent.
+No look is taken on the way home, so beliefs, calls and coverage are unchanged. The
+reserve rule always fires no later than the stopping rule above, so the budget is never
+overdrawn. In PPO's reward, the step that ends the episode charges `mu` times the step's
+cost and the flight home.
+
+**Detections per energy unit counts the flight home**: the denominator is the energy
+spent, return included, because a mission that must come back pays for the flight. The
+energy spent before it is reported as `scouting_energy`, and the flight itself as
+`return_energy` (0 with the reserve off).
+
+**The planners are not told about the reserve.** The observation is unchanged; the
+environment alone ends the episode and charges the flight. The hand-written planners
+and the oracle follow the same rules as without it and stop earlier. The PPO policies
+were trained without a reserve and are evaluated as trained: a zero-shot evaluation, in
+which the policy does not plan its way home and is stopped by the environment.
+
+The return from the farthest cell, a corner 22.63 cells from the centre, costs
+0.6 × 22.63 = 13.58 units, 2.1% of the budget. The reserve keeps the energy of a straight
+flight home in the model's abstract units. It is not a battery-management system: it
+does not represent any of the factors in the table above, and it does not guarantee that
+a real aircraft could return.
 
 ### Moves and costs
 
@@ -522,6 +597,21 @@ reward tuning.
 | `coverage` | cells looked at least once / all cells |
 | `time_to_first_detection` | the step of the first true positive; NaN when there is none, and left out of every average |
 
+### Route measures
+
+Reported by the environment in every mode and written, per run, to the CSVs of stages 04,
+05 and 09 (averaged over a run's episodes); stage 09's summary aggregates them. They make
+coverage, detections, revisits and energy comparable under the same budget.
+
+| Key | Definition |
+| --- | --- |
+| `detections` | true positives called in the episode |
+| `distinct_cells` | cells looked at at least once, the start cell included |
+| `revisits` | looks at a cell already looked at, including the look after a refused move; `distinct_cells + revisits` = steps + 1 |
+| `path_length` | cells flown while scouting: 1 per straight move, √2 per diagonal, 0 for a refused move; the flight home is not included |
+| `energy_spent` | energy spent, the flight home included |
+| `return_energy` | the energy charged for the flight home; 0 with the reserve off |
+
 **Coverage ceiling.** The analytic bound for 32 × 32 at budget 640 is 0.3906, reached only
 if every step is a straight move to a new cell. A Lawnmower episode from the centre
 reaches it exactly: 399 straight steps of 1.6, leaving 1.6, which cannot pay for a
@@ -534,13 +624,67 @@ a bug that still trains, still improves, and quietly caps final performance.
 
 ### Seeding
 
-A run is reproducible from `(agent, seed, T, τ, σ)`. The field's generator is a child
+A run is reproducible from `(agent, seed, T, τ, σ)`, and in stage 09 from
+`(agent, seed, T, τ, σ, condition)`; the condition is part of each stage 09 run's id. The
+field's generator is a child
 stream spawned from one `numpy.random.SeedSequence([seed, round(1000 × σ)])`
 (`scoutfield/utils/seeding.py`); the classifier's image draws and the planner each use a
 generator seeded with `seed`. `T` and τ enter no seed, so at one seed every temperature
 and threshold meets the same fields (common random numbers), and differences come from
-the manipulation rather than from luck. No unseeded generator, clock or process id
+the manipulation rather than from luck. An energy condition enters no seed either, so
+every stage 09 condition meets the same fields and image draws as stage 04. No unseeded generator, clock or process id
 enters the field, the environment or the planners; `tests/test_independence.py` checks.
+
+### Energy conditions
+
+Stage 09 (`experiments/09_energy_sensitivity.py`, settings under `energy_sensitivity` in
+`configs/sweep.yaml`) repeats the planner comparison with the energy model changed, one
+condition at a time. Everything else is as in stage 04: the `shift_eval` pool, the
+shift-fitted reference temperature, τ = 0.75, the temperature grid, the evaluation seeds,
+the three cluster scales and the fields. Stage 04's reference rows are the default
+condition and are not re-run. The conditions are not crossed with each other.
+
+| Condition | Look (`hover`) | Flight (`translate`) | Budget | Reserve |
+| --- | --- | --- | --- | --- |
+| default (stage 04) | 1.0 | 0.6 | 640 | off |
+| `return_reserve` | 1.0 | 0.6 | 640 | on |
+| `look_dominated` | 1.0 | 0.2 | 480 | off |
+| `equal` | 1.0 | 1.0 | 800 | off |
+| `flight_dominated` | 1.0 | 2.0 | 1200 | off |
+
+**The cost conditions hold the coverage ceiling.** Only the ratio of flight cost to look
+cost can change a decision: multiplying both costs and the budget by one number changes
+nothing. Each budget is therefore set to buy the same 400 straight steps as the default,
+`budget = 400 × (hover + translate)`, so the coverage ceiling stays 400 / 1024 = 0.391
+and only the relative price of looking and flying moves. What changes is the relative
+cost of a diagonal (`hover + √2 × translate` against `hover + translate`), of a refused
+move (a look only), and of wandering and revisits. The stage stops if a condition's
+budget does not buy 400 straight steps (`straight_steps`).
+
+**The flight costs are sweep values, not measurements.** In the rotary-wing power model
+of Zeng, Xu and Zhang (2019), hover power is the forward-flight power at zero speed, and
+the speed that minimises power is above zero, so forward-flight power is of the same
+order as hover power and can be lower. The energy of a look against a cell of flight is
+then set mostly by time: how long the drone hovers to capture an image against how long
+it takes to fly one cell. This model defines neither, nor a cell size or an aircraft, so
+the ratio is swept over a factor of 10 rather than fixed.
+
+| Planners | Runs per condition |
+| --- | --- |
+| Lawnmower, GreedyEntropy, Random, Oracle | every `T`, every seed, every cluster scale: 90 each |
+| PPO, `return_reserve` | the three trained policies at every `T`, seed and cluster scale, as in stage 04: 270 |
+| PPO, cost conditions | the policy trained at the top-level `seed` (0), at the median cluster scale (σ = 1.5), as in the τ sweep: 30 |
+
+PPO is evaluated as trained, at the default costs and without a reserve, in every
+condition. Under the cost conditions its intervals rest on fewer runs, and on one policy.
+
+**What is compared.** Within each condition: detections per energy unit, F1 and false
+alarms per energy unit, recall, precision, coverage and the route measures, with IQM and
+stratified bootstrap intervals; the three degradation spans; the ranking at each `T`.
+Detections per energy unit is in each condition's own units, so across conditions it is
+compared only through quantities without units: the degradation ratios, the rankings,
+and the route measures, detections per episode included. Stage 09 writes
+`energy_sensitivity.csv` and `energy_sensitivity_summary.json` (stage `09_energy`).
 
 ### The τ caveat
 
@@ -847,3 +991,6 @@ The run's final CSV, JSON and figure files are also copied into `results/` and
   25th COMAD*, 249–253. https://doi.org/10.1145/3371158.3371196
 - Tan, M., & Le, Q. (2019). EfficientNet: Rethinking model scaling for convolutional
   neural networks. *ICML 36*.
+- Zeng, Y., Xu, J., & Zhang, R. (2019). Energy minimization for wireless communication
+  with rotary-wing UAV. *IEEE Transactions on Wireless Communications, 18*(4), 2329–2345.
+  https://arxiv.org/abs/1804.02238

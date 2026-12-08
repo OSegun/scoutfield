@@ -85,6 +85,42 @@ tau_sensitivity:
   tau_grid: [0.55, 0.60, 0.65, 0.70, 0.75, 0.85, 0.90]
   ppo_tau_grid: [0.60, 0.75, 0.90]
 
+# Sensitivity of the comparison to the energy model: stage 09,
+# experiments/09_energy_sensitivity.py (docs/METHOD.md, "Energy conditions"). Each
+# condition changes the environment's energy settings (`env` here overrides `env.budget`
+# and `env.energy` in configs/ppo_field32.yaml) and nothing else: same shift_eval pool,
+# shift-fitted reference, tau, temperatures, seeds and fields as stage 04, whose rows
+# are the default condition and are not re-run here. Conditions are not crossed.
+#
+# return_reserve keeps the energy of a straight flight home and charges it at the end.
+# The three cost conditions change the price of a cell of flight against a look (hover
+# stays 1.0) and scale the budget to buy the same 400 straight steps as the default
+# (640 / (1.0 + 0.6)), so the coverage ceiling stays 400 / 1024 = 0.391 and only the
+# relative price of looking and flying changes. The flight costs are sweep values, not
+# measurements of an aircraft.
+#
+# PPO is evaluated as trained, at the default costs and without a reserve (zero-shot).
+# `every_policy`: every policy in ppo_train_seeds at every cluster scale, as in stage
+# 04. `reference_policy`: the policy trained at the top-level `seed` at the median
+# cluster scale, as in the tau sweep, because PPO evaluation is far slower.
+energy_sensitivity:
+  agents: [lawnmower, random, greedy_entropy, oracle, ppo]
+  # Straight steps every condition's budget must buy; the stage stops if one does not.
+  straight_steps: 400
+  conditions:
+    return_reserve:
+      env: {return_reserve: true}
+      ppo: every_policy
+    look_dominated:
+      env: {translate: 0.2, budget: 480.0}
+      ppo: reference_policy
+    equal:
+      env: {translate: 1.0, budget: 800.0}
+      ppo: reference_policy
+    flight_dominated:
+      env: {translate: 2.0, budget: 1200.0}
+      ppo: reference_policy
+
 statistics:
   estimator: iqm
   bootstrap_resamples: 10000

@@ -74,8 +74,8 @@ underconfident half.
 | --- | --- | --- |
 | Disease field (Neyman–Scott process, Morisita index) | `scoutfield/envs/disease_field.py` | 106 |
 | Belief update, entropy, confirmation rule | `scoutfield/envs/belief.py` | 92 |
-| Move set, step cost, stopping rule | `scoutfield/envs/energy.py` | 47 |
-| Scouting environment | `scoutfield/envs/field_env.py` | 466 |
+| Move set, step cost, stopping rule, return reserve | `scoutfield/envs/energy.py` | 93 |
+| Scouting environment | `scoutfield/envs/field_env.py` | 502 |
 | Gymnasium adapter | `scoutfield/envs/gym_wrapper.py` | 83 |
 | Planner interface | `scoutfield/planners/base.py` | 21 |
 | Lawnmower, GreedyEntropy and Random planners | `scoutfield/planners/baselines.py` | 148 |
@@ -89,7 +89,7 @@ underconfident half.
 | MC-dropout and deep ensemble | `scoutfield/perception/uncertainty.py` | 267 |
 | Classifier adapter (`observe(true_label)`) | `scoutfield/perception/adapter.py` | 320 |
 | Interquartile mean and bootstrap intervals | `scoutfield/analysis/stats.py` | 168 |
-| Results summary | `scoutfield/analysis/summary.py` | 267 |
+| Results summary | `scoutfield/analysis/summary.py` | 319 |
 | Field statistics | `scoutfield/analysis/environment.py` | 44 |
 | ONNX export of the classifier | `scoutfield/app/export_onnx.py` | 622 |
 | ONNX export of the PPO policy | `scoutfield/app/export_policy.py` | 244 |

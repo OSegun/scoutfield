@@ -17,6 +17,7 @@ Inputs and outputs are files in the artefact store (`configs/artifacts.yaml`), b
 | `03_train_ppo.py` | `02_calibration` | `ppo_seed<N>.zip`, resume state, `ppo_curve_seed<N>.json` (`03_ppo`) |
 | `04_sweep.py` | `02_calibration`, `03_ppo` | `sweep_results.csv`, `summary.json`, `sweep_metadata.json` (`04_sweep`) |
 | `05_tau_sensitivity.py` | `02_calibration` | `tau_sensitivity.csv`, `tau_sensitivity_summary.json` (`05_tau`) |
+| `09_energy_sensitivity.py` | `02_calibration`, `03_ppo` | `energy_sensitivity.csv`, `energy_sensitivity_summary.json` (`09_energy`) |
 | `make_figures.py` | stages 02–05 | Figures 9–15 (`06_figures`) |
 | `07_uncertainty.py` | `01_perception/selected.pt`, both datasets; then the four members and `02_calibration` | `member<k>_selected.pt`, `member<k>_last.pt`, `member<k>_summary.json`, `uncertainty_comparison.json` (`07_uncertainty`) |
 | `08_export_onnx.py` | `01_perception/selected.pt` | `classifier.onnx`, `export_record.json` (local; `08_deployment` with `--push`) |
@@ -31,6 +32,7 @@ Inputs and outputs are files in the artefact store (`configs/artifacts.yaml`), b
 
 ```
 00 → 01 → 02 → 03 → 04 → 05 → make_figures
+                  03 → 09
             02 → 07 → make_figures --only 16
 ```
 
@@ -40,7 +42,7 @@ plausible-looking output that disagrees with the data, and nobody notices.
 
 ## Resumability
 
-`01`, `03`, `04`, `05` and `07` push their resume state to the store as they go and pull
+`01`, `03`, `04`, `05`, `07` and `09` push their resume state to the store as they go and pull
 it back on start, so re-running the same command on any machine carries on from where the
 store says the run is. Run `04` in bounded chunks:
 

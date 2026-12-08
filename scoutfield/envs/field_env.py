@@ -14,7 +14,9 @@ temperature was fitted on, are divided out of the report, and what remains is ap
 the field prior.
 A revisit is a fresh look, with a new photograph drawn. When a cell's belief reaches
 the threshold tau, the cell is called diseased, permanently. The episode ends as soon as
-the remaining energy could no longer pay for the dearest move.
+the remaining energy could no longer pay for the dearest move. With the return reserve
+switched on, it ends earlier, while a straight flight back to the start cell is still
+affordable, and that flight is charged (``scoutfield.envs.energy.ReturnFlightReserve``).
 
 Only the cell under the drone is ever observed. The 5x5 patch in the observation is
 what the planner is shown, not a sensor footprint.
@@ -46,7 +48,7 @@ from scoutfield.envs.belief import (
     is_confirmed,
     update_belief,
 )
-from scoutfield.envs.energy import MOVES, is_exhausted, step_cost
+from scoutfield.envs.energy import MOVES, ReturnFlightReserve, is_exhausted, step_cost
 
 
 class FieldScoutEnv:
@@ -82,6 +84,10 @@ class FieldScoutEnv:
         Side of the downsampled belief and position maps appended to the
         observation, and whether to append them. With the map off, the
         observation is the 78 local values only.
+    return_reserve
+        Keep the energy of a straight flight back to the start cell and charge that
+        flight at the end (``ReturnFlightReserve``). Off by default; off, the episode
+        runs until the dearest move can no longer be paid.
     """
 
     n_actions: int = len(MOVES)
@@ -89,7 +95,8 @@ class FieldScoutEnv:
     def __init__(self, field, classifier, *, budget: float, prior: float,
                  calibration_prevalence: float, detect_threshold: float, patch: int, alpha: float, lam: float,
                  mu: float, e_hover: float, e_translate: float, belief_eps: float,
-                 start, global_map_size: int, include_global_map: bool):
+                 start, global_map_size: int, include_global_map: bool,
+                 return_reserve: bool = False):
         self.field = field
         self.classifier = classifier
         self.n = int(field.size)
@@ -106,6 +113,8 @@ class FieldScoutEnv:
         self.start = self._resolve_start(start)
         self.global_map_size = int(global_map_size)
         self.include_global_map = bool(include_global_map)
+        self.reserve = (ReturnFlightReserve(self.start, self.e_hover, self.e_translate)
+                        if return_reserve else None)
         self._resets = 0
         self.done = True
 
@@ -125,6 +134,9 @@ class FieldScoutEnv:
         self.n_diseased = int(np.asarray(self.field.labels).sum())
         self.pos = self.start
         self.energy_spent = 0.0
+        self.return_energy = 0.0
+        self.path_length = 0.0
+        self.revisits = 0
         self.steps = 0
         self.first_detection_step: int | None = None
         self.done = False
@@ -149,16 +161,32 @@ class FieldScoutEnv:
             distance = 0.0  # refused: stay put, pay only the look
         cost = step_cost(distance, self.e_hover, self.e_translate)
         self.energy_spent += cost
+        self.path_length += distance
         self.steps += 1
 
         entropy_drop, new_true = self._look()
+        remaining = self.budget - self.energy_spent
+        self.done = is_exhausted(remaining, self.e_hover, self.e_translate)
+        if self.reserve is not None:
+            self.done = self.done or self.reserve.must_return(remaining, self.pos)
+            if self.done:
+                # The flight home: straight, no looks, charged once at the end.
+                self.return_energy = self.reserve.return_cost(self.pos)
+                self.energy_spent += self.return_energy
+                cost += self.return_energy
         reward = self.alpha * entropy_drop + self.lam * new_true - self.mu * cost
-        self.done = is_exhausted(self.budget - self.energy_spent, self.e_hover,
-                                 self.e_translate)
         return self._obs(), float(reward), self.done, self.info()
 
     def info(self) -> dict:
-        """Episode metrics so far. Figures, analysis and the sweep read these keys."""
+        """Episode metrics so far. Figures, analysis and the sweep read these keys.
+
+        ``energy_spent`` includes the flight home when the return reserve is on, so
+        ``detections_per_joule`` counts it; ``scouting_energy`` is the energy spent
+        before it. Route metrics: ``distinct_cells`` looked at at least once,
+        ``revisits`` (looks at a cell already looked at, a refused move included) and
+        ``path_length`` (cells flown during scouting, diagonals as the square root of 2,
+        the flight home excluded).
+        """
         tp, fa = len(self.detected), len(self.false_alarm_cells)
         calls = tp + fa
         return {
@@ -174,6 +202,11 @@ class FieldScoutEnv:
             "energy_remaining": float(self.budget - self.energy_spent),
             "steps": int(self.steps),
             "detections": tp,
+            "distinct_cells": int((self.visits > 0).sum()),
+            "revisits": int(self.revisits),
+            "path_length": float(self.path_length),
+            "return_energy": float(self.return_energy),
+            "scouting_energy": float(self.energy_spent - self.return_energy),
         }
 
     @property
@@ -202,6 +235,8 @@ class FieldScoutEnv:
         label = int(self.field.labels[r, c])
         p, _ = self.classifier.observe(label)
         before = self.belief[r, c]
+        if self.visits[r, c] > 0:
+            self.revisits += 1
         after = update_belief(before, p, self.calibration_prevalence, self.belief_eps)
         self.belief[r, c] = after
         self.visits[r, c] += 1
@@ -383,6 +418,7 @@ def make_field_env(config, seed: int = 0, temperature: float = 1.0,
         "start": env_cfg["start"],
         "global_map_size": int(observation["global_map_size"]),
         "include_global_map": bool(observation["global_belief_map"]),
+        "return_reserve": bool(energy["return_reserve"]),
     }
     kwargs.update(overrides)
     return FieldScoutEnv(field, classifier, **kwargs)

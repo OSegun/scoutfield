@@ -209,8 +209,12 @@ def test_episode_metrics_add_f1_and_false_alarms_per_joule():
     sweep = _driver("04_sweep.py")
     info = {"recall": 0.5, "precision": 0.25, "detections_per_joule": 0.1,
             "false_alarms": 6, "coverage": 0.3, "time_to_first_detection": 4,
-            "energy_spent": 300.0}
+            "energy_spent": 300.0, "detections": 30, "distinct_cells": 150,
+            "revisits": 30, "path_length": 190.5, "return_energy": 0.0}
     out = sweep.episode_metrics(info)
+    assert (out["detections"], out["distinct_cells"], out["revisits"], out["path_length"],
+            out["energy_spent"], out["return_energy"]) == (30.0, 150.0, 30.0, 190.5,
+                                                           300.0, 0.0)
     assert out["f1"] == pytest.approx(2 * 0.5 * 0.25 / 0.75)
     assert out["false_alarms_per_joule"] == pytest.approx(0.02)
     assert sweep.episode_metrics({**info, "precision": 0.0, "recall": 0.0})["f1"] == 0.0

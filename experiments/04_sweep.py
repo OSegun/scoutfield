@@ -54,6 +54,20 @@ from scoutfield.utils.seeding import run_id, seed_everything
 INFO_KEYS = ("recall", "precision", "detections_per_joule",
              "false_alarms", "coverage", "time_to_first_detection")
 
+#: Route and energy measures from the same ``info`` dict, written to every sweep CSV
+#: beside the metrics above: true detections, cells looked at, looks at cells already
+#: seen, cells flown, energy spent (the flight home included) and the energy charged for
+#: the flight home (0 without the return reserve). They are not aggregated into
+#: summary.json.
+ROUTE_KEYS = ("detections", "distinct_cells", "revisits", "path_length",
+              "energy_spent", "return_energy")
+
+#: Environment settings an energy condition may change, and the ``FieldScoutEnv``
+#: argument each one sets. A job carries them only when it runs such a condition
+#: (stage 09, ``energy_sensitivity`` in configs/sweep.yaml).
+ENERGY_FIELDS = {"budget": "budget", "hover": "e_hover", "translate": "e_translate",
+                 "return_reserve": "return_reserve"}
+
 STAGE = "04_sweep"
 
 
@@ -170,7 +184,7 @@ def episode_metrics(info: dict) -> dict:
     Recall is NaN on a field with no disease, and so is F1; time to first detection
     is NaN when nothing was detected. NaN values are left out of every average.
     """
-    out = {k: float(info[k]) for k in INFO_KEYS}
+    out = {k: float(info[k]) for k in INFO_KEYS + ROUTE_KEYS}
     p, r = out["precision"], out["recall"]
     if np.isnan(r):
         out["f1"] = float("nan")
@@ -226,6 +240,8 @@ def run_job(job: dict, cfg, classifier=None, store=None,
                              "diseased share of the split its temperature was fitted on")
 
     agent = _make_agent(job["agent"], job["seed"], cfg, job.get("ppo_train_seed"), store)
+    # An energy condition's settings travel in the job itself, so the row records them.
+    overrides = {arg: job[key] for key, arg in ENERGY_FIELDS.items() if key in job}
 
     rows = []
     for episode in range(episodes):
@@ -239,6 +255,7 @@ def run_job(job: dict, cfg, classifier=None, store=None,
             sigma=job["sigma"],
             classifier=classifier,
             calibration_prevalence=calibration_prevalence,
+            **overrides,
         )
         obs = env.reset()
         if hasattr(agent, "reset"):
