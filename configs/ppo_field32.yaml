@@ -14,8 +14,10 @@ env:
   # steps over 1024 cells -> optimistic coverage ceiling 0.391. Diagonal moves cost
   # translate*sqrt(2) and revisits happen, so measured coverage is at or below it.
   budget: 640.0
-  # Belief of every cell at the start, and the prior odds the belief update divides
-  # out, so a classifier report of p = prior carries no evidence.
+  # Field prior: the belief of every cell at the start. It is not the divisor of the
+  # belief update. The update divides out the odds of the calibration prevalence, the
+  # diseased share of the split the reference temperature was fitted on, which stage
+  # 02 records beside that temperature (docs/METHOD.md, "Observation and belief").
   prior: 0.15
   patch: 5
   # Belief is clipped to [belief_eps, 1 - belief_eps], and so is a reported

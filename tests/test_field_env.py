@@ -11,6 +11,10 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+#: Diseased share of the synthetic pool below (2000 logits per class): its calibration
+#: prevalence, the divisor of the belief update in these tests.
+SYNTHETIC_PI_CAL = 0.5
+
 
 def synthetic_classifier(seed: int = 0, mu: float = 0.9):
     """The classifier adapter fed a synthetic logit pool rather than a trained network.
@@ -36,6 +40,7 @@ def make_env(seed: int = 0, grid: int | None = None, budget: float | None = None
         cfg.data["env"]["grid"] = grid
     if budget is not None:
         overrides["budget"] = budget
+    overrides.setdefault("calibration_prevalence", SYNTHETIC_PI_CAL)
     return make_field_env(cfg, seed=seed, classifier=classifier or synthetic_classifier(seed),
                           **overrides)
 
@@ -151,17 +156,19 @@ def test_reward_is_entropy_drop_plus_detections_minus_energy():
 
     labels = np.zeros((6, 6))
     labels[3, 4] = 1  # east of the centre (3, 3) is (3, 4)
-    env = _scripted_env([0.5, 0.9, 0.2], labels)
+    # The opening look reports pi_cal, so it carries no evidence.
+    env = _scripted_env([SYNTHETIC_PI_CAL, 0.99, 0.2], labels)
     total_before = binary_entropy(env.belief).sum()
-    _, reward, _, _ = env.step(2)  # east, onto the diseased cell, report 0.9
-    b = update_belief(0.15, 0.9, 0.15, 1e-6)  # 0.9 >= 0.75: a true call
+    _, reward, _, _ = env.step(2)  # east, onto the diseased cell, report 0.99
+    b = update_belief(0.15, 0.99, SYNTHETIC_PI_CAL, 1e-6)
+    assert b >= 0.75  # a true call
     drop = total_before - binary_entropy(env.belief).sum()
     assert drop == pytest.approx(binary_entropy(0.15) - binary_entropy(b))
     assert reward == pytest.approx(1.0 * drop + 6.0 * 1 - 0.15 * 1.6)
     assert env.detected == {(3, 4)}
 
     _, reward, _, _ = env.step(4)  # south, healthy cell, report 0.2
-    b = update_belief(0.15, 0.2, 0.15, 1e-6)
+    b = update_belief(0.15, 0.2, SYNTHETIC_PI_CAL, 1e-6)
     assert reward == pytest.approx(binary_entropy(0.15) - binary_entropy(b) - 0.15 * 1.6)
 
 

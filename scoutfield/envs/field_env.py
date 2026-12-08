@@ -4,11 +4,14 @@ FieldScoutEnv: a drone scouting a 32x32 field for disease under an energy budget
 What one episode is
 -------------------
 A field of true disease labels is drawn (``scoutfield.envs.disease_field``). The drone
-starts at the start cell (the centre by default) with every cell's belief at the prior,
-and looks once at the start cell, at no cost. Each step it chooses one of eight moves
+starts at the start cell (the centre by default) with every cell's belief at the field
+prior, and looks once at the start cell, at no cost. Each step it chooses one of eight moves
 (``scoutfield.envs.energy.MOVES``), pays for the move and one look, and looks at the
 cell it arrives on: the classifier reports a probability of disease for a photograph of
-that cell's true class, and the cell's belief is updated (``scoutfield.envs.belief``).
+that cell's true class, and the cell's belief is updated (``scoutfield.envs.belief``):
+the odds of the calibration prevalence, the diseased share of the split the classifier's
+temperature was fitted on, are divided out of the report, and what remains is applied at
+the field prior.
 A revisit is a fresh look, with a new photograph drawn. When a cell's belief reaches
 the threshold tau, the cell is called diseased, permanently. The episode ends as soon as
 the remaining energy could no longer pay for the dearest move.
@@ -37,7 +40,12 @@ from __future__ import annotations
 
 import numpy as np
 
-from scoutfield.envs.belief import binary_entropy, is_confirmed, update_belief
+from scoutfield.envs.belief import (
+    binary_entropy,
+    check_prevalence,
+    is_confirmed,
+    update_belief,
+)
 from scoutfield.envs.energy import MOVES, is_exhausted, step_cost
 
 
@@ -55,7 +63,11 @@ class FieldScoutEnv:
     budget, e_hover, e_translate
         Energy per episode, cost of one look, cost per cell flown.
     prior
-        Initial belief of every cell, and the prior odds the update divides out.
+        The field prior: initial belief of every cell.
+    calibration_prevalence
+        ``pi_cal``, the diseased share of the split the classifier's temperature was
+        fitted on. The update divides its odds out of every report. Required: it is
+        read from the stage 02 record, never typed in.
     detect_threshold
         tau: a cell is called diseased when its belief reaches it.
     patch
@@ -75,7 +87,7 @@ class FieldScoutEnv:
     n_actions: int = len(MOVES)
 
     def __init__(self, field, classifier, *, budget: float, prior: float,
-                 detect_threshold: float, patch: int, alpha: float, lam: float,
+                 calibration_prevalence: float, detect_threshold: float, patch: int, alpha: float, lam: float,
                  mu: float, e_hover: float, e_translate: float, belief_eps: float,
                  start, global_map_size: int, include_global_map: bool):
         self.field = field
@@ -83,6 +95,7 @@ class FieldScoutEnv:
         self.n = int(field.size)
         self.budget = float(budget)
         self.prior = float(prior)
+        self.calibration_prevalence = check_prevalence(calibration_prevalence)
         self.tau = float(detect_threshold)
         self.patch = int(patch)
         if self.patch < 1 or self.patch % 2 == 0:
@@ -189,7 +202,7 @@ class FieldScoutEnv:
         label = int(self.field.labels[r, c])
         p, _ = self.classifier.observe(label)
         before = self.belief[r, c]
-        after = update_belief(before, p, self.prior, self.belief_eps)
+        after = update_belief(before, p, self.calibration_prevalence, self.belief_eps)
         self.belief[r, c] = after
         self.visits[r, c] += 1
         entropy_drop = float(binary_entropy(before) - binary_entropy(after))
@@ -286,7 +299,8 @@ class FieldScoutEnv:
 
 def make_field_env(config, seed: int = 0, temperature: float = 1.0,
                    tau: float | None = None, sigma: float | None = None,
-                   classifier=None, checkpoint=None, **overrides):
+                   classifier=None, checkpoint=None,
+                   calibration_prevalence: float | None = None, **overrides):
     """Build a ``FieldScoutEnv`` from a config, seeded reproducibly.
 
     One factory shared by PPO training, the evaluation sweep and the τ sweep, so
@@ -303,6 +317,11 @@ def make_field_env(config, seed: int = 0, temperature: float = 1.0,
     built from ``(seed, sigma)`` (``scoutfield.utils.seeding.field_rng``). ``T`` and
     ``tau`` do not enter it, so at a given seed every temperature and threshold meets
     the same fields. A run is reproducible from ``(agent, seed, T, tau, sigma)``.
+
+    ``calibration_prevalence`` is the divisor of the belief update. Left as ``None``, it
+    is read from stage 02 for the configured reference condition, the same record the
+    reference temperature comes from; a record without it raises. Callers that inject a
+    classifier read it once themselves and pass it, so it is not re-read per episode.
     """
     from scoutfield.envs.disease_field import DiseaseField
     from scoutfield.utils.seeding import field_rng
@@ -310,6 +329,9 @@ def make_field_env(config, seed: int = 0, temperature: float = 1.0,
     env_cfg = config.section("env")
     tau = float(env_cfg["detect_threshold"] if tau is None else tau)
     sigma = float(env_cfg["cluster_sigma"] if sigma is None else sigma)
+
+    if calibration_prevalence is None:
+        calibration_prevalence = _calibration_prevalence(str(env_cfg["reference_condition"]))
 
     if classifier is None:
         from scoutfield.perception.adapter import CNNClassifier
@@ -350,6 +372,7 @@ def make_field_env(config, seed: int = 0, temperature: float = 1.0,
         "budget": float(env_cfg["budget"]),
         "patch": int(env_cfg["patch"]),
         "prior": float(env_cfg["prior"]),
+        "calibration_prevalence": float(calibration_prevalence),
         "detect_threshold": tau,
         "alpha": float(env_cfg["alpha"]),
         "lam": float(env_cfg["lam"]),
@@ -396,6 +419,36 @@ def _reference_temperature(condition: str, required: bool = True, store=None) ->
         raise KeyError(f"calibration_sweep.json in run {store.run_id} has no {key!r}; "
                        "it was written by an older stage 02. Re-run stage 02.")
     return float(data[key])
+
+
+#: The diseased share of the split each temperature was fitted on, and its key.
+CALIBRATION_PREVALENCE_KEYS = {
+    "lab_fitted": "lab_fitted_calibration_prevalence",
+    "shift_fitted": "shift_fitted_calibration_prevalence",
+}
+
+
+def _calibration_prevalence(condition: str, store=None) -> float:
+    """``pi_cal`` for ``condition``: the diseased share of its calibration split.
+
+    Read from ``calibration_sweep.json`` in stage 02, beside the fitted temperature,
+    so the temperature and the base rate it was fitted at always come from one record.
+    A missing file or a record without the key raises; there is no fallback value.
+    """
+    if condition not in CALIBRATION_PREVALENCE_KEYS:
+        raise KeyError(f"unknown reference condition {condition!r}; "
+                       f"have {sorted(CALIBRATION_PREVALENCE_KEYS)}")
+    from scoutfield.utils.artifacts import get_store
+
+    store = store or get_store()
+    data = store.pull_json("02_calibration", "calibration_sweep.json", required=True)
+    key = CALIBRATION_PREVALENCE_KEYS[condition]
+    if key not in data:
+        raise KeyError(f"calibration_sweep.json in run {store.run_id} has no {key!r}: "
+                       "the belief update needs the diseased share of the split the "
+                       "temperature was fitted on. It was written by an older stage 02. "
+                       "Re-run stage 02.")
+    return check_prevalence(data[key])
 
 
 def coverage_ceiling(grid: int, budget: float, e_hover: float,

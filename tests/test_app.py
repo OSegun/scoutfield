@@ -219,6 +219,7 @@ def test_latency_without_an_export_names_the_command(store, monkeypatch, tmp_pat
 # ------------------------------------------------- demo correctness (Panels 1, 2)
 
 FITTED = 3.3843  # any value other than 1 shows whether the fitted temperature is used
+PI_CAL = 0.7187  # any value other than the field prior shows whether the record is used
 
 
 def _sigmoid(z):
@@ -263,6 +264,8 @@ def _synthetic_calibration_store(store, tmp_path, split="shift_eval"):
     cal = tmp_path / "calibration_sweep.json"
     cal.write_text(json.dumps({"shift_fitted_temperature": FITTED,
                                "lab_fitted_temperature": 0.99,
+                               "shift_fitted_calibration_prevalence": PI_CAL,
+                               "lab_fitted_calibration_prevalence": 0.5,
                                "pools": {split: {"membership": "m-synthetic"}}}),
                    encoding="utf-8")
     store.push("02_calibration", [cal, pool_path], "synthetic stage 02")
@@ -281,11 +284,15 @@ def test_panel2_observes_the_sweep_pool_at_the_shift_fitted_reference(store, tmp
     pool = demo.load_pool(settings.pool_split, store=store)
     reference = demo.fitted_temperature(settings.reference_condition, store=store)
     assert reference == pytest.approx(FITTED)
+    prevalence = demo.calibration_prevalence(settings.reference_condition, store=store)
+    assert prevalence == pytest.approx(PI_CAL)
     for label in (0, 1):
         np.testing.assert_allclose(pool[label], expected[label])
 
     run = demo.run_episode(demo.make_planner("lawnmower", 0), settings, pool, reference,
-                           temperature=4.0, seed=0)
+                           temperature=4.0, seed=0, calibration_prevalence=prevalence)
+    assert run["env"].calibration_prevalence == pytest.approx(PI_CAL)
+    assert run["env"].prior == pytest.approx(0.15)
     clf = run["classifier"]
     assert clf.pool_split == "shift_eval"
     assert clf.reference_temperature * clf.T == pytest.approx(4.0 * FITTED)
@@ -309,8 +316,10 @@ def test_panel2_runs_without_importing_torch(store, tmp_path):
         "s = demo.load_settings()\n"
         "pool = demo.load_pool(s.pool_split, store=store)\n"
         "ref = demo.fitted_temperature(s.reference_condition, store=store)\n"
+        "pi = demo.calibration_prevalence(s.reference_condition, store=store)\n"
         "for name in demo.BASELINES:\n"
-        "    demo.run_episode(demo.make_planner(name, 0), s, pool, ref, 1.0, 0)\n"
+        "    demo.run_episode(demo.make_planner(name, 0), s, pool, ref, 1.0, 0,\n"
+        "                     calibration_prevalence=pi)\n"
         "assert 'torch' not in sys.modules, 'torch was imported'\n"
         "print('ok')\n"
     )
@@ -391,7 +400,7 @@ def test_panel2_flies_ppo_through_the_onnx_policy(store, tmp_path):
     pool = demo.load_pool(settings.pool_split, store=store)
     policy = ONNXPolicy(_tiny_policy(tmp_path / "policy.onnx")[0])
     run = demo.run_episode(demo.get_planner("ppo", 0, policy), settings, pool, FITTED,
-                           temperature=1.0, seed=0)
+                           temperature=1.0, seed=0, calibration_prevalence=PI_CAL)
     assert run["info"]["coverage"] > 0
     assert run["classifier"].pool_split == "shift_eval"
     with pytest.raises(ValueError, match="policy"):
@@ -456,6 +465,7 @@ def test_offline_folder_runs_the_demo_with_the_store_unreachable(store, tmp_path
     settings = demo.load_settings()
     pool = demo.load_pool(settings.pool_split, store=offline)
     reference = demo.fitted_temperature(settings.reference_condition, store=offline)
+    prevalence = demo.calibration_prevalence(settings.reference_condition, store=offline)
     model = ScoutFieldInference.from_results(
         offline.pull("08_deployment", "classifier.onnx"), condition="shift_fitted",
         store=offline)
@@ -465,7 +475,7 @@ def test_offline_folder_runs_the_demo_with_the_store_unreachable(store, tmp_path
     policy = demo.load_policy(offline, config)
     for name in demo.PLANNERS:
         run = demo.run_episode(demo.get_planner(name, 0, policy), settings, pool, reference,
-                               1.0, 0)
+                               1.0, 0, calibration_prevalence=prevalence)
         assert "detections_per_joule" in run["info"]
     assert offline.pull_json("04_sweep", "summary.json")["cells"] == {}
 

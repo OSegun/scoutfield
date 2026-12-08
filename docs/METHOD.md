@@ -197,6 +197,7 @@ condition, and its accuracy is not BASE_ACC.
 | Parameter | Value | Source |
 | --- | --- | --- |
 | Temperature fit | LBFGS on log-T, NLL; lab on PlantVillage `val`, shift on PlantDoc `shift_fit` | Guo et al. (2017) |
+| Calibration prevalence | the diseased share of the split each temperature is fitted on, recorded beside it in `calibration_sweep.json` as `lab_fitted_calibration_prevalence` and `shift_fitted_calibration_prevalence`, with the split names under `calibration_splits` | a calibrated probability is a posterior at that split's base rate; the planners' belief update divides it out (section *"3. Environment"*, *"Observation and belief"*) |
 | Shift split | `shift_fit_fraction` = 0.5, `shift_split_seed` = 0, stratified by binary label | the fit needs one scalar, the evaluation needs a pool per class; half each way |
 | Temperature sweep | 0.30, 0.50, 1.00, 2.00, 3.00, 4.00 | the grid of the earlier pilot study, so its ratios can be set beside these span by span |
 | Sweeps written | `val`, `test` relative to lab; `shift_eval` relative to shift; `shift_eval` relative to lab | the third is the planner condition, the fourth the lab-calibrated one |
@@ -299,7 +300,7 @@ should not be trusted. Report the pool sizes alongside any such result; they are
 
 ### One episode
 
-1. A disease field is drawn. Every cell's belief is set to the prior.
+1. A disease field is drawn. Every cell's belief is set to the field prior.
 2. The drone starts at the start cell and looks once at it, at no cost. This look is
    step 0.
 3. Each step the planner chooses one of eight moves. The drone pays for the move and one
@@ -314,7 +315,7 @@ should not be trusted. Report the pool sizes alongside any such result; they are
 | --- | --- | --- |
 | Grid | 32 × 32 | large enough that the budget below reaches well under half the field, so a planner has to choose where not to go |
 | Start | `centre`, cell (16, 16) | one fixed opening position for every planner; a config value (`start`) |
-| Prior | 0.15 | every cell's belief at the start, close to the field's measured prevalence |
+| Field prior (`prior`) | 0.15 | every cell's belief at the start, close to the field's measured prevalence; not the divisor of the belief update |
 | Budget | 640 energy units | 640 / (1.0 + 0.6) = 400 straight steps over 1024 cells: an optimistic coverage ceiling of 0.391 |
 | Look cost (`energy.hover`) | 1.0 | one look: hovering and capturing an image |
 | Flight cost (`energy.translate`) | 0.6 per cell | a diagonal step costs `0.6 × √2` |
@@ -391,24 +392,47 @@ it meets a new field every episode.
 the classifier, which returns the probability of disease for a held-out image of that
 class (`scoutfield/perception/adapter.py`).
 
-**Simulation assumption: every look is an independent image.** A revisit draws a new
-image of the cell's class from the logit pool. A real camera revisiting a cell would see
-much the same scene again, so repeated looks here are more independent than they would
-be in a field. Planners that revisit cells may therefore look more robust here than they
-would be in a real field.
+**Simulation assumption: every look is an independent, class-conditional draw.** The
+cell's true label selects which half of the logit pool a look samples: one logit is drawn
+at random from the held-out images of the cell's true class, and its probability is
+reported at the current temperature. A revisit draws again, independently. A real camera
+revisiting a cell would see much the same scene again, so its errors would repeat;
+here they do not, and repeated looks carry more independent evidence than they would in
+a field. Planners that revisit cells, and GreedyEntropy in particular, may therefore look
+more robust here than they would be in a real field. The ground-truth label is used only
+to choose the pool; no planner sees it.
 
 **Belief update.** Bayesian, in odds form (`scoutfield/envs/belief.py`):
 
 ```
-odds(b′) = odds(b) × [p / (1 − p)] / [π / (1 − π)]        odds(x) = x / (1 − x)
+odds(b′) = odds(b) × [p / (1 − p)] / [π_cal / (1 − π_cal)]        odds(x) = x / (1 − x)
 ```
 
-with `b` the cell's belief before the look, `p` the reported probability, clipped to
-[1e-6, 1 − 1e-6], and `π` the prior 0.15. Dividing out the prior odds means a report of
-`p = π` carries no evidence, and from the prior one report gives a belief equal to the
-report. The new belief is clipped to [1e-6, 1 − 1e-6]. A miscalibrated `p` therefore
-biases belief in one direction, rather than adding noise: that mechanism is the project's
-contribution, not an implementation detail.
+with `b` the cell's belief before the look and `p` the reported probability, clipped to
+[1e-6, 1 − 1e-6]. The new belief is clipped to the same range.
+
+`π_cal` is the **calibration prevalence**: the diseased share of the split the reference
+temperature was fitted on, PlantDoc `shift_fit` for the shift-fitted condition and
+PlantVillage `val` for the lab-fitted one. Stage 02 records it beside the fitted
+temperature (`calibration_sweep.json`, section *"2. Perception"*, *"Calibration"*), and
+the sweep, the τ sweep, PPO training and the demonstration all read it from that record;
+a record without it stops the run. It is never set by hand.
+
+Why `π_cal` and not the field prior. A calibrated `p` is a posterior at the base rate of
+the split it was calibrated on: its odds are that split's prior odds times the likelihood
+ratio `f(image | diseased) / f(image | healthy)`. Dividing by `π_cal / (1 − π_cal)` leaves
+the likelihood ratio, the evidence one image carries, and multiplying it into the cell's
+odds applies that evidence at the field's own base rate. This is the standard correction
+of a classifier's outputs for a change in class priors (Saerens et al., 2002). The field
+prior 0.15 is therefore every cell's starting belief but not the divisor: dividing by it
+would count the calibration split's base rate, far above the field's, as evidence of
+disease on every look.
+
+A report of `p = π_cal` carries no evidence and leaves the belief where it was. Temperature
+still changes `p`, so a miscalibrated classifier still biases belief in one direction
+rather than adding noise: an overconfident `p` moves belief too far, an underconfident one
+not far enough. That mechanism is the project's contribution, not an implementation
+detail.
 
 **Confirmation.** A cell is called diseased when its belief is at least τ (`b ≥ τ`).
 Only the cell under the drone can be called. A call is permanent: a called cell is never
@@ -762,6 +786,9 @@ The run's final CSV, JSON and figure files are also copied into `results/` and
   https://arxiv.org/abs/1612.01474
 - Morisita, M. (1962). Iσ-index, a measure of dispersion of individuals. *Researches on
   Population Ecology, 4*(1), 1–7. https://doi.org/10.1007/BF02533903
+- Saerens, M., Latinne, P., & Decaestecker, C. (2002). Adjusting the outputs of a
+  classifier to new a priori probabilities: A simple procedure. *Neural Computation,
+  14*(1), 21–41. https://doi.org/10.1162/089976602753284446
 - Schulman, J., Wolski, F., Dhariwal, P., Radford, A., & Klimov, O. (2017). Proximal
   policy optimization algorithms. *arXiv:1707.06347*.
 - Singh, D., Jain, N., Jain, P., Kayal, P., Kumawat, S., & Batra, N. (2020). PlantDoc: A

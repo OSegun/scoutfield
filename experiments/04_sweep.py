@@ -180,15 +180,22 @@ def episode_metrics(info: dict) -> dict:
     return out
 
 
-def run_job(job: dict, cfg, classifier=None, store=None) -> dict:
+def run_job(job: dict, cfg, classifier=None, store=None,
+            calibration_prevalence: float | None = None) -> dict:
     """Execute one evaluation run and return a flat row for the CSV.
 
     Carries every key of the environment's ``info`` dict, the secondary metrics, and the
     calibration of the exact condition the run used: reference temperature,
-    condition, effective divisor, ECE, signed calibration error and accuracy.
-    ``classifier`` is injected by tests; otherwise the pool comes from stage 02.
+    calibration prevalence, condition, effective divisor, ECE, signed calibration
+    error and accuracy. ``classifier`` is injected by tests, which then pass
+    ``calibration_prevalence`` too; otherwise the pool, the reference temperature and
+    the calibration prevalence all come from stage 02.
     """
-    from scoutfield.envs.field_env import _reference_temperature, make_field_env
+    from scoutfield.envs.field_env import (
+        _calibration_prevalence,
+        _reference_temperature,
+        make_field_env,
+    )
     from scoutfield.perception.adapter import CNNClassifier
 
     env_config = load_config("configs/ppo_field32.yaml")
@@ -199,6 +206,7 @@ def run_job(job: dict, cfg, classifier=None, store=None) -> dict:
     if classifier is None:
         store = store or get_store()
         reference_temperature = _reference_temperature(condition, store=store)
+        calibration_prevalence = _calibration_prevalence(condition, store=store)
         calibration = _calibration_table(store, pool_split, condition).get(
             f"{job['temperature']:g}", {})
         # Built once per job: the pool is loaded once per process, and a fresh
@@ -213,6 +221,9 @@ def run_job(job: dict, cfg, classifier=None, store=None) -> dict:
     else:
         reference_temperature = float(classifier.reference_temperature)
         calibration = {}
+        if calibration_prevalence is None:
+            raise ValueError("an injected classifier needs calibration_prevalence: the "
+                             "diseased share of the split its temperature was fitted on")
 
     agent = _make_agent(job["agent"], job["seed"], cfg, job.get("ppo_train_seed"), store)
 
@@ -227,6 +238,7 @@ def run_job(job: dict, cfg, classifier=None, store=None) -> dict:
             tau=job["tau"],
             sigma=job["sigma"],
             classifier=classifier,
+            calibration_prevalence=calibration_prevalence,
         )
         obs = env.reset()
         if hasattr(agent, "reset"):
@@ -251,6 +263,7 @@ def run_job(job: dict, cfg, classifier=None, store=None) -> dict:
     # will eventually be compared against one from another condition.
     row["pool_split"] = getattr(classifier, "pool_split", pool_split)
     row["reference_temperature"] = reference_temperature
+    row["calibration_prevalence"] = float(calibration_prevalence)
     row["effective_divisor"] = reference_temperature * float(job["temperature"])
     return row
 
@@ -265,7 +278,7 @@ def write_run_metadata(cfg, jobs: list[dict], path: Path, store) -> dict:
     running, which temperatures T = 1 meant — and each has at some point been the
     difference between a correct result and a plausible-looking wrong one.
     """
-    from scoutfield.envs.field_env import REFERENCE_CONDITIONS
+    from scoutfield.envs.field_env import CALIBRATION_PREVALENCE_KEYS, REFERENCE_CONDITIONS
 
     env_cfg = load_config("configs/ppo_field32.yaml").section("env")
     cal = _calibration(store)
@@ -279,6 +292,8 @@ def write_run_metadata(cfg, jobs: list[dict], path: Path, store) -> dict:
         "reference_condition": str(cfg["reference_condition"]),
         "named_conditions": conditions[1:],
         "reference_temperatures": {c: float(cal[REFERENCE_CONDITIONS[c]]) for c in conditions},
+        "calibration_prevalences": {c: float(cal[CALIBRATION_PREVALENCE_KEYS[c]])
+                                    for c in conditions},
         "perception_checkpoint_sha256": cal.get("checkpoint_sha256"),
         "ppo_train_seeds": sorted({j["ppo_train_seed"] for j in jobs
                                    if j.get("ppo_train_seed") is not None}),

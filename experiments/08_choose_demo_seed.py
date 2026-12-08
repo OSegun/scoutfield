@@ -42,7 +42,9 @@ def main() -> None:
     result = demo.choose_seed(
         summary, settings, demo.load_pool(settings.pool_split, store=store),
         demo.fitted_temperature(settings.reference_condition, store=store), policy,
-        int(config.section("demo")["seed_candidates"]))
+        int(config.section("demo")["seed_candidates"]),
+        calibration_prevalence=demo.calibration_prevalence(settings.reference_condition,
+                                                           store=store))
 
     cells = list(result["rows"][0]["detections_per_joule"])
     print("sweep IQM   " + "  ".join(f"{c:>20s}" for c in cells))

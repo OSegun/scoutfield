@@ -117,6 +117,11 @@ def _resources(st):
         return demo.fitted_temperature(_settings(stamp).reference_condition,
                                        store=_store(stamp))
 
+    @st.cache_resource(show_spinner=False)
+    def _calibration_prevalence(stamp: str):
+        return demo.calibration_prevalence(_settings(stamp).reference_condition,
+                                           store=_store(stamp))
+
     @st.cache_resource(show_spinner="Loading the PPO policy")
     def _policy(stamp: str):
         return demo.load_policy(_store(stamp), _config(stamp))
@@ -142,7 +147,8 @@ def _resources(st):
 
     loaders = {"config": _config, "store": _store, "settings": _settings,
                "classifier": _classifier, "pool": _pool,
-               "reference_temperature": _reference_temperature, "policy": _policy,
+               "reference_temperature": _reference_temperature,
+               "calibration_prevalence": _calibration_prevalence, "policy": _policy,
                "summary": _summary, "samples": _samples}
     res = {name: (lambda f=f: f(stamp)) for name, f in loaders.items()}
     res["stamp"] = stamp
@@ -286,10 +292,12 @@ def _plan_runs(st, res, temperature: float, tau: float, seed: int) -> dict:
         # `stamp` is unused in the body: it makes a config change a new cache key.
         settings, pool = res["settings"](), res["pool"]()
         reference, policy = res["reference_temperature"](), res["policy"]()
+        prevalence = res["calibration_prevalence"]()
         out = {}
         for name in demo.PLANNERS:
             run = demo.run_episode(demo.get_planner(name, seed, policy), settings, pool,
-                                   reference, temperature, seed, tau=tau)
+                                   reference, temperature, seed, tau=tau,
+                                   calibration_prevalence=prevalence)
             env = run["env"]
             out[name] = {"info": {k: float(v) for k, v in run["info"].items()
                                   if np.isscalar(v)},

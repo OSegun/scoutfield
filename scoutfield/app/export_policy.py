@@ -121,7 +121,8 @@ def export_policy(checkpoint: str | Path, out_path: str | Path, opset: int) -> d
 
 
 def verify_policy(model, actor, onnx_path, pool, reference_temperature: float,
-                  settings, verify: dict, store=None) -> dict:
+                  settings, verify: dict, store=None, *,
+                  calibration_prevalence: float) -> dict:
     """Run SB3 and ONNX on the same real observations; any differing action fails.
 
     The SB3 policy flies the episodes (so the observations are the ones it meets),
@@ -154,7 +155,8 @@ def verify_policy(model, actor, onnx_path, pool, reference_temperature: float,
                     return int(action)
 
             demo.run_episode(_SB3(), settings, pool, reference_temperature,
-                             temperature, seed)
+                             temperature, seed,
+                             calibration_prevalence=calibration_prevalence)
             episodes += 1
     if mismatches or max_diff > float(verify["logit_atol"]):
         raise AssertionError(
@@ -194,8 +196,10 @@ def run_policy_export(config_path: str | Path | None = None,
     settings = demo.load_settings()
     pool = demo.load_pool(settings.pool_split, store=store)
     reference = demo.fitted_temperature(settings.reference_condition, store=store)
+    prevalence = demo.calibration_prevalence(settings.reference_condition, store=store)
     check = verify_policy(exported["model"], exported["actor"], onnx_path, pool, reference,
-                          settings, cfg["verify"], store=store)
+                          settings, cfg["verify"], store=store,
+                          calibration_prevalence=prevalence)
     print(f"exported {onnx_path.name}: {check['n_observations']} observations from "
           f"{check['episodes']} episodes, actions identical, max |score diff| "
           f"{check['max_abs_score_diff']:.2e}")

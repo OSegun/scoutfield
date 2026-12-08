@@ -10,11 +10,14 @@ sweep used, never typed in here:
 * the temperature a viewer chooses is *relative to* the fitted temperature of
   ``reference_condition`` in ``configs/sweep.yaml`` (the shift-fitted one), so
   T = 1 is the calibrated point, as in the sweep;
+* the calibration prevalence the belief update divides out is the diseased share
+  of the split that fitted temperature came from, read from the same stage 02 record;
 * the field, the energy model and τ come from ``configs/ppo_field32.yaml``.
 
 The classifier is built the way ``experiments/04_sweep.py`` builds it: the pool
 from ``load_or_build_logit_pool``, the reference temperature from
-``_reference_temperature``, a generator seeded with the evaluation seed, and the
+``_reference_temperature``, the calibration prevalence from
+``_calibration_prevalence``, a generator seeded with the evaluation seed, and the
 field seeded ``seed * 10_000 + episode``. Nothing here imports torch.
 """
 
@@ -72,6 +75,13 @@ def fitted_temperature(condition: str, store=None) -> float:
     return _reference_temperature(condition, store=store)
 
 
+def calibration_prevalence(condition: str, store=None) -> float:
+    """``pi_cal`` of ``condition``, from stage 02 (the sweep's reader); raises if absent."""
+    from scoutfield.envs.field_env import _calibration_prevalence
+
+    return _calibration_prevalence(condition, store=store)
+
+
 def load_pool(pool_split: str, store=None) -> dict[int, np.ndarray]:
     """The stage 02 logit pool, verified against the recorded split (the sweep's reader)."""
     from scoutfield.perception.adapter import load_or_build_logit_pool
@@ -91,8 +101,11 @@ def make_planner(name: str, seed: int):
 
 def run_episode(planner, settings: DemoSettings, pool: dict[int, np.ndarray],
                 reference_temperature: float, temperature: float, seed: int,
-                tau: float | None = None) -> dict:
+                tau: float | None = None, *, calibration_prevalence: float) -> dict:
     """One episode, built exactly as one sweep episode is built.
+
+    ``calibration_prevalence`` comes from ``calibration_prevalence(condition)``, read
+    with the reference temperature.
 
     Returns the final ``info`` dict, the flown path, the environment (for the
     belief map and the true field) and the classifier it observed through.
@@ -114,6 +127,7 @@ def run_episode(planner, settings: DemoSettings, pool: dict[int, np.ndarray],
         tau=settings.tau if tau is None else float(tau),
         sigma=settings.sigma,
         classifier=classifier,
+        calibration_prevalence=calibration_prevalence,
     )
     obs = env.reset()
     if hasattr(planner, "reset"):
@@ -329,7 +343,8 @@ def ppo_tau_grid(repo: Path | None = None) -> tuple[float, ...]:
 # -------------------------------------------------------------- seed choice
 
 def choose_seed(summary: dict, settings: DemoSettings, pool, reference_temperature: float,
-                policy, candidates: int, temperatures=(1.0, 4.0)) -> dict:
+                policy, candidates: int, temperatures=(1.0, 4.0), *,
+                calibration_prevalence: float) -> dict:
     """The evaluation seed whose episodes look most like the sweep's typical result.
 
     For each candidate seed, one episode per planner at each temperature (τ and σ
@@ -344,7 +359,8 @@ def choose_seed(summary: dict, settings: DemoSettings, pool, reference_temperatu
                 key = f"{name}@T{t:g}"
                 cell = summary["cells"][key]["detections_per_joule"]["value"]
                 run = run_episode(get_planner(name, seed, policy), settings, pool,
-                                  reference_temperature, t, seed)
+                                  reference_temperature, t, seed,
+                                  calibration_prevalence=calibration_prevalence)
                 got = float(run["info"]["detections_per_joule"])
                 values[key] = got
                 errors.append(abs(got - cell) / cell)

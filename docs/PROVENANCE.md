@@ -73,29 +73,29 @@ underconfident half.
 | Component | Module | Lines |
 | --- | --- | --- |
 | Disease field (Neyman–Scott process, Morisita index) | `scoutfield/envs/disease_field.py` | 106 |
-| Belief update, entropy, confirmation rule | `scoutfield/envs/belief.py` | 58 |
+| Belief update, entropy, confirmation rule | `scoutfield/envs/belief.py` | 92 |
 | Move set, step cost, stopping rule | `scoutfield/envs/energy.py` | 47 |
-| Scouting environment | `scoutfield/envs/field_env.py` | 413 |
+| Scouting environment | `scoutfield/envs/field_env.py` | 466 |
 | Gymnasium adapter | `scoutfield/envs/gym_wrapper.py` | 83 |
 | Planner interface | `scoutfield/planners/base.py` | 21 |
 | Lawnmower, GreedyEntropy and Random planners | `scoutfield/planners/baselines.py` | 148 |
 | Oracle (greedy clairvoyant reference) | `scoutfield/planners/oracle.py` | 110 |
-| PPO training and planner | `scoutfield/planners/ppo.py` | 342 |
+| PPO training and planner | `scoutfield/planners/ppo.py` | 352 |
 | Datasets, splits, leakage check | `scoutfield/perception/datasets.py` | 762 |
 | Classifier network | `scoutfield/perception/model.py` | 101 |
 | Fine-tuning | `scoutfield/perception/train.py` | 349 |
 | Calibration metrics (ECE, signed error, NLL, Brier) | `scoutfield/perception/metrics.py` | 219 |
-| Temperature fitting and sweep | `scoutfield/perception/calibrate.py` | 455 |
+| Temperature fitting and sweep | `scoutfield/perception/calibrate.py` | 487 |
 | MC-dropout and deep ensemble | `scoutfield/perception/uncertainty.py` | 267 |
 | Classifier adapter (`observe(true_label)`) | `scoutfield/perception/adapter.py` | 320 |
 | Interquartile mean and bootstrap intervals | `scoutfield/analysis/stats.py` | 168 |
 | Results summary | `scoutfield/analysis/summary.py` | 267 |
 | Field statistics | `scoutfield/analysis/environment.py` | 44 |
 | ONNX export of the classifier | `scoutfield/app/export_onnx.py` | 622 |
-| ONNX export of the PPO policy | `scoutfield/app/export_policy.py` | 240 |
+| ONNX export of the PPO policy | `scoutfield/app/export_policy.py` | 244 |
 | Inference on the exported classifier | `scoutfield/app/inference.py` | 137 |
-| Demonstration logic | `scoutfield/app/demo.py` | 780 |
-| Demonstration interface | `scoutfield/app/streamlit_app.py` | 504 |
+| Demonstration logic | `scoutfield/app/demo.py` | 796 |
+| Demonstration interface | `scoutfield/app/streamlit_app.py` | 512 |
 | Artefact store | `scoutfield/utils/artifacts.py` | 422 |
 | Resumable jobs | `scoutfield/utils/checkpoint.py` | 155 |
 | Seeding | `scoutfield/utils/seeding.py` | 77 |

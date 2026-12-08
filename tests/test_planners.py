@@ -179,20 +179,27 @@ def test_ppo_trains_checkpoints_and_resumes(tmp_path, monkeypatch, store):
                             "checkpoint_freq": 128})
     clf = _synthetic_classifier()
 
-    first = train_ppo(cfg, seed=0, classifier=clf, total_timesteps=256, store=store)
+    pi_cal = 0.5  # the synthetic pool's diseased share
+    with pytest.raises(ValueError, match="calibration_prevalence"):
+        train_ppo(cfg, seed=0, classifier=clf, total_timesteps=256, store=store)
+    first = train_ppo(cfg, seed=0, classifier=clf, total_timesteps=256, store=store,
+                      calibration_prevalence=pi_cal)
     assert first.exists()
     for name in ("ppo_seed0.zip", "ppo_seed0_resume.zip", "ppo_curve_seed0.json"):
         assert store.has("03_ppo", name), f"{name} was not pushed"
     curve = store.pull_json("03_ppo", "ppo_curve_seed0.json")
     assert curve["complete"] is True and curve["total_timesteps"] == 256
     assert curve["effective_divisor"] == curve["reference_temperature"]
+    assert curve["calibration_prevalence"] == pi_cal
 
     # A finished seed is skipped, not retrained.
-    again = train_ppo(cfg, seed=0, classifier=clf, total_timesteps=256, store=store)
+    again = train_ppo(cfg, seed=0, classifier=clf, total_timesteps=256, store=store,
+                      calibration_prevalence=pi_cal)
     assert again.read_bytes() == store.pull("03_ppo", "ppo_seed0.zip").read_bytes()
 
     # A longer run of the same seed resumes from the stored state.
-    longer = train_ppo(cfg, seed=0, classifier=clf, total_timesteps=384, store=store)
+    longer = train_ppo(cfg, seed=0, classifier=clf, total_timesteps=384, store=store,
+                       calibration_prevalence=pi_cal)
     curve = store.pull_json("03_ppo", "ppo_curve_seed0.json")
     assert curve["resumed_from_timestep"] == 256
     assert curve["total_timesteps"] == 384

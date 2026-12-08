@@ -66,12 +66,64 @@ def test_reference_temperature_rejects_an_unknown_condition(store):
         _reference_temperature("fitted", store=store)
 
 
+# ------------------------------------------------- calibration prevalence (pi_cal)
+
+def test_calibration_prevalence_is_read_per_condition(store, tmp_path):
+    from scoutfield.envs.field_env import _calibration_prevalence
+
+    _push_json(store, "02_calibration", "calibration_sweep.json",
+               {"lab_fitted_calibration_prevalence": 0.55,
+                "shift_fitted_calibration_prevalence": 0.72}, tmp_path)
+    assert _calibration_prevalence("lab_fitted", store=store) == 0.55
+    assert _calibration_prevalence("shift_fitted", store=store) == 0.72
+
+
+def test_a_record_without_calibration_prevalence_raises_naming_the_key(store, tmp_path):
+    """A stage 02 record from before pi_cal was recorded must stop the run."""
+    from scoutfield.envs.field_env import _calibration_prevalence
+
+    _push_json(store, "02_calibration", "calibration_sweep.json",
+               {"lab_fitted_temperature": 0.8, "shift_fitted_temperature": 2.5}, tmp_path)
+    with pytest.raises(KeyError, match="shift_fitted_calibration_prevalence"):
+        _calibration_prevalence("shift_fitted", store=store)
+
+
+def test_calibration_prevalence_raises_when_calibration_is_missing(store):
+    from scoutfield.envs.field_env import _calibration_prevalence
+
+    with pytest.raises(FileNotFoundError, match="02_calibration"):
+        _calibration_prevalence("shift_fitted", store=store)
+
+
+def test_the_environment_refuses_to_start_without_a_divisor():
+    from scoutfield.config import load_config
+    from scoutfield.envs.field_env import make_field_env
+    from tests.test_field_env import synthetic_classifier
+
+    cfg = load_config(ROOT / "configs" / "ppo_field32.yaml")
+    for bad in (0.0, 1.0):
+        with pytest.raises(ValueError, match="calibration_prevalence"):
+            make_field_env(cfg, classifier=synthetic_classifier(), calibration_prevalence=bad)
+
+
+def test_stage02_prevalence_is_the_diseased_share_and_needs_both_classes():
+    from scoutfield.perception.calibrate import CALIBRATION_SPLITS, calibration_prevalence
+
+    assert CALIBRATION_SPLITS == {"lab_fitted": "val", "shift_fitted": "shift_fit"}
+    assert calibration_prevalence([1, 1, 1, 0]) == 0.75
+    for one_class in ([1, 1], [0, 0, 0], []):
+        with pytest.raises(ValueError):
+            calibration_prevalence(one_class)
+
+
 # ---------------------------------------------------- B2: no row without an ECE
 
 def test_sweep_aborts_on_a_row_without_an_ece(store, tmp_path, monkeypatch):
     sweep = _driver("04_sweep.py")
     _push_json(store, "02_calibration", "calibration_sweep.json",
                {"lab_fitted_temperature": 0.8, "shift_fitted_temperature": 2.5,
+                "lab_fitted_calibration_prevalence": 0.6,
+                "shift_fitted_calibration_prevalence": 0.7,
                 "sweeps": {}}, tmp_path)
     job = {"run_id": "lawnmower__s0__T1__tau0.75__sig1.5", "agent": "lawnmower",
            "seed": 0, "temperature": 1.0, "tau": 0.75, "sigma": 1.5,

@@ -326,6 +326,31 @@ SWEEPS = {
     "shift_eval_lab": ("shift_eval", "lab_fitted"),
 }
 
+#: The split each temperature is fitted on. The diseased share of the same split is
+#: recorded as that condition's calibration prevalence, the divisor of the planners'
+#: belief update, so the fit and its base rate cannot come from different images.
+CALIBRATION_SPLITS = {
+    "lab_fitted": "val",
+    "shift_fitted": "shift_fit",
+}
+
+
+def calibration_prevalence(labels) -> float:
+    """Diseased share of a calibration split's binary labels; raises if it is 0 or 1.
+
+    A calibrated probability is a posterior at this base rate, so the belief update
+    divides its odds out. A split with only one class has no finite odds.
+    """
+    labels = np.asarray(labels, dtype=int)
+    if labels.size == 0:
+        raise ValueError("calibration split is empty")
+    share = float(labels.mean())
+    if not 0.0 < share < 1.0:
+        raise ValueError(f"calibration split has diseased share {share}; both classes "
+                         "are needed for a finite calibration prevalence")
+    return share
+
+
 #: Pools the planners sample from: PPO trains on ``shift_fit``, the sweep scores
 #: on ``shift_eval``, and ``test`` is the in-distribution control.
 POOL_SPLITS = ("shift_fit", "shift_eval", "test")
@@ -360,8 +385,9 @@ def run(config, checkpoint=None, store=None) -> dict:
     Reads the stage 01 checkpoint from the store unless ``checkpoint`` names a
     local file. Writes ``results/calibration_sweep.json`` and the three logit
     pools, and pushes all four to stage ``02_calibration``. The planner sweep reads
-    its reference temperature and its ECE column from that file, so the two
-    stages cannot disagree about what a temperature meant.
+    its reference temperature, the calibration prevalence its belief update divides
+    out, and its ECE column from that file, so the two stages cannot disagree about
+    what a temperature meant.
     """
     from scoutfield.perception.adapter import (
         logit_pool_filename,
@@ -384,13 +410,14 @@ def run(config, checkpoint=None, store=None) -> dict:
 
     loaders = build_dataloaders(config)
     membership = loaders["meta"]["membership"]
-    needed = {split for split, _ in SWEEPS.values()} | set(POOL_SPLITS)
+    needed = ({split for split, _ in SWEEPS.values()} | set(POOL_SPLITS)
+              | set(CALIBRATION_SPLITS.values()))
     collected = {split: collect_logits(model, loaders[split]) for split in sorted(needed)}
 
-    fitted = {
-        "lab_fitted": fit_temperature(*collected["val"][:2]),
-        "shift_fitted": fit_temperature(*collected["shift_fit"][:2]),
-    }
+    fitted = {condition: fit_temperature(*collected[split][:2])
+              for condition, split in CALIBRATION_SPLITS.items()}
+    prevalence = {condition: calibration_prevalence(collected[split][1])
+                  for condition, split in CALIBRATION_SPLITS.items()}
 
     sweeps = {}
     for name, (split, condition) in SWEEPS.items():
@@ -415,6 +442,9 @@ def run(config, checkpoint=None, store=None) -> dict:
     out = {
         "lab_fitted_temperature": fitted["lab_fitted"],
         "shift_fitted_temperature": fitted["shift_fitted"],
+        "lab_fitted_calibration_prevalence": prevalence["lab_fitted"],
+        "shift_fitted_calibration_prevalence": prevalence["shift_fitted"],
+        "calibration_splits": dict(CALIBRATION_SPLITS),
         "sweep_is_relative_to_fitted_temperature": True,
         "sweeps": sweeps,
         "pools": pools,
@@ -430,6 +460,8 @@ def run(config, checkpoint=None, store=None) -> dict:
         json.dump(out, fh, indent=2)
     print(f"lab-fitted temperature:   {fitted['lab_fitted']:.4f}")
     print(f"shift-fitted temperature: {fitted['shift_fitted']:.4f}")
+    for condition, split in CALIBRATION_SPLITS.items():
+        print(f"{condition} calibration prevalence ({split}): {prevalence[condition]:.4f}")
 
     store.push("02_calibration", [path, *pool_files], "calibration sweep and logit pools")
     store.record_inputs("02_calibration")
