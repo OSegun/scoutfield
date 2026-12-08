@@ -117,7 +117,7 @@ section *"6. Comparison with the pilot, on matched spans"*.
 
 ### Known limitations
 
-Stated here rather than left for a reviewer to find.
+These limits apply to every result reported here.
 
 - **The headline table pools three cluster scales.** Planner performance can vary
   strongly with σ. Aggregating over σ is a deliberate choice for the temperature

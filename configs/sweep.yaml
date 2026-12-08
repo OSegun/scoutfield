@@ -28,9 +28,9 @@ seeds: [0, 1, 2, 3, 4]
 # which are EVALUATION seeds (the fields each planner meets).
 #
 # Evaluating one policy across five evaluation seeds measures that policy; three
-# independently trained policies measure the method. The distinction is what a
-# reviewer asks about first, so it is stated here rather than inferred, and it is
-# recorded in results/sweep_metadata.json with every run.
+# independently trained policies measure the method. The two are kept apart: the
+# policy seeds are listed here and recorded in results/sweep_metadata.json with
+# every run.
 #
 # Every seed listed must have a trained checkpoint (ppo_seed<N>.zip) or the sweep
 # fails when it reaches that job.

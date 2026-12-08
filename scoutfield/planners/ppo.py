@@ -119,7 +119,7 @@ def _make_push_callback(every: int, push):
 
 def _env_factory(config, base_seed: int, rank: int, temperature: float,
                  classifier=None, pool=None, reference_temperature: float = 1.0,
-                 pool_split: str = ""):
+                 pool_split: str = "", calibration_prevalence: float | None = None):
     """A picklable zero-argument factory for one subprocess environment.
 
     Each rank gets a distinct seed, and its own classifier with its own generator.
@@ -147,6 +147,7 @@ def _env_factory(config, base_seed: int, rank: int, temperature: float,
                 seed=base_seed + rank if seed is None else seed,
                 temperature=temperature,
                 classifier=clf,
+                calibration_prevalence=calibration_prevalence,
             ),
             seed=base_seed + rank,
         )
@@ -155,7 +156,8 @@ def _env_factory(config, base_seed: int, rank: int, temperature: float,
 
 
 def train_ppo(config, seed: int | None = None, classifier=None,
-              total_timesteps: int | None = None, store=None) -> Path:
+              total_timesteps: int | None = None, store=None,
+              calibration_prevalence: float | None = None) -> Path:
     """Train to convergence and return the local path of the final policy.
 
     The policy, its resume state and its learning curve live in stage ``03_ppo``
@@ -168,13 +170,15 @@ def train_ppo(config, seed: int | None = None, classifier=None,
       timesteps.
 
     Training runs at sweep T = 1 relative to ``env.reference_condition`` (the
-    shift-fitted temperature), on the ``env.pool_split`` pool. Both, and the
-    effective divisor, are written into the curve file.
+    shift-fitted temperature), on the ``env.pool_split`` pool. Both, the effective
+    divisor and the calibration prevalence the belief update divides out, are written
+    into the curve file. An injected ``classifier`` needs ``calibration_prevalence``
+    passed with it; otherwise it is read from stage 02 with the temperature.
 
     Convergence means the evaluation curve is flat over the last ~20% of training
-    on every seed. Stopping at a fixed step count and calling it converged is the
-    claim reviewers challenge first, so the flatness check is computed and
-    recorded rather than asserted in prose.
+    on every seed. A fixed step count alone does not show that training has
+    converged, so the flatness check is computed and recorded rather than asserted
+    in prose.
 
     The reward weights are read from the config and never tuned here: they are
     held fixed for the whole run, so no result depends on reward tuning.
@@ -209,17 +213,21 @@ def train_ppo(config, seed: int | None = None, classifier=None,
     pool_split = str(env_cfg["pool_split"])
     condition = str(env_cfg["reference_condition"])
     if classifier is None:
-        from scoutfield.envs.field_env import _reference_temperature
+        from scoutfield.envs.field_env import _calibration_prevalence, _reference_temperature
         from scoutfield.perception.adapter import load_or_build_logit_pool
 
         # Resolved here, in the main process, before any subprocess starts:
         # SubprocVecEnv workers are daemonic and cannot run the DataLoader a pool
         # rebuild needs, and every rank needs the identical pool anyway.
         reference_temperature = _reference_temperature(condition, store=store)
+        calibration_prevalence = _calibration_prevalence(condition, store=store)
         pool = load_or_build_logit_pool(pool_split, store=store)
         store.record_inputs("03_ppo")
     else:
         reference_temperature = float(getattr(classifier, "reference_temperature", 1.0))
+        if calibration_prevalence is None:
+            raise ValueError("an injected classifier needs calibration_prevalence: the "
+                             "diseased share of the split its temperature was fitted on")
         pool = None
     training_temperature = 1.0
 
@@ -231,11 +239,13 @@ def train_ppo(config, seed: int | None = None, classifier=None,
         "reference_temperature": reference_temperature,
         "temperature": training_temperature,
         "effective_divisor": reference_temperature * training_temperature,
+        "calibration_prevalence": float(calibration_prevalence),
         "git_commit": git_commit(),
     }
 
     factories = [_env_factory(config, seed * 1000, r, training_temperature, classifier,
-                              pool, reference_temperature, pool_split)
+                              pool, reference_temperature, pool_split,
+                              calibration_prevalence)
                  for r in range(n_envs)]
     # SubprocVecEnv only pays for itself with several environments, and it needs a
     # __main__ guard on Windows; a single env is cheaper in-process.
