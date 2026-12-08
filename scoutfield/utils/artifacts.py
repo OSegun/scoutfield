@@ -60,6 +60,7 @@ STAGES = (
     "06_figures",
     "07_uncertainty",
     "08_deployment",
+    "09_energy",
 )
 
 #: Environment variable that switches every stage to a local directory store.

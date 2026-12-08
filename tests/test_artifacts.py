@@ -113,3 +113,27 @@ def test_local_store_switch(monkeypatch, tmp_path):
     src = _write(tmp_path / "f.json", json.dumps({"ok": True}))
     store.push("05_tau", [src], "offline")
     assert store.pull_json("05_tau", "f.json") == {"ok": True}
+
+
+def test_every_stage_the_drivers_and_configs_name_is_a_known_stage():
+    """A stage missing from STAGES fails at its first store call, possibly hours into a
+    notebook. Every quoted ``NN_name`` string in the code and every ``stage:`` key in the
+    configs names a stage, so each must be listed."""
+    import re
+    from pathlib import Path
+
+    from scoutfield.utils.artifacts import STAGES
+
+    root = Path(__file__).resolve().parent.parent
+    named: dict[str, str] = {}
+    for folder in ("experiments", "scoutfield"):
+        for path in (root / folder).rglob("*.py"):
+            for name in re.findall(r"[\"'](\d{2}_[a-z_]+)[\"']",
+                                   path.read_text(encoding="utf-8")):
+                named.setdefault(name, str(path.relative_to(root)))
+    for path in (root / "configs").glob("*.yaml"):
+        for name in re.findall(r"stage:\s*(\d{2}_[a-z_]+)", path.read_text(encoding="utf-8")):
+            named.setdefault(name, str(path.relative_to(root)))
+    assert "09_energy" in named
+    unknown = {name: where for name, where in named.items() if name not in STAGES}
+    assert not unknown, f"stages used but not in STAGES: {unknown}"
