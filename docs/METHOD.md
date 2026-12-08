@@ -664,6 +664,13 @@ detections-per-joule IQM in `summary.json` (`degradation` for P1–P3, `cells` f
 `conditions` for P5). The decision rule for each is fixed here, and each is reported as
 held or not held in `docs/RESULTS.md`, section *"5. Pre-registered predictions"*.
 
+**The belief update they were registered under.** P1 to P5 were registered when the
+planners' belief update divided the reported odds by the odds of the field prior
+(`prior` = 0.15). On 8 December 2026 the update was corrected to divide by the odds of
+the calibration prevalence `π_cal` (section *"3. Environment"*, *"Observation and
+belief"*), before the run on which the predictions are judged. The predictions and their
+decision rules in the table below are as registered.
+
 | | Prediction | Pilot value | Held if |
 | --- | --- | --- | --- |
 | P1 | On the overconfident half (T 0.3 → 1), Lawnmower detections per joule falls modestly, and GreedyEntropy falls more. | Lawnmower 1.23×, GreedyEntropy 1.59× | both ratios are above 1, and GreedyEntropy's ratio is above Lawnmower's |
