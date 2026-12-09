@@ -321,17 +321,21 @@ def figure_15_regret(summary, plt) -> Path:
     """Regret against the oracle on detections per joule, per planner and T.
 
     The oracle is greedy nearest-diseased-cell, a lower bound on the true
-    ceiling, so these regrets understate the real gap.
+    ceiling, so these regrets understate the real gap. Regret divides by the
+    oracle's detections per joule, so it is undefined at a temperature where the
+    oracle made no detections; those temperatures are left out and labelled.
     """
     from scoutfield.planners.oracle import regret
 
     oracle = dict(_cells(summary, "oracle"))
     if not oracle:
         raise SystemExit("summary.json has no oracle cells; Figure 15 needs them")
+    defined = {t for t, c in oracle.items() if c["detections_per_joule"]["value"] > 0}
+    undefined = sorted(set(oracle) - defined)
     fig, ax = plt.subplots(figsize=(6, 3.8))
     planners = [a for a in summary["agents"] if a != "oracle"]
     for colour, agent in zip(COLOURS, planners):
-        pairs = [(t, c) for t, c in _cells(summary, agent) if t in oracle]
+        pairs = [(t, c) for t, c in _cells(summary, agent) if t in defined]
         temps = [t for t, _ in pairs]
         vals = [regret(c["detections_per_joule"]["value"],
                        oracle[t]["detections_per_joule"]["value"]) for t, c in pairs]
@@ -339,6 +343,17 @@ def figure_15_regret(summary, plt) -> Path:
     ax.axvline(1.0, color=PALETTE["muted"], linestyle="--", linewidth=1)
     _temperature_axis(ax, summary["temperatures"])
     ax.set_ylim(0, 1)
+    if undefined:
+        # Nothing is plotted there, so the axis would otherwise end at the last
+        # defined temperature and hide the gap.
+        grid = sorted(float(t) for t in summary["temperatures"])
+        ax.set_xlim(grid[0] / 1.15, grid[-1] * 1.15)
+        ax.axvspan(undefined[0] / 1.07, undefined[-1] * 1.07,
+                   color=PALETTE["muted"], alpha=0.12, linewidth=0)
+        ax.annotate("regret undefined at T = " + ", ".join(f"{t:g}" for t in undefined)
+                    + ":\nthe oracle made no detections",
+                    ((undefined[0] * undefined[-1]) ** 0.5, 0.5), fontsize=8,
+                    color=PALETTE["muted"], ha="center", va="center", rotation=90)
     ax.set_xlabel("T, relative to the shift-fitted temperature")
     ax.set_ylabel("regret on detections per joule")
     ax.set_title("Regret against the greedy oracle (a lower bound)")

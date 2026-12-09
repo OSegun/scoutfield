@@ -214,3 +214,36 @@ def test_figures_refuse_a_stale_summary(tmp_path):
 
     with pytest.raises(SystemExit, match="does not exist"):
         figs.check_not_stale(tmp_path / "absent.json", [])
+
+
+def test_regret_figure_leaves_out_temperatures_where_the_oracle_detected_nothing(
+        monkeypatch):
+    """Regret divides by the oracle's detections per joule. Where the oracle made no
+    detections it is undefined; the figure must say so rather than stop the run."""
+    import importlib.util
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location(
+        "figs", Path("experiments/make_figures.py"))
+    figs = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(figs)
+
+    drawn = {}
+    monkeypatch.setattr(figs, "_save", lambda fig, number: drawn.setdefault("fig", fig))
+    values = {"oracle": {1.0: 0.08, 2.0: 0.004, 4.0: 0.0},
+              "lawnmower": {1.0: 0.04, 2.0: 0.0, 4.0: 0.0}}
+    summary = {
+        "agents": ["lawnmower", "oracle"],
+        "temperatures": [1.0, 2.0, 4.0],
+        "cells": {f"{a}@T{t:g}": {"agent": a, "temperature": t,
+                                  "detections_per_joule": {"value": v}}
+                  for a, by_t in values.items() for t, v in by_t.items()},
+    }
+    figs.figure_15_regret(summary, figs._style())
+
+    ax = drawn["fig"].axes[0]
+    line = ax.get_lines()[0]
+    assert list(line.get_xdata()) == [1.0, 2.0]
+    assert list(line.get_ydata()) == pytest.approx([0.5, 1.0])
+    assert any("regret undefined at T = 4" in t.get_text() for t in ax.texts)
+    assert ax.get_xlim()[1] > 4.0, "the axis must reach the undefined temperatures"
