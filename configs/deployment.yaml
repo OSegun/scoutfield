@@ -153,8 +153,11 @@ demo:
   # experiments/08_choose_demo_seed.py, never by hand: among the candidate seeds,
   # the one whose single episode (cluster sigma and tau as configured) gives
   # detections per joule closest to the sweep's IQM for Lawnmower, GreedyEntropy and
-  # PPO at T = 1 and T = 4, measured as the mean relative difference over those six
-  # cells. The script prints the table it chose from.
+  # PPO at T = 1 and T = 4, measured as the mean over those six cells of
+  # |episode - sweep IQM| divided by that planner's sweep IQM at T = 1. The T = 1
+  # divisor keeps a cell whose own IQM is 0 defined; a planner whose T = 1 IQM is 0
+  # stops the script with an error naming it. The script prints the table it chose
+  # from.
   seed_candidates: 30
   default_seed: 28
   # The demonstration's sample images run through the deployed path (NumPy and

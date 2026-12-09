@@ -846,3 +846,39 @@ def test_a_missing_upload_section_is_named(tmp_path):
     path.write_text("demo: {page_title: x}\n", encoding="utf-8")
     with pytest.raises(KeyError, match="demo.upload.*restarted"):
         UploadLimits.from_config(load_config(path))
+
+
+def _seed_summary(t1, t4):
+    return {"cells": {f"{name}@T{t:g}": {"detections_per_joule": {"value": v}}
+                      for name in ("lawnmower", "greedy_entropy", "ppo")
+                      for t, v in ((1.0, t1), (4.0, t4))}}
+
+
+def test_seed_choice_scores_zero_iqm_cells_against_the_t1_iqm(monkeypatch):
+    from scoutfield.app import demo
+
+    # Seed 0 matches the sweep everywhere: 0.08 at T = 1, no detections at T = 4.
+    # Seed 1 matches at T = 1 but confirms a cell at T = 4, where the sweep's IQM is 0.
+    episodes = {(0, 1.0): 0.08, (0, 4.0): 0.0, (1, 1.0): 0.08, (1, 4.0): 0.02}
+    monkeypatch.setattr(demo, "get_planner", lambda name, seed, policy=None: seed)
+    monkeypatch.setattr(demo, "run_episode",
+                        lambda seed, settings, pool, ref, t, *a, **k:
+                        {"info": {"detections_per_joule": episodes[(seed, t)]}})
+    with np.errstate(divide="raise", invalid="raise"):
+        result = demo.choose_seed(_seed_summary(0.08, 0.0), None, {}, 3.4, None, 2,
+                                  calibration_prevalence=0.7)
+    scores = {r["seed"]: r["mean_relative_difference"] for r in result["rows"]}
+    assert result["seed"] == 0
+    assert scores[0] == pytest.approx(0.0)
+    # Each T = 4 cell of seed 1 scores 0.02 / 0.08, and the T = 1 cells score 0.
+    assert scores[1] == pytest.approx(0.125)
+
+
+def test_seed_choice_names_a_planner_whose_t1_iqm_is_zero(monkeypatch):
+    from scoutfield.app import demo
+
+    summary = _seed_summary(0.08, 0.0)
+    summary["cells"]["ppo@T1"]["detections_per_joule"]["value"] = 0.0
+    monkeypatch.setattr(demo, "run_episode", lambda *a, **k: pytest.fail("ran an episode"))
+    with pytest.raises(ValueError, match="ppo"):
+        demo.choose_seed(summary, None, {}, 3.4, None, 2, calibration_prevalence=0.7)

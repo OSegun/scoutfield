@@ -7,9 +7,13 @@ For each candidate seed (``demo.seed_candidates`` in ``configs/deployment.yaml``
 Lawnmower, GreedyEntropy and PPO each fly one episode at T = 1 and at T = 4, at the
 configured cluster scale and tau, exactly as the Plan panel runs them. Each
 episode's detections per joule is compared with the sweep's IQM for that planner
-and temperature (``summary.json``), as |episode - IQM| / IQM. The seed with the
-smallest mean over the six cells is printed, with the whole table; copy it into
-``demo.default_seed``.
+and temperature (``summary.json``), as |episode - IQM| divided by that planner's
+sweep IQM at T = 1. The divisor is the T = 1 IQM in every cell, so a cell whose own
+IQM is 0 (no planner detects anything at T = 4 in some runs) still has a defined
+score, and a detection where the sweep made none counts against the seed. If a
+planner's sweep IQM at T = 1 is 0, the script stops with an error naming the planner.
+The seed with the smallest mean over the six cells is printed, with the whole table;
+copy it into ``demo.default_seed``.
 
 The PPO policy is read from this machine's export when it exists (so the seed can be
 chosen before the policy is pushed), otherwise from the store.

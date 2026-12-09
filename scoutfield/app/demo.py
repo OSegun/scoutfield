@@ -348,22 +348,34 @@ def choose_seed(summary: dict, settings: DemoSettings, pool, reference_temperatu
     """The evaluation seed whose episodes look most like the sweep's typical result.
 
     For each candidate seed, one episode per planner at each temperature (τ and σ
-    as configured) is compared with the sweep's IQM for that (planner, T) cell, as
-    ``|episode - IQM| / IQM``. The seed with the smallest mean over the cells wins.
+    as configured) is compared with the sweep's IQM for that (planner, T) cell. The
+    difference in each cell is ``|episode - IQM|`` divided by that planner's sweep
+    IQM at T = 1, so a cell whose own IQM is 0 still has a defined score, and a
+    detection where the sweep made none counts against the seed. The seed with the
+    smallest mean over the cells wins. A planner whose sweep IQM at T = 1 is 0 has
+    no scale to measure against, and the choice stops with an error naming it.
     """
+    def iqm(name, t):
+        return summary["cells"][f"{name}@T{t:g}"]["detections_per_joule"]["value"]
+
+    scale = {name: iqm(name, 1.0) for name in PLANNERS}
+    for name, value in scale.items():
+        if not value > 0:
+            raise ValueError(
+                f"{name}: the sweep's IQM detections per joule at T = 1 is {value}, so "
+                "the seed chooser has no scale to measure its episodes against")
     rows = []
     for seed in range(int(candidates)):
         errors, values = [], {}
         for name in PLANNERS:
             for t in temperatures:
                 key = f"{name}@T{t:g}"
-                cell = summary["cells"][key]["detections_per_joule"]["value"]
                 run = run_episode(get_planner(name, seed, policy), settings, pool,
                                   reference_temperature, t, seed,
                                   calibration_prevalence=calibration_prevalence)
                 got = float(run["info"]["detections_per_joule"])
                 values[key] = got
-                errors.append(abs(got - cell) / cell)
+                errors.append(abs(got - iqm(name, t)) / scale[name])
         rows.append({"seed": seed, "mean_relative_difference": float(np.mean(errors)),
                      "detections_per_joule": values})
     best = min(rows, key=lambda r: r["mean_relative_difference"])
