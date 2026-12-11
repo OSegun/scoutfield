@@ -98,7 +98,11 @@ class OraclePlanner(Planner):
 
 
 def regret(planner_metric: float, oracle_metric: float) -> float:
-    """Normalised regret in [0, 1]; 0 means the planner matched the oracle.
+    """Normalised regret, 1 - planner / oracle; 0 means the planner matched the oracle.
+
+    The oracle is a greedy lower bound on the ceiling, not the ceiling, so a planner
+    can score above it. Regret is then negative and is returned as such: clipping it
+    to 0 would hide that the reference was beaten.
 
     Report regret on detections-per-joule, which is the project's headline metric,
     and separately on recall. A planner can have low regret on one and high regret
@@ -107,4 +111,4 @@ def regret(planner_metric: float, oracle_metric: float) -> float:
     """
     if oracle_metric <= 0:
         raise ValueError("oracle metric must be positive to define regret")
-    return max(0.0, 1.0 - planner_metric / oracle_metric)
+    return 1.0 - planner_metric / oracle_metric

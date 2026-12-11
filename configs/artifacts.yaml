@@ -7,10 +7,11 @@ repo_type: dataset
 # never reuse one.
 run_id: r2026-12-08
 local_cache: .artifact_cache # gitignored
-# Where a stage run on a laptop writes its working files (results/ and figures/
-# beneath it), gitignored. The repository's own results/ and figures/ hold one
-# promoted run and are written by the promotion step only, so a local run of stages
-# 04 to 06 can never overwrite them. On Kaggle stages write to /kaggle/working.
+# Where a stage run on a laptop writes its working files (results/ beneath it),
+# gitignored. The repository's own results/ holds one promoted run and is written by
+# the promotion step only, and figures/ holds the figures drawn from it, so a local
+# run of stages 04, 05 or 09 can never overwrite them. On Kaggle stages write to
+# /kaggle/working.
 local_work_dir: .artifact_cache/work
 # Resumable state is pushed this often so a killed Kaggle session loses at most this much.
 push_every_jobs: 25

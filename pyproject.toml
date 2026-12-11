@@ -1,6 +1,6 @@
 [project]
 name = "scoutfield"
-version = "0.2.0"
+version = "0.3.0"
 description = "Calibration-aware informative path planning for energy-constrained aerial crop scouting: a fine-tuned crop-disease classifier, temperature scaling at fixed accuracy, and a PPO planner"
 readme = "README.md"
 requires-python = ">=3.10"

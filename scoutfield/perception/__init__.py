@@ -6,7 +6,7 @@ Modules, in the order data flows through them:
     datasets   PlantVillage (train) and PlantDoc (held-out shift test)
     model      EfficientNet-B0 with an MC-dropout-capable head
     train      fine-tuning, checkpointed per epoch
-    metrics    ECE, MCE, NLL, Brier, reliability diagrams
+    metrics    ECE, MCE, NLL, Brier, reliability-diagram data
     calibrate  temperature fitting and the temperature sweep
     adapter    CNNClassifier, the classifier the environment observes through
 

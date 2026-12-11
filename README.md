@@ -81,8 +81,9 @@ to the temperature fitted on field images. Detections per energy unit at τ = 0.
 
 The planners' belief update corrects each reported probability for the base rate of the
 images it was calibrated on (Saerens et al., 2002). Under that update a softened
-classifier stops all confirmation: from `T` = 3 no planner calls a single cell, at any τ
-in the grid, so the underconfident degradation ratio has no finite value. On the
+classifier all but stops confirmation: at `T` = 3 only a handful of cells are called, and
+at `T` = 4 no planner calls a single cell at any τ in the grid, so the underconfident
+degradation ratio has no finite value. On the
 overconfident half (`T` 0.3 → 1) every planner's score falls, Lawnmower's most (5.95
 [4.99, 7.03]) and PPO's least (1.56 [1.45, 1.65]). At the calibrated point PPO scores 3.5
 times Lawnmower's detections per energy unit. Of the five predictions registered before
@@ -186,11 +187,13 @@ python experiments/05_tau_sensitivity.py     --config configs/sweep.yaml
 python experiments/09_energy_sensitivity.py  --config configs/sweep.yaml
 python experiments/07_uncertainty.py train --member 1   # then 2, 3 and 4
 python experiments/07_uncertainty.py evaluate
-python experiments/make_figures.py
 ```
 
 Same commands via `make train-perception`, `make calibrate`, `make train-ppo`, `make
-sweep`, `make tau`, `make energy`, `make figures`.
+sweep`, `make tau`, `make energy`.
+
+`figures/` holds the figures, drawn from the files in `results/` by figure scripts kept
+outside the repository. Every number a figure shows is in `results/`.
 
 The demonstration is live at <https://scoutfield.streamlit.app/>. Three panels show the
 coupling under the conditions the experiment measured; a fourth, "Analyse your leaves",
@@ -266,7 +269,8 @@ scoutfield/
 ├── notebooks/                  Kaggle kernels, git-tracked, synced via the API
 ├── docs/                       METHOD.md · REPRODUCING.md · RESULTS.md · PROVENANCE.md
 ├── tests/                      unit and contract tests; no network or model needed
-├── results/  figures/          one run's final outputs, copied from the artefact store
+├── results/                    one run's final results, copied from the artefact store
+├── figures/                    figures drawn from results/ outside the repository
 └── checkpoints/                created locally, untracked
 ```
 
@@ -326,7 +330,6 @@ Each stage, the driver that runs it, and the check it must pass. Their results a
 | 04 | `04_sweep.py` | flies every planner at every `T`, seed and cluster scale | every planner meets the same fields and pays the same energy |
 | 05 | `05_tau_sensitivity.py` | repeats the comparison over a grid of τ | each ratio reported as a curve over τ, not a single number |
 | 09 | `09_energy_sensitivity.py` | repeats the comparison with a return reserve, and at three ratios of flight cost to look cost | every condition meets the same fields as stage 04; every cost condition holds the coverage ceiling |
-| 06 | `make_figures.py` | draws every figure from the stored results | no number hard-coded |
 | 07 | `07_uncertainty.py` | compares temperature scaling, MC-dropout and a deep ensemble | all three scored on the same images and the same axis |
 | 08 | `08_*.py` | exports the classifier and the PPO policy to ONNX and measures latency | predictions identical after export; latency measured on stated hardware |
 
@@ -363,7 +366,7 @@ Cite this repository, the release a number appears in, and the run it comes from
   title   = {Development of a Calibration-Aware {UAV} Path Planning Model for Efficient
              Crop Disease Detection Under Limited Battery Capacity},
   year    = {2026},
-  version = {0.2.0},
+  version = {0.3.0},
   url     = {https://github.com/OSegun/scoutfield},
   note    = {Research engineering project, Miva Open University.
              Supervisor: Dr. Chukwuemeka Odi Agwu. Results: run r2026-12-08

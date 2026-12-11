@@ -52,15 +52,14 @@ a resumed sweep treats two different runs as the same completed job and skips on
 | 4 | `while JOB_BUDGET=60 python experiments/04_sweep.py --config configs/sweep.yaml; do :; done` | ~81 min for 735 jobs, CPU | `sweep_results.csv`, `summary.json`, `sweep_metadata.json` (stage `04_sweep`) |
 | 5 | `python experiments/05_tau_sensitivity.py --config configs/sweep.yaml` | ~2.5 h for 2610 jobs, CPU | `tau_sensitivity.csv`, `tau_sensitivity_summary.json` (stage `05_tau`) |
 | 9 | `while JOB_BUDGET=60 python experiments/09_energy_sensitivity.py --config configs/sweep.yaml; do :; done` | 1800 jobs, CPU; first run in run `r2026-12-08`, so no runtime from run `r2026-11-13` | `energy_sensitivity.csv`, `energy_sensitivity_summary.json` (stage `09_energy`) |
-| 6 | `python experiments/make_figures.py` | under a minute | Figures 9–15 (stage `06_figures`); Figure 16 is drawn by step 7 |
-| 7 | `python experiments/07_uncertainty.py train --member <k>` for k = 1 to 4, then `python experiments/07_uncertainty.py evaluate`, then `python experiments/make_figures.py --only 16` | about 36 min per member (the four members were filed 36 min apart), then about 9 min to evaluate, GPU | `member<k>_selected.pt`, `member<k>_last.pt`, `member<k>_summary.json`, `uncertainty_comparison.json` (stage `07_uncertainty`); Figure 16 (stage `06_figures`) |
+| 7 | `python experiments/07_uncertainty.py train --member <k>` for k = 1 to 4, then `python experiments/07_uncertainty.py evaluate` | about 36 min per member (the four members were filed 36 min apart), then about 9 min to evaluate, GPU | `member<k>_selected.pt`, `member<k>_last.pt`, `member<k>_summary.json`, `uncertainty_comparison.json` (stage `07_uncertainty`) |
 | 8 | `python experiments/08_export_onnx.py` | under a minute, CPU, laptop | `classifier.onnx`, `export_record.json` in `.artifact_cache/deployment/<run_id>/`; stage `08_deployment` only with `--push` |
 | 8 | `python experiments/08_measure_latency.py` | about a minute, CPU, laptop | `deployment_latency.json` beside the export; stage `08_deployment` only with `--push` |
 | 8 | `python experiments/08_check_demo_logits.py` | under a minute, CPU, laptop | `demo_logit_check.json` beside the export; stage `08_deployment` only with `--push` |
 | 8 | `python experiments/08_export_policy.py` | about a minute, CPU, laptop | `policy_ppo_seed0.onnx`, `policy_export_record.json` beside the export; stage `08_deployment` only with `--push` |
 
 Runtimes are wall-clock times from run `r2026-11-13` on Kaggle: GPU T4 x2 for steps 0–3,
-CPU for steps 4–6, and a Kaggle GPU for step 7 (the member summaries record `cuda`; the
+CPU for steps 4 and 5, and a Kaggle GPU for step 7 (the member summaries record `cuda`; the
 GPU model was not recorded). Steps 0 and 1 run in one notebook.
 
 Step 8 reads `selected.pt` from stage `01_perception` of the store, exports it to ONNX, and
@@ -93,9 +92,16 @@ makes it exit non-zero. Its `--push` follows the same rules as the classifier's.
 Run step 3 for every seed in `ppo_train_seeds` in `configs/sweep.yaml` (0, 1 and 2). A
 single seed is not evidence of convergence.
 
-**Ordering rule.** Never regenerate a figure or a document before re-running the sweep
-that feeds it. `make_figures.py` reads `results/summary.json`; if that file is stale the
-figures and the data disagree and nobody notices.
+**Figures.** No step draws figures. The figures in `figures/` are drawn from the files
+promoted into `results/` by figure scripts kept outside this repository; each script
+checks every results file it reads against the SHA-256 in `results/RUN.json` before
+drawing. Every number a figure shows is in `results/`, so a figure can be checked
+against the tracked results without the scripts. Earlier runs pushed their figures to a
+stage `06_figures` in the store; that stage is kept only so those runs stay readable.
+
+**Ordering rule.** Never regenerate a figure or a document before re-running the stage
+that feeds it and promoting its results; a stale results file produces figures that
+disagree with the data, and nobody notices.
 
 ### 2.1 Carrying artefacts between stages
 
@@ -141,8 +147,8 @@ snapshot_download("OSegun/scoutfield-artifacts", repo_type="dataset",
 ```
 
 `runs/<run_id>/manifest.json` lists every file with its SHA-256. Each file under
-`results/` and `figures/` is listed in `results/RUN.json` with the SHA-256 the manifest
-recorded for it, so the tracked results can be checked against the run byte for byte.
+`results/` is listed in `results/RUN.json` with the SHA-256 the manifest recorded for it,
+so the tracked results can be checked against the run byte for byte.
 
 The scripts that operate the store on the author's accounts (uploading, promoting,
 verifying a stage) are kept outside this repository, and none is needed to check a run.
@@ -180,10 +186,10 @@ stage that produced it.
 | PPO learning curves and convergence | `ppo_curve_seed<N>.json` → `episodes`, `converged` | step 3 |
 | Coverage ceiling | printed by step 3; measured coverage in `summary.json` → `cells` | step 3 |
 | Morisita index and prevalence | `summary.json` → `environment` | step 4 |
-| Detections per joule, recall, precision, F1, false alarms, per (agent, T), with IQM and 95% CI | `summary.json` → `cells` | step 4 |
+| Detections per energy unit, recall, precision, F1, false alarms, per (agent, T), with IQM and 95% CI | `summary.json` → `cells` | step 4 |
 | Degradation over the three spans | `summary.json` → `degradation` | step 4 |
 | Lab-fitted condition | `summary.json` → `conditions` | step 4 |
-| Regret against the oracle | computed from `summary.json` → `cells` as 1 − planner / oracle; Figure 15 | steps 4 and 6 |
+| Regret against the oracle | computed from `summary.json` → `cells` as 1 − planner / oracle; Figure 15 | step 4 |
 | Effect size against τ | `tau_sensitivity_summary.json`, `tau_sensitivity.csv` | step 5 |
 | Route measures per run (detections, distinct cells, revisits, path length, energy spent, return energy) | `sweep_results.csv`, `tau_sensitivity.csv`, `energy_sensitivity.csv` | steps 4, 5 and 9 |
 | Return reserve and flight-cost conditions: every metric, degradation spans, rankings | `energy_sensitivity_summary.json` → `conditions` | step 9 |
@@ -210,15 +216,15 @@ versions without warning.
 Never reuse a `run_id`, and never delete files from a run in the store to reset it: the
 manifest of the old run is the record of what it produced.
 
-Do not delete files from `results/` or `figures/` either. They are the promoted outputs of
-one run, listed in `results/RUN.json`, not resume state.
+Do not delete files from `results/` or `figures/` either. They are the promoted results of
+one run, listed in `results/RUN.json`, and the figures drawn from them; not resume state.
 
 **A stage run on a laptop never writes into `results/` or `figures/`.** Its working files
 go to `local_work_dir` in `configs/artifacts.yaml` (`.artifact_cache/work/`, gitignored):
 the sweep's done-registry, CSV and summary under `results/` there (file names set by
-`runner` in `configs/sweep.yaml`), figures under `figures/` there. On Kaggle they go to
-`/kaggle/working`. The repository's own `results/` and `figures/` are written by the
-promotion step only, from the store.
+`runner` in `configs/sweep.yaml`). On Kaggle they go to `/kaggle/working`. The
+repository's own `results/` is written by the promotion step only, from the store, and
+`figures/` only by the figure scripts, from `results/`.
 
 ### The `__main__` guard is not optional
 

@@ -882,3 +882,129 @@ def test_seed_choice_names_a_planner_whose_t1_iqm_is_zero(monkeypatch):
     monkeypatch.setattr(demo, "run_episode", lambda *a, **k: pytest.fail("ran an episode"))
     with pytest.raises(ValueError, match="ppo"):
         demo.choose_seed(summary, None, {}, 3.4, None, 2, calibration_prevalence=0.7)
+
+
+# ------------------------------------------- the Compare panel on the promoted run
+
+class _FakePage:
+    """Stands in for ``streamlit``: records what a panel would put on the page."""
+
+    def __init__(self):
+        self.calls = []
+
+    def __getattr__(self, name):
+        def record(*args, **kwargs):
+            self.calls.append((name, args, kwargs))
+        return record
+
+    def text(self, name):
+        return " ".join(str(a) for n, args, _ in self.calls if n == name for a in args)
+
+
+def _promoted_summary():
+    import json
+    from pathlib import Path
+
+    path = Path("results/summary.json")
+    if not path.exists():
+        pytest.skip("results/summary.json is not promoted in this clone")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_compare_builders_render_the_promoted_run():
+    """The promoted run has ratios of None, NaN intervals and zero cells; every table
+    builder must still produce rows, and say in words where no ratio exists."""
+    from scoutfield.app import demo
+
+    summary = _promoted_summary()
+    series = demo.compare_series(summary)
+    assert {s["agent"] for s in series} == set(summary["agents"])
+    assert all(np.all(np.isfinite(s["ci_low"])) and np.all(np.isfinite(s["ci_high"]))
+               for s in series)
+    assert all("runs)" in s["label"] and "_" not in s["label"] for s in series)
+
+    rows = demo.degradation_rows(summary)
+    spans = summary["degradation"]
+    assert len(rows) == sum(len(e["agents"]) for e in spans.values())
+    for row in rows:
+        assert row["ratio"] == demo.NO_FINITE_RATIO or row["ratio"].endswith(("]", ")"))
+        assert "nan" not in row["ratio"].lower()
+    none_ratios = sum(d.get("ratio") is None for e in spans.values()
+                      for d in e["agents"].values())
+    assert sum(r["ratio"] == demo.NO_FINITE_RATIO for r in rows) == none_ratios
+
+
+def test_degradation_rows_handle_none_ratio_and_missing_interval():
+    from scoutfield.app import demo
+
+    summary = {"degradation": {"full": {"low": 0.3, "high": 4.0, "agents": {
+        "ppo": {"ratio": None, "ci_low": float("nan"), "ci_high": float("nan")},
+        "lawnmower": {"ratio": 5.95, "ci_low": 4.99, "ci_high": 7.03},
+        "random": {"ratio": 2.41, "ci_low": float("nan"), "ci_high": float("nan")}}}}}
+    rows = {r["planner"]: r["ratio"] for r in demo.degradation_rows(summary)}
+    assert rows == {"Lawnmower": "5.95x [4.99, 7.03]", "PPO": demo.NO_FINITE_RATIO,
+                    "Random": "2.41x (no interval)"}
+
+
+def test_no_detections_from_is_read_from_the_summary():
+    from scoutfield.app import demo
+
+    def cell(a, t, v):
+        return {"agent": a, "temperature": t,
+                "detections_per_joule": {"value": v, "ci_low": v, "ci_high": v}}
+    values = {"ppo": (0.04, 0.01, 0.0, 0.0), "lawnmower": (0.01, 0.0, 0.0, 0.0)}
+    temps = (1.0, 2.0, 3.0, 4.0)
+    summary = {"cells": {f"{a}@T{t:g}": cell(a, t, v) for a, vs in values.items()
+                         for t, v in zip(temps, vs)}}
+    assert demo.no_detections_from(summary) == 3.0
+    summary["cells"]["ppo@T4"]["detections_per_joule"]["value"] = 0.001
+    assert demo.no_detections_from(summary) is None
+
+
+def test_compare_panel_renders_the_promoted_run_as_stored_results():
+    """The whole panel, on this run's summary: no error, a linear vertical axis, the
+    stored-results notice, the zero-detection note, and no joule on the page."""
+    from types import SimpleNamespace
+
+    import matplotlib
+    matplotlib.use("Agg")
+
+    from scoutfield.app import streamlit_app
+
+    summary = _promoted_summary()
+    page = _FakePage()
+    figures = []
+    page.pyplot = figures.append
+    res = {"summary": lambda: summary,
+           "store": lambda: SimpleNamespace(run_id=summary.get("run_id", "run")),
+           "settings": lambda: SimpleNamespace(tau=0.75)}
+    streamlit_app._compare_panel(page, res)
+
+    captions = page.text("caption")
+    assert "Stored results" in captions
+    from scoutfield.app import demo
+
+    zero_from = demo.no_detections_from(summary)
+    if zero_from is not None:
+        assert f"No planner confirms any cell from T = {zero_from:g}" in captions
+    assert "Both axes are logarithmic" not in captions
+    shown = captions + page.text("markdown")
+    assert "joule" not in shown.lower()
+    assert len(figures) == 1
+    ax = figures[0].axes[0]
+    assert ax.get_yscale() == "linear"
+    assert "joule" not in ax.get_ylabel().lower()
+    assert all("_" not in t.get_text() for t in ax.get_legend().get_texts())
+    table = next(args[0] for n, args, _ in page.calls if n == "dataframe")
+    assert any(r["ratio"] == "no finite ratio: no detections at the high T" for r in table)
+
+
+def test_every_panel_says_whether_it_is_live_or_stored():
+    import inspect
+
+    from scoutfield.app import streamlit_app
+
+    for name in ("_classify_panel", "_plan_panel", "_analyse_panel"):
+        assert "LIVE" in inspect.getsource(getattr(streamlit_app, name)), name
+    assert "Stored results" in inspect.getsource(streamlit_app._compare_panel)
+    assert "Computed live" in streamlit_app.LIVE

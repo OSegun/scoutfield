@@ -1,5 +1,5 @@
 .PHONY: install install-dev test lint fmt clean \
-        train-perception calibrate train-ppo sweep tau energy figures export-onnx latency \
+        train-perception calibrate train-ppo sweep tau energy export-onnx latency \
         export-policy demo-seed demo-samples demo-logits demo-fill app app-offline
 
 PY ?= python
@@ -39,9 +39,6 @@ tau:                ## 5. tau sensitivity — unblocks quoting the effect size
 
 energy:             ## 9. energy sensitivity: return reserve and flight-cost levels
 	while JOB_BUDGET=60 $(PY) experiments/09_energy_sensitivity.py --config configs/sweep.yaml; do :; done
-
-figures:            ## 6. rebuild every figure from results/summary.json
-	$(PY) experiments/make_figures.py
 
 export-onnx:        ## 8. export the trained classifier to ONNX and verify it (no push)
 	$(PY) experiments/08_export_onnx.py --config configs/deployment.yaml

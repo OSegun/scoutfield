@@ -163,87 +163,15 @@ def test_summary_fails_loudly_when_there_is_nothing_to_read(tmp_path):
         build_summary(tmp_path / "absent.csv")
 
 
-def test_tau_figure_marks_an_infinite_ratio_instead_of_dropping_it(monkeypatch):
-    """No detections at T = 4 gives an infinite ratio; the figure must show it."""
-    import importlib.util
-    from pathlib import Path
+def test_each_planner_has_its_own_colour_marker_and_name():
+    """Five planners, five colours, five markers: they stay apart in greyscale too."""
+    from scoutfield.analysis.planner_style import PLANNER_STYLES, display_name
 
-    spec = importlib.util.spec_from_file_location(
-        "figs", Path("experiments/make_figures.py"))
-    figs = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(figs)
-
-    drawn = {}
-    monkeypatch.setattr(figs, "_save", lambda fig, number: drawn.setdefault("fig", fig))
-    summary = {
-        f"lawnmower@tau{t}": {"agent": "lawnmower", "tau": t, "ratio": r}
-        for t, r in ((0.6, 1.4), (0.75, 15.5), (0.9, float("inf")))
-    }
-    figs.figure_14_tau_surface(summary, figs._style())
-
-    ax = drawn["fig"].axes[0]
-    line = ax.get_lines()[0]
-    assert list(line.get_xdata()) == [0.6, 0.75]
-    markers = [c for c in ax.collections if len(c.get_offsets())]
-    assert [list(c.get_offsets()[:, 0]) for c in markers] == [[0.9]]
-    assert any("no detections" in t.get_text() for t in ax.texts)
-
-
-def test_figures_refuse_a_stale_summary(tmp_path):
-    """A stale summary quietly producing plausible figures is the failure mode
-    most likely to reach a document unnoticed."""
-    import importlib.util
-    import os
-    import time
-    from pathlib import Path
-
-    spec = importlib.util.spec_from_file_location(
-        "figs", Path("experiments/make_figures.py"))
-    figs = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(figs)
-
-    summary = tmp_path / "summary.json"
-    newer_csv = tmp_path / "sweep_results.csv"
-    summary.write_text("{}", encoding="utf-8")
-    time.sleep(0.01)
-    newer_csv.write_text("x", encoding="utf-8")
-    os.utime(newer_csv, (time.time() + 10, time.time() + 10))
-
-    with pytest.raises(SystemExit, match="older than"):
-        figs.check_not_stale(summary, [newer_csv])
-
-    with pytest.raises(SystemExit, match="does not exist"):
-        figs.check_not_stale(tmp_path / "absent.json", [])
-
-
-def test_regret_figure_leaves_out_temperatures_where_the_oracle_detected_nothing(
-        monkeypatch):
-    """Regret divides by the oracle's detections per joule. Where the oracle made no
-    detections it is undefined; the figure must say so rather than stop the run."""
-    import importlib.util
-    from pathlib import Path
-
-    spec = importlib.util.spec_from_file_location(
-        "figs", Path("experiments/make_figures.py"))
-    figs = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(figs)
-
-    drawn = {}
-    monkeypatch.setattr(figs, "_save", lambda fig, number: drawn.setdefault("fig", fig))
-    values = {"oracle": {1.0: 0.08, 2.0: 0.004, 4.0: 0.0},
-              "lawnmower": {1.0: 0.04, 2.0: 0.0, 4.0: 0.0}}
-    summary = {
-        "agents": ["lawnmower", "oracle"],
-        "temperatures": [1.0, 2.0, 4.0],
-        "cells": {f"{a}@T{t:g}": {"agent": a, "temperature": t,
-                                  "detections_per_joule": {"value": v}}
-                  for a, by_t in values.items() for t, v in by_t.items()},
-    }
-    figs.figure_15_regret(summary, figs._style())
-
-    ax = drawn["fig"].axes[0]
-    line = ax.get_lines()[0]
-    assert list(line.get_xdata()) == [1.0, 2.0]
-    assert list(line.get_ydata()) == pytest.approx([0.5, 1.0])
-    assert any("regret undefined at T = 4" in t.get_text() for t in ax.texts)
-    assert ax.get_xlim()[1] > 4.0, "the axis must reach the undefined temperatures"
+    styles = list(PLANNER_STYLES.values())
+    assert len(styles) == 5
+    assert len({s.colour.lower() for s in styles}) == 5
+    assert len({s.marker for s in styles}) == 5
+    assert display_name("greedy_entropy") == "GreedyEntropy"
+    assert display_name("oracle").startswith("Oracle")
+    # Every display name differs from its data key: no code key reaches a legend.
+    assert all(s.name != key for key, s in PLANNER_STYLES.items())

@@ -57,11 +57,16 @@ STAGES = (
     "03_ppo",
     "04_sweep",
     "05_tau",
-    "06_figures",
     "07_uncertainty",
     "08_deployment",
     "09_energy",
 )
+
+#: Stages that earlier runs wrote and no stage writes now. They can be read, so the
+#: manifests and files of those runs stay checkable, but never pushed to. Figures were
+#: once carried through ``06_figures``; they are now drawn from the promoted
+#: ``results/`` outside the repository.
+HISTORICAL_STAGES = ("06_figures",)
 
 #: Environment variable that switches every stage to a local directory store.
 LOCAL_STORE_ENV = "SCOUTFIELD_ARTIFACT_STORE"
@@ -109,9 +114,15 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def _check_stage(stage: str) -> None:
-    if stage not in STAGES:
-        raise ValueError(f"unknown stage {stage!r}; stages are {', '.join(STAGES)}")
+def _check_stage(stage: str, writing: bool = False) -> None:
+    if stage in STAGES:
+        return
+    if stage in HISTORICAL_STAGES:
+        if writing:
+            raise ValueError(f"stage {stage!r} is kept only to read earlier runs; no stage "
+                             f"writes it now. Stages are {', '.join(STAGES)}")
+        return
+    raise ValueError(f"unknown stage {stage!r}; stages are {', '.join(STAGES)}")
 
 
 # --------------------------------------------------------------- backends
@@ -317,7 +328,7 @@ class ArtifactStore:
         store name); by default the file keeps its own name. Returns the store
         commit of the upload.
         """
-        _check_stage(stage)
+        _check_stage(stage, writing=True)
         names = {str(Path(k)): v for k, v in (names or {}).items()}
         files: dict[str, Path] = {}
         for p in paths:
@@ -354,7 +365,7 @@ class ArtifactStore:
         store commit it was uploaded in, which is what makes a result traceable to
         the exact inputs it used.
         """
-        _check_stage(stage)
+        _check_stage(stage, writing=True)
         manifest = self.manifest()
         if inputs is None:
             records = list(self.reads.values())

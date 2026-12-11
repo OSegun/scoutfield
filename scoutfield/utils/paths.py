@@ -12,8 +12,9 @@ training script.
     Kaggle        /kaggle/input/<dataset-slug>/    /kaggle/working/
 
 ``local_work_dir`` is set in ``configs/artifacts.yaml``. Locally, stages never write
-into the repository's own ``results/`` and ``figures/``: those hold the promoted
-outputs of one run and only the promotion step writes them.
+into the repository's own ``results/`` and ``figures/``: ``results/`` holds the promoted
+results of one run, written only by the promotion step, and ``figures/`` the figures
+drawn from them outside the repository.
     CI            tests use fixtures, no data       tmp_path
 
 Files that cross from one stage to another never travel through these paths: they

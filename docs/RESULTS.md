@@ -7,8 +7,8 @@ are copies of that run's final outputs in the public artefact store.
 the commit of the code that produced it. If a number here disagrees with those files,
 this file is wrong.
 
-Stages 01, 02, 03 and 07 ran at commit `748d7ff`; stages 04, 05, 06, 08 and 09 at
-`91c8246`. The two commits differ only in the code that draws Figure 15 (regret), so the
+The files in `results/` come from stages 01, 02, 03, 04, 05, 07, 08 and 09. Stages 01,
+02, 03 and 07 ran at commit `748d7ff`; stages 04, 05, 08 and 09 at `91c8246`. The two commits differ only in the code that draws Figure 15 (regret), so the
 evaluation code is the same throughout. Stages 04 and 05 were first run at `748d7ff`;
 the second attempt found every job already done and rewrote only their summaries.
 
@@ -204,13 +204,15 @@ The first two rows are the classifier's calibration on the `shift_eval` pool at 
 
 Intervals for every cell are in `results/summary.json` (`cells`) and drawn in Figure 13.
 
-**No planner confirms a single cell at `T` = 3 or `T` = 4**, and at `T` = 2 Lawnmower
-confirms none. The cause is the belief update, not the planners. At `T` ≥ 2 the
+**At `T` = 4 no planner confirms a single cell.** At `T` = 3 only GreedyEntropy and PPO
+confirm any, a handful in all (the per-run means in `results/sweep_results.csv` sum to
+0.25 over GreedyEntropy's 15 runs of 20 episodes and to 0.20 over PPO's 45; IQM below
+0.0001), and at `T` = 2 Lawnmower confirms none. The cause is the belief update, not the planners. At `T` ≥ 2 the
 classifier's mean confidence on `shift_eval` is 0.6916 or less, below `π_cal` = 0.7187.
 A report of disease at that level is still below `π_cal`, so it *lowers* the cell's
-belief, and from the field prior of 0.15 belief rarely or never climbs to τ = 0.75. The underconfident half of the grid therefore measures how a
-softened classifier stops all confirmation under a prior-corrected update; it no longer
-measures a graded loss.
+belief, and from the field prior of 0.15 belief rarely or never climbs to τ = 0.75. The
+underconfident half of the grid therefore measures how a softened classifier all but
+stops confirmation under a prior-corrected update; it no longer measures a graded loss.
 
 **Why Lawnmower falls furthest by `T` = 1.** Lawnmower looks at each cell once. Under
 the corrected update a single look is weak evidence at the calibrated point, so it
@@ -220,8 +222,8 @@ revisit is an independent draw in this simulator (`docs/METHOD.md`, section *"3.
 Environment"*, *"Observation and belief"*), which a real camera would not give, so this
 advantage of revisiting is likely to be larger here than in a field.
 
-Ranking by detections per energy unit, best first. From `T` = 3 every planner scores 0,
-so no ranking exists there.
+Ranking by detections per energy unit, best first. At `T` = 3 the two non-zero values
+are below 0.0001, and at `T` = 4 every planner scores 0, so no ranking is given there.
 
 | `T` | Ranking |
 | --- | --- |
@@ -229,7 +231,8 @@ so no ranking exists there.
 | 0.5 | Oracle, PPO, Lawnmower, GreedyEntropy, Random |
 | 1 | Oracle, PPO, GreedyEntropy, Random, Lawnmower |
 | 2 | PPO, GreedyEntropy, Oracle, Random, Lawnmower (0) |
-| 3, 4 | all 0 |
+| 3 | GreedyEntropy and PPO a handful of detections, the rest 0 |
+| 4 | all 0 |
 
 At `T` = 2 the Oracle ranks third: it flies straight to diseased cells, but once there its
 looks rarely lift belief to τ (recall 0.019).
@@ -602,18 +605,19 @@ route measures for every condition are in `results/energy_sensitivity_summary.js
 
 ## 10. Figures
 
-All in `figures/`, drawn by `experiments/make_figures.py` from the files above.
+All in `figures/`, drawn from the files in `results/` named below. Every number a figure
+shows is in its results file.
 
-| Figure | Shows |
-| --- | --- |
-| 9 | Reliability on PlantDoc `shift_eval`, lab-fitted against shift-fitted temperature |
-| 10 | Accuracy and ECE against `T`: PlantVillage `test`, and `shift_eval` under both temperatures |
-| 11 | Coverage ceiling against energy budget on the 32 × 32 field |
-| 12 | PPO learning curves, three seeds |
-| 13 | Detections per energy unit against `T`, every planner, with intervals |
-| 14 | τ sensitivity of the underconfident-span ratio; for this run, a "no detections at `T` = 4" marker at every τ |
-| 15 | Regret against the oracle at each `T` where the oracle scores above 0 |
-| 16 | Temperature scaling, MC-dropout and the deep ensemble on `shift_eval`: reliability with each method's fitted temperature, and ECE raw and fitted |
+| Figure | Shows | Drawn from |
+| --- | --- | --- |
+| 9 | Reliability on PlantDoc `shift_eval`, lab-fitted against shift-fitted temperature | `results/calibration_sweep.json` |
+| 10 | Accuracy and ECE against `T`: PlantVillage `test`, and `shift_eval` under both temperatures | `results/calibration_sweep.json` |
+| 11 | Coverage ceiling against energy budget on the 32 × 32 field | `configs/ppo_field32.yaml` (no results file: the ceiling follows from the field size and the energy costs) |
+| 12 | PPO learning curves, three seeds | `results/ppo_curve_seed0.json`, `results/ppo_curve_seed1.json`, `results/ppo_curve_seed2.json`; seeds from `results/sweep_metadata.json` |
+| 13 | Detections per energy unit against `T`, every planner, with intervals | `results/summary.json` |
+| 14 | No planner confirms a cell at `T` = 4 at any τ, so no ratio is finite; the figure shows detections per energy unit at `T` = 1 against τ, with intervals | `results/tau_sensitivity_summary.json` |
+| 15 | Regret against the oracle at each `T` where the oracle scores above 0 | `results/summary.json` |
+| 16 | Temperature scaling, MC-dropout and the deep ensemble on `shift_eval`: reliability with each method's fitted temperature, and ECE raw and fitted | `results/uncertainty_comparison.json` |
 
 ---
 

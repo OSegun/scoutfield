@@ -16,7 +16,7 @@ epoch.
 ``evaluate`` scores the three methods on PlantDoc ``shift_eval`` and PlantVillage
 ``test``, each raw and with its own fitted temperature, checks that temperature
 scaling reproduces stage 02, and pushes ``uncertainty_comparison.json`` to stage
-``07_uncertainty``. Figure 16 is then drawn by ``experiments/make_figures.py``.
+``07_uncertainty``.
 The method is in ``docs/METHOD.md``, section "2. Perception", subsection
 "Uncertainty methods".
 """

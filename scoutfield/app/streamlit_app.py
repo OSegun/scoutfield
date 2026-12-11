@@ -10,7 +10,7 @@ What it demonstrates
 Not "here is a leaf classifier": that is a solved problem and demonstrating it
 proves nothing about this work. The demonstration is the *coupling*: that a
 miscalibrated classifier changes where a planner chooses to fly and how much
-disease it finds per joule.
+disease it finds per unit of energy (abstract units, not joules).
 
 Four panels, in this order:
 
@@ -23,7 +23,7 @@ Four panels, in this order:
    chosen T and τ. Every observation is a real logit from the PlantDoc
    ``shift_eval`` pool, scaled as the evaluation sweep scaled it.
 
-3. **Compare.** The measured detections per joule against T, with intervals, and
+3. **Compare.** The measured detections per energy unit against T, with intervals, and
    the degradation over the three spans, read from the run's ``summary.json``:
    never hard-coded, never edited by hand.
 
@@ -37,14 +37,15 @@ Honesty in the interface
 -------------------------
 If the learned planner loses to the lawnmower baseline, the demonstration shows it
 losing. It shows what the experiment measured, under the conditions it measured,
-and labels what is simulated.
+and labels what is simulated. Each panel says whether it computes live, on this
+server, or shows stored results of the run.
 
 Where files come from is a setting (``demo.source`` in configs/deployment.yaml, or
 the ``SCOUTFIELD_DEMO_SOURCE`` environment variable): the public store, or the
 offline folder. The code path is the same. Nothing here imports PyTorch.
 
-Visual identity as in ``experiments/make_figures.py``: Forest #2C5F2D, Moss #97BC62,
-Tint #EEF3EA, Ink #1F2A1F.
+Visual identity: Forest #2C5F2D, Moss #97BC62, Tint #EEF3EA, Ink #1F2A1F. Planner
+colours, markers and names come from ``scoutfield.analysis.planner_style``.
 """
 
 from __future__ import annotations
@@ -64,11 +65,9 @@ if str(_REPO_ROOT) not in sys.path:
 
 FOREST, MOSS, TINT, INK, MUTED = "#2C5F2D", "#97BC62", "#EEF3EA", "#1F2A1F", "#6B7A6B"
 TRUTH = "#B03A2E"
-PLANNER_COLOURS = {"lawnmower": "#B03A2E", "greedy_entropy": "#97BC62", "ppo": "#2C5F2D",
-                   "random": "#A9B4A9", "oracle": "#1F2A1F"}
-#: The oracle is a reference ceiling (a greedy lower bound on it), not a planner a
-#: drone could run, so it is drawn dashed.
-PLANNER_STYLES = {"oracle": "--"}
+
+LIVE = ("**Computed live.** This panel runs on this server now, from the stored "
+        "classifier and pool; nothing it shows is read from the run's results.")
 
 
 # --------------------------------------------------------------- resources
@@ -185,6 +184,7 @@ def _check_store(st, res) -> bool:
 def _classify_panel(st, res) -> None:
     """Panel 1: the mechanism, made visible in one slider."""
     st.subheader("1. Classify")
+    st.caption(LIVE + " The image goes through the exported classifier at the chosen T.")
     settings = res["settings"]()
     model = res["classifier"]()
     samples = res["samples"]()
@@ -238,6 +238,9 @@ def _plan_panel(st, res) -> None:
     from scoutfield.app import demo
 
     st.subheader("2. Plan")
+    st.caption(LIVE + " Each planner flies one simulated episode at the chosen settings; "
+               "one episode is an illustration, not the sweep's measured result, which "
+               "is in panel 3.")
     settings, cfg = res["settings"](), res["config"]()
     st.info(
         "The field is simulated: a 32 x 32 grid whose diseased cells are drawn from a "
@@ -274,7 +277,8 @@ def _plan_panel(st, res) -> None:
         column.markdown(f"**{demo.LABELS[name]}**"
                         + (f" ({cfg.section('policy')['checkpoint_file']})"
                            if name == "ppo" else ""))
-        column.metric("detections / joule", f"{info['detections_per_joule']:.4f}")
+        column.metric("detections / energy unit (abstract)",
+                      f"{info['detections_per_joule']:.4f}")
         column.metric("recall", f"{info['recall']:.3f}")
         column.metric("false alarms", f"{int(info['false_alarms'])}")
         column.metric("coverage", f"{info['coverage']:.3f}")
@@ -338,63 +342,57 @@ def _compare_panel(st, res) -> None:
 
     st.subheader("3. Compare")
     summary = res["summary"]()
-    cells = summary["cells"]
-    agents = [a for a in summary["agents"] if any(c["agent"] == a for c in cells.values())]
+    run_id = summary.get("run_id", res["store"]().run_id)
+    st.caption(f"**Stored results.** Read from run {run_id}'s summary.json, the same "
+               "numbers as docs/RESULTS.md; nothing in this panel is computed here.")
+    series = demo.compare_series(summary)
 
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
+    from scoutfield.analysis.planner_style import line_kwargs, style
+
     fig, ax = plt.subplots(figsize=(7, 3.6))
-    for agent in agents:
-        rows = sorted((c for c in cells.values() if c["agent"] == agent),
-                      key=lambda c: c["temperature"])
-        t = [c["temperature"] for c in rows]
-        dpj = [c["detections_per_joule"] for c in rows]
-        colour = PLANNER_COLOURS.get(agent, MUTED)
-        ax.plot(t, [d["value"] for d in dpj], marker="o", ms=3, color=colour,
-                linestyle=PLANNER_STYLES.get(agent, "-"),
-                label=demo.LABELS.get(agent, agent.title()))
-        ax.fill_between(t, [d["ci_low"] for d in dpj], [d["ci_high"] for d in dpj],
-                        color=colour, alpha=0.15, linewidth=0)
+    for line in series:
+        ax.plot(line["temperatures"], line["values"], label=line["label"],
+                **line_kwargs(line["agent"]))
+        ax.fill_between(line["temperatures"], line["ci_low"], line["ci_high"],
+                        color=style(line["agent"]).colour, alpha=0.15, linewidth=0)
+    temps = sorted({t for line in series for t in line["temperatures"]})
+    # The y axis is linear so that a value of zero is drawn; on a log axis it vanishes.
     ax.set_xscale("log")
-    ax.set_yscale("log")
-    ax.set_xticks(sorted({c["temperature"] for c in cells.values()}))
+    ax.set_ylim(bottom=0)
+    ax.set_xticks(temps)
     ax.get_xaxis().set_major_formatter(matplotlib.ticker.FormatStrFormatter("%g"))
     ax.get_xaxis().set_minor_formatter(matplotlib.ticker.NullFormatter())
     ax.axvline(1.0, color=MUTED, linewidth=0.6, linestyle=":")
     ax.set_xlabel("T (relative to the shift-fitted temperature)")
-    ax.set_ylabel("detections per joule (IQM)")
-    ax.legend(fontsize=7, frameon=False, ncol=3)
+    ax.set_ylabel("detections per energy unit\n(abstract units, IQM)")
+    ax.legend(fontsize=7, frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1.0))
     st.pyplot(fig)
     _close(fig)
     sweep = demo._sweep_config()
-    n_runs = {c["agent"]: int(c["n_runs"]) for c in cells.values()}
+    zero_from = demo.no_detections_from(summary)
     st.caption(
-        f"Interquartile mean per point over {n_runs.get('lawnmower')} runs "
+        f"Interquartile mean per point; the legend gives the runs behind each point "
         f"({len(sweep['seeds'])} evaluation seeds x {len(sweep['cluster_sigmas'])} cluster "
-        f"scales, {sweep['eval_episodes']} episodes each); PPO over {n_runs.get('ppo')}, "
-        f"pooling its {len(sweep['ppo_train_seeds'])} trained policies. 95% stratified "
-        f"bootstrap intervals shaded; tau = {res['settings']().tau:g}. The oracle (dashed) "
-        "sees the true field and is a greedy lower bound on the best possible route. Both "
-        "axes are logarithmic. From the run's summary.json, the same numbers as "
-        "docs/RESULTS.md.")
+        f"scales, {sweep['eval_episodes']} episodes each; PPO pools its "
+        f"{len(sweep['ppo_train_seeds'])} trained policies). 95% stratified bootstrap "
+        f"intervals shaded; tau = {res['settings']().tau:g}. The oracle (dashed) sees the "
+        "true field and is a greedy lower bound on the best possible route. Energy is in "
+        "the model's abstract units. The T axis is logarithmic; the vertical "
+        "axis is linear, so zero values are drawn."
+        + (f" No planner confirms any cell from T = {zero_from:g}: those points sit at "
+           "zero." if zero_from is not None else ""))
 
-    st.markdown("**Degradation of detections per joule, low T against high T**")
-    rows = []
-    for span, entry in summary.get("degradation", {}).items():
-        for agent, d in sorted(entry["agents"].items()):
-            ratio = d.get("ratio")
-            rows.append({
-                "span": f"{span} (T {entry['low']:g} to {entry['high']:g})",
-                "planner": demo.LABELS.get(agent, agent.title()),
-                "ratio": ("no detections at the high T" if ratio is None
-                          else f"{ratio:.2f}x [{d['ci_low']:.2f}, {d['ci_high']:.2f}]"),
-            })
-    st.dataframe(rows, hide_index=True, width="stretch")
-    st.caption("A ratio above 1 means the planner found fewer diseases per joule at the "
-               "higher T. Reported as measured: if the learned planner loses, this table "
-               "shows it losing.")
+    st.markdown("**Degradation of detections per energy unit, low T against high T**")
+    st.dataframe(demo.degradation_rows(summary), hide_index=True, width="stretch")
+    st.caption("A ratio above 1 means the planner found fewer diseases per energy unit at "
+               "the higher T. \"" + demo.NO_FINITE_RATIO + "\" means the planner made no "
+               "detections at the span's high T, so the ratio would divide by zero and "
+               "has no finite value. Reported as measured: if the learned planner loses, "
+               "this table shows it losing.")
 
 
 def _escape(text: str) -> str:
@@ -407,6 +405,7 @@ def _analyse_panel(st, res) -> None:
     from scoutfield.app import demo
 
     st.subheader("4. Analyse your leaves")
+    st.caption(LIVE + " Each uploaded photograph is classified when it is uploaded.")
     settings, cfg = res["settings"](), res["config"]()
     limits = demo.UploadLimits.from_config(cfg)
     files_cfg = cfg.section("demo")["upload"]

@@ -249,6 +249,27 @@ history, for resuming.
 | MC-dropout samples | 30 | diminishing returns beyond ~30 for a single dropout layer |
 | Ensemble members | 5 | each member is a full stage 01 fine-tune, about 40 GPU-minutes on Kaggle's T4 (step 1 of run `r2026-11-13`), so four new members cost about 2.7 GPU-hours; more would take a large share of a weekly quota. Members must differ in initialisation *and* data order — ensembling checkpoints that differ only in data order understates real ensemble diversity. |
 
+**The fitted temperature is the optimiser's result, not an exact minimiser.**
+`fit_temperature` in `scoutfield/perception/calibrate.py` runs PyTorch's L-BFGS on log `T`
+from `T` = 1, with `lr` = 0.1, `max_iter` = 50 and no line search, and every result in
+`docs/RESULTS.md` uses the value it returns. For run `r2026-12-08` that value is 3.4435 on
+`shift_fit`. A grid search over 20,001 values of `T` from 0.5 to 10 on the same pool
+(`02_calibration/logit_pool_shift_fit.npz` in the artefact store) finds the lowest NLL at
+`T` = 3.4897, where the NLL is 2.2e-5 lower (0.436580 against 0.436602). The fit therefore
+stops about 1.3% short in `T`, and the calibration it yields is within that margin of the
+minimum-NLL calibration. To reproduce the check:
+
+```python
+import numpy as np
+z = np.load("logit_pool_shift_fit.npz")
+logit = np.concatenate([z["logits_0"], z["logits_1"]]).astype(float)
+label = np.r_[np.zeros(len(z["logits_0"])), np.ones(len(z["logits_1"]))]
+nll = lambda t: np.mean(np.logaddexp(0, logit / t) - label * logit / t)
+grid = np.linspace(0.5, 10, 20001)
+best = grid[np.argmin([nll(t) for t in grid])]
+print(best, nll(best), nll(3.4435115383420634))
+```
+
 Beyond ECE, report **signed** calibration error. ECE takes an absolute value and discards
 the sign, and the direction of miscalibration can matter more than its magnitude:
 overconfidence trades precision for recall, while underconfidence loses both.
@@ -262,7 +283,7 @@ metrics (`scoutfield/perception/metrics.py`, written to `calibration_sweep.json`
 | ECE | `Σ_b (n_b / n) × |conf_b − acc_b|` over the non-empty bins `b` of 15 equal-width, half-open `(lo, hi]` bins, with `n_b` predictions, mean confidence `conf_b` and accuracy `acc_b` (Guo et al., 2017) | the standard calibration measure |
 | Signed calibration error | the same weighted average without the absolute value, which equals mean confidence minus accuracy | keeps the direction ECE discards: positive is overconfident |
 | Maximum calibration error | largest gap in any bin | the worst region, which an average hides |
-| NLL | mean binary negative log-likelihood of the reported probability of disease | a proper scoring rule, the quantity the temperature fit minimises |
+| NLL | mean binary negative log-likelihood of the reported probability of disease | a proper scoring rule, the objective of the temperature fit |
 | Brier score | mean squared difference between the reported probability of disease and the label | a proper scoring rule that, unlike NLL, stays bounded on confident mistakes |
 | Mean confidence | mean reported probability of the predicted class | shows which way `T` moved the classifier |
 
@@ -726,7 +747,7 @@ Each hand-written planner takes a generator seeded with the evaluation seed.
 
 | Parameter | Value | Note |
 | --- | --- | --- |
-| `total_timesteps` | 2,000,000 | "converged" means the training curve is flat at the end on **every** seed, not that a step count was reached: the mean detections per joule over the last 20% of episodes is within 5% of the mean over the 20% before it, computed and written into each curve file |
+| `total_timesteps` | 2,000,000 | "converged" means the training curve is flat at the end on **every** seed, not that a step count was reached: the mean detections per energy unit over the last 20% of episodes is within 5% of the mean over the 20% before it, computed and written into each curve file |
 | `n_envs` | 8 | `SubprocVecEnv`, each seeded distinctly — sharing an env across subprocesses correlates runs and silently narrows confidence intervals |
 | `n_steps` / `batch_size` | 512 / 512 | |
 | `gamma` / `gae_lambda` | 0.99 / 0.95 | |
@@ -772,19 +793,19 @@ Declared 13 November 2026, before the full re-run.
 
 | Metric | Role | Definition, per episode, then averaged over a run's episodes |
 | --- | --- | --- |
-| Detections per joule | **primary** | confirmed true positives / energy spent, in abstract energy units |
+| Detections per energy unit (`detections_per_joule`) | **primary** | confirmed true positives / energy spent, in abstract energy units |
 | F1 | secondary | 2 × precision × recall / (precision + recall); 0 when both are 0 |
-| False alarms per joule | secondary | confirmed false positives / energy spent |
+| False alarms per energy unit (`false_alarms_per_joule`) | secondary | confirmed false positives / energy spent |
 
-Detections per joule counts true positives only, so an overconfident classifier, which
+Detections per energy unit counts true positives only, so an overconfident classifier, which
 confirms more cells, can raise it while confirming more healthy cells as diseased. The two
-secondary metrics expose that cost: F1 brings precision back in, and false alarms per joule
+secondary metrics expose that cost: F1 brings precision back in, and false alarms per energy unit
 prices the false confirmations on the same energy scale as the primary metric. Both are
 reported beside the primary metric; neither replaces it.
 
 ### Degradation spans
 
-The detections-per-joule ratio is reported over three spans of the temperature grid
+The detections-per-energy-unit ratio is reported over three spans of the temperature grid
 (`degradation_spans` in `configs/sweep.yaml`), each as the IQM at the lower temperature
 over the IQM at the higher, with a stratified bootstrap interval on the ratio and the
 probability that a run at the lower temperature beats a run at the higher:
@@ -804,7 +825,7 @@ span.
 
 Recorded 13 November 2026, before the run that tests them. Each is judged on the
 `shift_eval` pool, relative to the shift-fitted temperature, at τ = 0.75, from the
-detections-per-joule IQM in `summary.json` (`degradation` for P1–P3, `cells` for P4,
+detections-per-energy-unit IQM in `summary.json` (`degradation` for P1–P3, `cells` for P4,
 `conditions` for P5). The decision rule for each is fixed here, and each is reported as
 held or not held in `docs/RESULTS.md`, section *"5. Pre-registered predictions"*.
 
@@ -822,6 +843,9 @@ decision rules in the table below are as registered.
 | P3 | On the underconfident half, GreedyEntropy is less sensitive than Lawnmower. | GreedyEntropy 1.16× against Lawnmower 10.86× | GreedyEntropy's underconfident ratio is below Lawnmower's |
 | P4 | PPO, trained at the shift-calibrated point, does not beat Lawnmower on detections per joule. | the pilot's REINFORCE agent lost at every temperature | at T = 1, PPO's 95% interval does not lie entirely above Lawnmower's |
 | P5 | The lab-calibrated condition has lower precision than the shift-calibrated condition, for every planner. | not measured in the pilot | for every planner, precision under `lab_fitted` is below precision at T = 1 under `shift_fitted` |
+
+"Per joule" in the registered table means per abstract energy unit, the unit described
+under *"Parameters"* in section *"3. Environment"*; the wording is kept as registered.
 
 P2 predicts a direction, not a size: the pilot's 10.86× came from a Gaussian surrogate, and
 nothing here predicts that a real classifier reproduces it. Every ratio is reported with
@@ -911,7 +935,16 @@ under `demo`; the conditions it reproduces are read from the sweep's own configu
 | Compare panel | the run's `summary.json`, the same file `docs/RESULTS.md` quotes |
 
 The Plan panel shows one episode, not a measured result, and says so; the Compare panel
-shows the measured result. The field is labelled as simulated. Sample images are
+shows the measured result. Each panel states on screen whether it computes live on the
+server (Classify, Plan, Analyse your leaves) or shows the run's stored results (Compare).
+The Compare chart's vertical axis is linear, so a planner with no detections at a
+temperature is drawn at zero rather than dropped, and the caption names the temperature
+from which no planner confirms a cell, read from `summary.json`. Where a span's high
+temperature had no detections the degradation table reads "no finite ratio: no detections
+at the high T". The page and every figure draw each planner in one colour-blind-safe
+colour (Okabe & Ito, 2008) with one marker and line style, named for the reader rather
+than by its data key (`scoutfield/analysis/planner_style.py`), and energy is labelled in
+abstract units throughout. The field is labelled as simulated. Sample images are
 PlantDoc (CC BY 4.0, credited on the page) and, on the laptop only, PlantVillage (CC
 BY-NC-SA 4.0).
 
@@ -951,9 +984,11 @@ Every stage reads its inputs from, and writes its outputs to, one public Hugging
 dataset repository named in `configs/artifacts.yaml`, under `runs/<run_id>/<stage>/`. Each
 run's `manifest.json` records every file's SHA-256, the commit of this repository that
 produced it, and the files each stage read, so every number traces to its exact inputs.
-The run's final CSV, JSON and figure files are also copied into `results/` and
-`figures/`, and `results/RUN.json` records which run and store revision they came from;
-`docs/REPRODUCING.md` shows how to download a run and check it.
+The run's final CSV and JSON files are also copied into `results/`, and
+`results/RUN.json` records which run and store revision they came from;
+`docs/REPRODUCING.md` shows how to download a run and check it. The figures in
+`figures/` are drawn from those `results/` files by figure scripts kept outside the
+repository, so every number a figure shows can be checked against a tracked results file.
 
 ---
 
@@ -981,6 +1016,9 @@ The run's final CSV, JSON and figure files are also copied into `results/` and
   https://arxiv.org/abs/1612.01474
 - Morisita, M. (1962). Iσ-index, a measure of dispersion of individuals. *Researches on
   Population Ecology, 4*(1), 1–7. https://doi.org/10.1007/BF02533903
+- Okabe, M., & Ito, K. (2008). *Color universal design (CUD): How to make figures and
+  presentations that are friendly to colorblind people*. J\*Fly.
+  https://jfly.uni-koeln.de/color/
 - Saerens, M., Latinne, P., & Decaestecker, C. (2002). Adjusting the outputs of a
   classifier to new a priori probabilities: A simple procedure. *Neural Computation,
   14*(1), 21–41. https://doi.org/10.1162/089976602753284446

@@ -358,21 +358,3 @@ def test_evaluate_names_the_members_it_lacks(store, tmp_path, monkeypatch):
     _fake_pipeline(store, tmp_path, monkeypatch, members=3)
     with pytest.raises(FileNotFoundError, match="member3_selected.pt.*--member"):
         uncertainty.run(_config(), store=store)
-
-
-def test_figure_16_draws_the_three_methods(monkeypatch):
-    from scoutfield.perception.uncertainty import LABELS, compare
-
-    spec = importlib.util.spec_from_file_location("figs", ROOT / "experiments" /
-                                                  "make_figures.py")
-    figs = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(figs)
-    drawn = {}
-    monkeypatch.setattr(figs, "_save", lambda fig, number: drawn.setdefault(number, fig))
-
-    member_logits, mc_logits, labels = _synthetic()
-    comparison = {"methods": compare(member_logits, mc_logits, labels, FIT_SPLITS, 15)}
-    figs.figure_16_uncertainty_methods(comparison, figs._style())
-    titles = [ax.get_title() for ax in drawn[16].axes]
-    for label in LABELS.values():
-        assert any(t.startswith(label) for t in titles)

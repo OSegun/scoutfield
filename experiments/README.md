@@ -18,7 +18,6 @@ Inputs and outputs are files in the artefact store (`configs/artifacts.yaml`), b
 | `04_sweep.py` | `02_calibration`, `03_ppo` | `sweep_results.csv`, `summary.json`, `sweep_metadata.json` (`04_sweep`) |
 | `05_tau_sensitivity.py` | `02_calibration` | `tau_sensitivity.csv`, `tau_sensitivity_summary.json` (`05_tau`) |
 | `09_energy_sensitivity.py` | `02_calibration`, `03_ppo` | `energy_sensitivity.csv`, `energy_sensitivity_summary.json` (`09_energy`) |
-| `make_figures.py` | stages 02–05 | Figures 9–15 (`06_figures`) |
 | `07_uncertainty.py` | `01_perception/selected.pt`, both datasets; then the four members and `02_calibration` | `member<k>_selected.pt`, `member<k>_last.pt`, `member<k>_summary.json`, `uncertainty_comparison.json` (`07_uncertainty`) |
 | `08_export_onnx.py` | `01_perception/selected.pt` | `classifier.onnx`, `export_record.json` (local; `08_deployment` with `--push`) |
 | `08_measure_latency.py` | the exported `classifier.onnx` | `deployment_latency.json` (local; `08_deployment` with `--push`) |
@@ -31,14 +30,16 @@ Inputs and outputs are files in the artefact store (`configs/artifacts.yaml`), b
 ## Order
 
 ```
-00 → 01 → 02 → 03 → 04 → 05 → make_figures
+00 → 01 → 02 → 03 → 04 → 05
                   03 → 09
-            02 → 07 → make_figures --only 16
+            02 → 07
 ```
 
-`make_figures.py` reads generated results files and nothing else. Never regenerate a
-document or a figure before re-running the sweep that feeds it — a stale summary produces
-plausible-looking output that disagrees with the data, and nobody notices.
+Figures are not drawn by a stage. They are drawn from the files promoted into `results/`
+by figure scripts kept outside the repository; `figures/` holds their output. Never
+regenerate a document or a figure before re-running the stage that feeds it — a stale
+summary produces plausible-looking output that disagrees with the data, and nobody
+notices.
 
 ## Resumability
 

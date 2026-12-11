@@ -1,4 +1,4 @@
-# Figures of the promoted run listed in results/RUN.json: drawn by
-# experiments/make_figures.py and copied here from the artefact store by the
-# promotion step. Never hand-edited.
+# Figures of the run promoted into results/ (results/RUN.json names it), drawn
+# from those results files by figure scripts kept outside the repository.
+# Never hand-edited.
 # Naming: Figure{N}_{Title_Case}.png, referenced by number in the narrative.

@@ -29,6 +29,8 @@ from pathlib import Path
 
 import numpy as np
 
+from scoutfield.analysis.planner_style import display_name, legend_label, ordered
+
 #: Planner names as the sweep spells them (``agents`` in configs/sweep.yaml).
 BASELINES = ("lawnmower", "greedy_entropy")
 
@@ -301,7 +303,8 @@ def local_samples(config=None) -> list[dict]:
 # ------------------------------------------------------------------ planners
 
 PLANNERS = ("lawnmower", "greedy_entropy", "ppo")
-LABELS = {"lawnmower": "Lawnmower", "greedy_entropy": "GreedyEntropy", "ppo": "PPO"}
+#: Display names, from the one place every figure takes them from.
+LABELS = {name: display_name(name) for name in PLANNERS}
 
 
 def load_policy(store, config=None):
@@ -362,7 +365,7 @@ def choose_seed(summary: dict, settings: DemoSettings, pool, reference_temperatu
     for name, value in scale.items():
         if not value > 0:
             raise ValueError(
-                f"{name}: the sweep's IQM detections per joule at T = 1 is {value}, so "
+                f"{name}: the sweep's IQM detections per energy unit at T = 1 is {value}, so "
                 "the seed chooser has no scale to measure its episodes against")
     rows = []
     for seed in range(int(candidates)):
@@ -380,6 +383,83 @@ def choose_seed(summary: dict, settings: DemoSettings, pool, reference_temperatu
                      "detections_per_joule": values})
     best = min(rows, key=lambda r: r["mean_relative_difference"])
     return {"seed": best["seed"], "rows": rows}
+
+
+# ------------------------------------------------- the stored results (Compare)
+
+#: Shown in the degradation table where a span's high temperature had no detections.
+NO_FINITE_RATIO = "no finite ratio: no detections at the high T"
+
+
+def _finite(x) -> bool:
+    return x is not None and np.isfinite(float(x))
+
+
+def compare_series(summary: dict) -> list[dict]:
+    """One series per planner for the Compare chart, read from the run's summary.
+
+    Each series carries the planner's display name with the runs behind each point,
+    the temperatures, the IQM detections per energy unit and its interval. An interval
+    end that is missing or not a number is replaced by the value itself, so a cell
+    without an interval draws as a point rather than breaking the chart.
+    """
+    cells = summary["cells"].values()
+    out = []
+    for agent in ordered({c["agent"] for c in cells}):
+        rows = sorted((c for c in cells if c["agent"] == agent),
+                      key=lambda c: c["temperature"])
+        values = [float(c["detections_per_joule"]["value"]) for c in rows]
+        low = [float(c["detections_per_joule"].get("ci_low")) if _finite(
+            c["detections_per_joule"].get("ci_low")) else v for c, v in zip(rows, values)]
+        high = [float(c["detections_per_joule"].get("ci_high")) if _finite(
+            c["detections_per_joule"].get("ci_high")) else v for c, v in zip(rows, values)]
+        runs = {int(c["n_runs"]) for c in rows if "n_runs" in c}
+        out.append({"agent": agent,
+                    "label": legend_label(agent, min(runs) if runs else None),
+                    "temperatures": [float(c["temperature"]) for c in rows],
+                    "values": values, "ci_low": low, "ci_high": high})
+    return out
+
+
+def no_detections_from(summary: dict) -> float | None:
+    """The lowest temperature from which no planner confirms any cell, or None.
+
+    Read from the summary: the smallest T such that every planner's IQM detections
+    per energy unit is zero at it and at every higher T in the grid.
+    """
+    series = compare_series(summary)
+    temps = sorted({t for s in series for t in s["temperatures"]})
+    zero = {t: all(v == 0 for s in series for tt, v in zip(s["temperatures"], s["values"])
+                   if tt == t) for t in temps}
+    start = None
+    for t in reversed(temps):
+        if not zero[t]:
+            break
+        start = t
+    return start
+
+
+def degradation_rows(summary: dict) -> list[dict]:
+    """The degradation table: one row per span and planner.
+
+    A ratio is ``None`` when the planner made no detections at the span's high T, so
+    the ratio has no finite value; the row says so in words. A finite ratio whose
+    interval is missing or not a number is shown without an interval.
+    """
+    rows = []
+    for span, entry in summary.get("degradation", {}).items():
+        for agent in ordered(entry["agents"]):
+            d = entry["agents"][agent]
+            ratio = d.get("ratio")
+            if not _finite(ratio):
+                text = NO_FINITE_RATIO
+            elif _finite(d.get("ci_low")) and _finite(d.get("ci_high")):
+                text = f"{float(ratio):.2f}x [{float(d['ci_low']):.2f}, {float(d['ci_high']):.2f}]"
+            else:
+                text = f"{float(ratio):.2f}x (no interval)"
+            rows.append({"span": f"{span} (T {entry['low']:g} to {entry['high']:g})",
+                         "planner": display_name(agent), "ratio": text})
+    return rows
 
 
 # ------------------------------------------------------- a visitor's own images

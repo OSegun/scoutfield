@@ -153,8 +153,9 @@ def test_regret_is_zero_when_matching_the_oracle():
 
     assert regret(0.5, 0.5) == 0.0
     assert regret(0.25, 0.5) == pytest.approx(0.5)
-    # A planner cannot have negative regret; the oracle is a ceiling.
-    assert regret(0.75, 0.5) == 0.0
+    # The oracle is a greedy lower bound, so a planner can beat it; regret is then
+    # negative and must not be clipped to 0.
+    assert regret(0.75, 0.5) == pytest.approx(-0.5)
     with pytest.raises(ValueError):
         regret(0.5, 0.0)
 

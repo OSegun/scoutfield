@@ -122,7 +122,7 @@ def test_every_stage_the_drivers_and_configs_name_is_a_known_stage():
     import re
     from pathlib import Path
 
-    from scoutfield.utils.artifacts import STAGES
+    from scoutfield.utils.artifacts import HISTORICAL_STAGES, STAGES
 
     root = Path(__file__).resolve().parent.parent
     named: dict[str, str] = {}
@@ -135,5 +135,22 @@ def test_every_stage_the_drivers_and_configs_name_is_a_known_stage():
         for name in re.findall(r"stage:\s*(\d{2}_[a-z_]+)", path.read_text(encoding="utf-8")):
             named.setdefault(name, str(path.relative_to(root)))
     assert "09_energy" in named
-    unknown = {name: where for name, where in named.items() if name not in STAGES}
+    # A historical stage may be named only where it is declared.
+    unknown = {name: where for name, where in named.items() if name not in STAGES
+               and not (name in HISTORICAL_STAGES and where.endswith("artifacts.py"))}
     assert not unknown, f"stages used but not in STAGES: {unknown}"
+
+
+def test_a_historical_stage_is_read_but_never_written(store, tmp_path):
+    """Earlier runs pushed figures to 06_figures. Their files stay readable for
+    checking; no stage may write there now."""
+    from scoutfield.utils.artifacts import HISTORICAL_STAGES, STAGES
+
+    assert "06_figures" in HISTORICAL_STAGES and "06_figures" not in STAGES
+    src = _write(tmp_path / "Figure9.png", "png")
+    with pytest.raises(ValueError, match="kept only to read earlier runs"):
+        store.push("06_figures", [src], "figures")
+    with pytest.raises(ValueError, match="kept only to read earlier runs"):
+        store.record_inputs("06_figures", [])
+    assert store.stage_entry("06_figures") == {}
+    assert store.pull("06_figures", "Figure9.png", required=False) is None

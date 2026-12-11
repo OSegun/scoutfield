@@ -14,7 +14,8 @@ fixed here and used by every metric in the module.
   magnitude.
 * Signed calibration error, so over- and underconfidence are distinguishable in
   a single number.
-* Reliability diagrams, per condition.
+* Reliability-diagram data (bin centres, accuracy, confidence, counts), per
+  condition. The diagrams themselves are drawn outside the library.
 * Per-class breakdowns. An aggregate ECE over an imbalanced binary problem can
   look excellent while one class is badly miscalibrated.
 """
@@ -170,50 +171,3 @@ def per_class_breakdown(probs: np.ndarray, labels: np.ndarray, bins: int = 15) -
             "brier": brier_score(probs[m], labels[m]),
         }
     return out
-
-
-# Project visual identity, shared by every figure.
-_FOREST = "#2C5F2D"
-_MOSS = "#97BC62"
-_TINT = "#EEF3EA"
-_INK = "#1F2A1F"
-_MUTED = "#6B7A6B"
-
-
-def plot_reliability(data: dict, ax=None, title: str = ""):
-    """Reliability diagram from ``reliability_data`` output.
-
-    Bin counts are annotated: a bin holding four samples looks identical to one
-    holding four thousand otherwise, and readers over-interpret the sparse tail.
-    """
-    import matplotlib.pyplot as plt
-
-    if ax is None:
-        _, ax = plt.subplots(figsize=(4.5, 4.5))
-
-    centres = data["bin_centre"]
-    accs = data["accuracy"]
-    confs = data["confidence"]
-    counts = data["count"]
-
-    ax.plot([0, 1], [0, 1], linestyle="--", color=_MUTED, linewidth=1.0, zorder=1)
-    width = 1.0 / max(int(data.get("bins", 15)), 1)
-    ax.bar(centres, accs, width=width * 0.9, color=_MOSS, edgecolor=_FOREST,
-           linewidth=0.8, zorder=2, label="accuracy")
-    ax.plot(centres, confs, marker="o", markersize=4, color=_FOREST,
-            linewidth=1.4, zorder=3, label="confidence")
-
-    total = max(int(data.get("n", counts.sum() if len(counts) else 0)), 1)
-    for x, a, c in zip(centres, accs, counts):
-        ax.annotate(f"{c}\n{100.0 * c / total:.0f}%", (x, a), textcoords="offset points",
-                    xytext=(0, 3), ha="center", fontsize=6, color=_INK)
-
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
-    ax.set_xlabel("confidence", color=_INK)
-    ax.set_ylabel("accuracy", color=_INK)
-    ax.set_facecolor(_TINT)
-    if title:
-        ax.set_title(title, color=_INK)
-    ax.legend(frameon=False, fontsize=8)
-    return ax

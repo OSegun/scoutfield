@@ -79,28 +79,29 @@ underconfident half.
 | Gymnasium adapter | `scoutfield/envs/gym_wrapper.py` | 83 |
 | Planner interface | `scoutfield/planners/base.py` | 21 |
 | Lawnmower, GreedyEntropy and Random planners | `scoutfield/planners/baselines.py` | 148 |
-| Oracle (greedy clairvoyant reference) | `scoutfield/planners/oracle.py` | 110 |
+| Oracle (greedy clairvoyant reference) | `scoutfield/planners/oracle.py` | 114 |
 | PPO training and planner | `scoutfield/planners/ppo.py` | 352 |
-| Datasets, splits, leakage check | `scoutfield/perception/datasets.py` | 762 |
+| Datasets, splits, leakage check | `scoutfield/perception/datasets.py` | 827 |
 | Classifier network | `scoutfield/perception/model.py` | 101 |
-| Fine-tuning | `scoutfield/perception/train.py` | 349 |
-| Calibration metrics (ECE, signed error, NLL, Brier) | `scoutfield/perception/metrics.py` | 219 |
-| Temperature fitting and sweep | `scoutfield/perception/calibrate.py` | 487 |
+| Fine-tuning | `scoutfield/perception/train.py` | 474 |
+| Calibration metrics (ECE, signed error, NLL, Brier) | `scoutfield/perception/metrics.py` | 172 |
+| Temperature fitting and sweep | `scoutfield/perception/calibrate.py` | 493 |
 | MC-dropout and deep ensemble | `scoutfield/perception/uncertainty.py` | 267 |
-| Classifier adapter (`observe(true_label)`) | `scoutfield/perception/adapter.py` | 320 |
+| Classifier adapter (`observe(true_label)`) | `scoutfield/perception/adapter.py` | 324 |
 | Interquartile mean and bootstrap intervals | `scoutfield/analysis/stats.py` | 168 |
 | Results summary | `scoutfield/analysis/summary.py` | 319 |
 | Field statistics | `scoutfield/analysis/environment.py` | 44 |
-| ONNX export of the classifier | `scoutfield/app/export_onnx.py` | 622 |
+| Planner colours, markers and display names | `scoutfield/analysis/planner_style.py` | 76 |
+| ONNX export of the classifier | `scoutfield/app/export_onnx.py` | 630 |
 | ONNX export of the PPO policy | `scoutfield/app/export_policy.py` | 244 |
 | Inference on the exported classifier | `scoutfield/app/inference.py` | 137 |
-| Demonstration logic | `scoutfield/app/demo.py` | 796 |
-| Demonstration interface | `scoutfield/app/streamlit_app.py` | 512 |
-| Artefact store | `scoutfield/utils/artifacts.py` | 422 |
+| Demonstration logic | `scoutfield/app/demo.py` | 888 |
+| Demonstration interface | `scoutfield/app/streamlit_app.py` | 511 |
+| Artefact store | `scoutfield/utils/artifacts.py` | 434 |
 | Resumable jobs | `scoutfield/utils/checkpoint.py` | 155 |
 | Seeding | `scoutfield/utils/seeding.py` | 77 |
 | Configuration loading | `scoutfield/config.py` | 53 |
-| Paths and device | `scoutfield/utils/paths.py`, `scoutfield/utils/device.py` | 100, 51 |
+| Paths and device | `scoutfield/utils/paths.py`, `scoutfield/utils/device.py` | 101, 51 |
 
 Each row names one part of the system, the file that implements it, and the length of
 that file in lines, comments and docstrings included. Package `__init__.py` files are
@@ -122,7 +123,7 @@ git ls-files 'scoutfield/*.py' | xargs wc -l
 | Pillow | reading images | 10.0 |
 | Gymnasium | the environment interface PPO trains through | 0.29 |
 | Stable-Baselines3 | the PPO implementation | 2.3 |
-| Matplotlib | figures | 3.7 |
+| Matplotlib | the demonstration's charts | 3.7 |
 | ONNX | exporting the classifier and the policy | 1.16 |
 | ONNX Runtime | running the exported models in the demonstration | 1.18 |
 | onnxscript | required by PyTorch's ONNX exporter | 0.1 |
