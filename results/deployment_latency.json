@@ -1,11 +1,11 @@
 {
-  "run_id": "r2026-11-13",
-  "measured_at": "2026-11-14T13:09:47+00:00",
+  "run_id": "r2026-12-08",
+  "measured_at": "2026-12-09T20:38:35+00:00",
   "what": "ONNX Runtime CPU inference of the exported classifier, model call only (no image decoding or resizing), on the laptop named under hardware; not drone hardware",
   "onnx": {
     "file": "classifier.onnx",
-    "sha256": "3afde6d9763ec14abf403badd465797ad07ea53f221efbf6fe5f1fe51318cf33",
-    "source": "local export .artifact_cache/deployment/r2026-11-13/classifier.onnx"
+    "sha256": "fc3f97e0559252965820db50d880151a4f15b61f00f46e60ab0e1f402adc2692",
+    "source": "local export .artifact_cache/deployment/r2026-12-08/classifier.onnx"
   },
   "settings": {
     "execution_provider": "CPUExecutionProvider",
@@ -43,110 +43,110 @@
   "measurements": [
     {
       "intra_op_threads": 0,
-      "median_ms": 8.764950000113458,
+      "median_ms": 13.545450005040038,
       "median_ms_range": [
-        8.015999999770429,
-        8.798899999874266
+        12.952800003404263,
+        17.379900004016235
       ],
-      "p95_ms": 10.190065000278992,
+      "p95_ms": 38.24318500628577,
       "p95_ms_range": [
-        9.642410000060407,
-        10.685145000479675
+        25.425440007529648,
+        44.7909999915282
       ],
-      "throughput_images_per_s": 114.0907820337886,
+      "throughput_images_per_s": 73.82552810190259,
       "repeats": [
         {
-          "median_ms": 8.798899999874266,
-          "p95_ms": 10.685145000479675,
-          "mean_ms": 8.572425799986377,
-          "min_ms": 5.327899999429064,
-          "max_ms": 16.734099999666796,
+          "median_ms": 17.379900004016235,
+          "p95_ms": 44.7909999915282,
+          "mean_ms": 21.399455999722704,
+          "min_ms": 8.425699998042546,
+          "max_ms": 105.49519999767654,
           "n_runs": 500,
           "warmup_runs": 50,
           "batch_size": 1,
           "intra_op_threads": 0,
-          "throughput_images_per_s": 113.65056995923239
+          "throughput_images_per_s": 57.537730353391844
         },
         {
-          "median_ms": 8.015999999770429,
-          "p95_ms": 9.642410000060407,
-          "mean_ms": 7.749291600011929,
-          "min_ms": 5.273400000078254,
-          "max_ms": 15.709499999502441,
+          "median_ms": 13.545450005040038,
+          "p95_ms": 38.24318500628577,
+          "mean_ms": 17.022589399886783,
+          "min_ms": 7.295100003830157,
+          "max_ms": 93.77310000127181,
           "n_runs": 500,
           "warmup_runs": 50,
           "batch_size": 1,
           "intra_op_threads": 0,
-          "throughput_images_per_s": 124.75049900556876
+          "throughput_images_per_s": 73.82552810190259
         },
         {
-          "median_ms": 8.764950000113458,
-          "p95_ms": 10.190065000278992,
-          "mean_ms": 8.5152018000299,
-          "min_ms": 5.510900000444963,
-          "max_ms": 53.83830000027956,
+          "median_ms": 12.952800003404263,
+          "p95_ms": 25.425440007529648,
+          "mean_ms": 14.711528999527218,
+          "min_ms": 7.324699996388517,
+          "max_ms": 79.13740001094993,
           "n_runs": 500,
           "warmup_runs": 50,
           "batch_size": 1,
           "intra_op_threads": 0,
-          "throughput_images_per_s": 114.0907820337886
+          "throughput_images_per_s": 77.20338457609006
         }
       ]
     },
     {
       "intra_op_threads": 1,
-      "median_ms": 14.541000000008353,
+      "median_ms": 23.305800001253374,
       "median_ms_range": [
-        14.45835000004081,
-        14.967199999773584
+        21.709100001316983,
+        25.247249999665655
       ],
-      "p95_ms": 18.519845000037094,
+      "p95_ms": 45.621610002126545,
       "p95_ms_range": [
-        18.194160000575717,
-        19.89171499976692
+        38.77644499589221,
+        48.14838999955097
       ],
-      "throughput_images_per_s": 68.77106113743385,
+      "throughput_images_per_s": 42.90777402819129,
       "repeats": [
         {
-          "median_ms": 14.967199999773584,
-          "p95_ms": 19.89171499976692,
-          "mean_ms": 15.71217959999376,
-          "min_ms": 11.884200000167766,
-          "max_ms": 57.149300000673975,
+          "median_ms": 23.305800001253374,
+          "p95_ms": 48.14838999955097,
+          "mean_ms": 26.931184600107372,
+          "min_ms": 17.076399992220104,
+          "max_ms": 114.55189999833237,
           "n_runs": 500,
           "warmup_runs": 50,
           "batch_size": 1,
           "intra_op_threads": 1,
-          "throughput_images_per_s": 66.81276391142815
+          "throughput_images_per_s": 42.90777402819129
         },
         {
-          "median_ms": 14.541000000008353,
-          "p95_ms": 18.194160000575717,
-          "mean_ms": 15.046431000002485,
-          "min_ms": 12.41939999999886,
-          "max_ms": 30.986000000666536,
+          "median_ms": 25.247249999665655,
+          "p95_ms": 45.621610002126545,
+          "mean_ms": 27.558613400091417,
+          "min_ms": 18.15839999471791,
+          "max_ms": 59.01709999307059,
           "n_runs": 500,
           "warmup_runs": 50,
           "batch_size": 1,
           "intra_op_threads": 1,
-          "throughput_images_per_s": 68.77106113743385
+          "throughput_images_per_s": 39.60827416899832
         },
         {
-          "median_ms": 14.45835000004081,
-          "p95_ms": 18.519845000037094,
-          "mean_ms": 14.927768200008359,
-          "min_ms": 11.986599999545433,
-          "max_ms": 28.156500000477536,
+          "median_ms": 21.709100001316983,
+          "p95_ms": 38.77644499589221,
+          "mean_ms": 23.837618400197243,
+          "min_ms": 16.826100007165223,
+          "max_ms": 51.62630000268109,
           "n_runs": 500,
           "warmup_runs": 50,
           "batch_size": 1,
           "intra_op_threads": 1,
-          "throughput_images_per_s": 69.16418540132017
+          "throughput_images_per_s": 46.06363229886706
         }
       ]
     }
   ],
-  "git_commit": "1e0a35e42c70007c773d9053f546f83dae22ad52",
+  "git_commit": "91c82468948c0ba63c426061b07b682f08ddf1da",
   "git_dirty": false,
   "versions": {
     "python": "3.13.2",

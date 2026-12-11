@@ -7,73 +7,73 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.06237224097683033,
-        "ci_low": 0.05322731131611882,
-        "ci_high": 0.07071099595375752,
+        "value": 0.062047670591106115,
+        "ci_low": 0.05351069682097646,
+        "ci_high": 0.06733455681473693,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.24992403470023883,
-        "ci_low": 0.24324492497410677,
-        "ci_high": 0.25810180331524607,
+        "value": 0.24229807718391852,
+        "ci_low": 0.23734731168370438,
+        "ci_high": 0.24713877193102884,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.2385558434037064,
-        "ci_low": 0.20774406198581075,
-        "ci_high": 0.26576165356904247,
+        "value": 0.39926575046880824,
+        "ci_low": 0.36016511690251946,
+        "ci_high": 0.4244633719711289,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.23959782291973752,
-        "ci_low": 0.22099573052830127,
-        "ci_high": 0.25723556191661445,
+        "value": 0.2977786340968145,
+        "ci_low": 0.2858520713294738,
+        "ci_high": 0.3055152989559866,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.2580132378472222,
-        "ci_low": 0.2569607204861111,
-        "ci_high": 0.25875651041666664,
+        "value": 0.28053385416666665,
+        "ci_low": 0.2781901041666667,
+        "ci_high": 0.28250339084201387,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 124.75,
-        "ci_low": 122.16666666666667,
-        "ci_high": 127.40555555555557,
+        "value": 56.8,
+        "ci_low": 55.73875,
+        "ci_high": 58.22777777777779,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.19522825524669962,
-        "ci_low": 0.1911802641825941,
-        "ci_high": 0.19939253713524158,
+        "value": 0.08888624653003258,
+        "ci_low": 0.08722311105043014,
+        "ci_high": 0.09111744613911232,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "time_to_first_detection": {
         "estimator": "iqm",
-        "value": 13.350000000000001,
-        "ci_low": 8.011111111111111,
-        "ci_high": 21.139027777777777,
+        "value": 18.23888888888889,
+        "ci_low": 13.327777777777778,
+        "ci_high": 22.916944444444443,
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "ece": 0.1264577702209442,
-      "signed_calibration_error": 0.12368982330811411,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 1.0152807306368101
+      "ece": 0.1323071291715052,
+      "signed_calibration_error": 0.12225087553614516,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 1.0330534615026186
     },
     "greedy_entropy@T0.5": {
       "agent": "greedy_entropy",
@@ -82,73 +82,73 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.05438724433834218,
-        "ci_low": 0.048004223988394205,
-        "ci_high": 0.05992593806327761,
+        "value": 0.04838502282530134,
+        "ci_low": 0.0430354133858699,
+        "ci_high": 0.052084116008981246,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.2157762767808701,
-        "ci_low": 0.20782279847132218,
-        "ci_high": 0.22361829940646702,
+        "value": 0.19363620390808292,
+        "ci_low": 0.18859001114125068,
+        "ci_high": 0.2009219294572342,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.22104423621589653,
-        "ci_low": 0.19856302795674463,
-        "ci_high": 0.24089352258140917,
+        "value": 0.507776274836307,
+        "ci_low": 0.4732335298524631,
+        "ci_high": 0.5315337968970011,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.21464130846708357,
-        "ci_low": 0.2049494903274675,
-        "ci_high": 0.2256483662086633,
+        "value": 0.277664985785034,
+        "ci_low": 0.2736077743015472,
+        "ci_high": 0.2831198944055697,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.22154405381944442,
-        "ci_low": 0.22071397569444445,
-        "ci_high": 0.22218424479166665,
+        "value": 0.24817165798611113,
+        "ci_low": 0.24629991319444444,
+        "ci_high": 0.24915364583333333,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 119.44999999999999,
-        "ci_low": 117.85000000000001,
-        "ci_high": 121.38333333333334,
+        "value": 27.950000000000003,
+        "ci_low": 27.133333333333333,
+        "ci_high": 28.761111111111113,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.1869237455334716,
-        "ci_low": 0.18442536392743827,
-        "ci_high": 0.18994237867532482,
+        "value": 0.04374316652277861,
+        "ci_low": 0.04246377958932027,
+        "ci_high": 0.045010372147712516,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "time_to_first_detection": {
         "estimator": "iqm",
-        "value": 15.622222222222222,
-        "ci_low": 10.67222222222222,
-        "ci_high": 22.33374999999999,
+        "value": 24.977777777777778,
+        "ci_low": 16.694166666666668,
+        "ci_high": 33.328333333333326,
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "ece": 0.0862365701344426,
-      "signed_calibration_error": 0.08376501274887621,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 1.6921345510613504
+      "ece": 0.09168930473506134,
+      "signed_calibration_error": 0.07958341929132393,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 1.7217557691710321
     },
     "greedy_entropy@T1": {
       "agent": "greedy_entropy",
@@ -157,73 +157,73 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.04477910416409601,
-        "ci_low": 0.03715283650009265,
-        "ci_high": 0.04944194129437512,
+        "value": 0.036063799019704884,
+        "ci_low": 0.03141886075662777,
+        "ci_high": 0.03963407053680265,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.1716802595737487,
-        "ci_low": 0.1644250621083171,
-        "ci_high": 0.17803361388565017,
+        "value": 0.14728235808797818,
+        "ci_low": 0.14158911366943291,
+        "ci_high": 0.1532911050409742,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.1840257847369767,
-        "ci_low": 0.15538755109486818,
-        "ci_high": 0.2014189500020443,
+        "value": 0.8495257391977907,
+        "ci_low": 0.824505867090526,
+        "ci_high": 0.8648208541639315,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.17487653502404743,
-        "ci_low": 0.15798932991621661,
-        "ci_high": 0.18607325200244101,
+        "value": 0.24913384040341002,
+        "ci_low": 0.24035925189511737,
+        "ci_high": 0.25673936190150787,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.1764919704861111,
-        "ci_low": 0.17534179687499998,
-        "ci_high": 0.17714843749999998,
+        "value": 0.23490668402777778,
+        "ci_low": 0.23202039930555557,
+        "ci_high": 0.2386069064670139,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 124.19999999999999,
-        "ci_low": 122.64444444444445,
-        "ci_high": 126.85555555555555,
+        "value": 3.4944444444444445,
+        "ci_low": 3.411111111111111,
+        "ci_high": 3.5999999999999996,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.19433727158313666,
-        "ci_low": 0.19187218959787675,
-        "ci_high": 0.1985043857877239,
+        "value": 0.005468166311056965,
+        "ci_low": 0.0053380174214088935,
+        "ci_high": 0.005633471964555386,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "time_to_first_detection": {
         "estimator": "iqm",
-        "value": 21.59444444444444,
-        "ci_low": 14.277777777777779,
-        "ci_high": 29.261388888888888,
+        "value": 26.12777777777778,
+        "ci_low": 21.92222222222222,
+        "ci_high": 33.894444444444446,
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "ece": 0.014463078232887894,
-      "signed_calibration_error": -0.0019988409060311585,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 3.3842691021227007
+      "ece": 0.025591445058199155,
+      "signed_calibration_error": -0.00636847648904325,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 3.4435115383420642
     },
     "greedy_entropy@T2": {
       "agent": "greedy_entropy",
@@ -232,73 +232,73 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.04018103765211832,
-        "ci_low": 0.033955889128568374,
-        "ci_high": 0.045485720984864565,
+        "value": 0.00558102423106415,
+        "ci_low": 0.0051300168163664365,
+        "ci_high": 0.005964066523797573,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.15895999215077594,
-        "ci_low": 0.15124076064208208,
-        "ci_high": 0.16692349448575639,
+        "value": 0.02294142965178432,
+        "ci_low": 0.021845935752639926,
+        "ci_high": 0.02421474594295841,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.16241126131731076,
-        "ci_low": 0.13803880726866172,
-        "ci_high": 0.1827306853672323,
+        "value": 0.9666666666666666,
+        "ci_low": 0.9388888888888888,
+        "ci_high": 0.9888888888888889,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.15696968875836304,
-        "ci_low": 0.14412173723390465,
-        "ci_high": 0.1695439620812319,
+        "value": 0.0445654990631934,
+        "ci_low": 0.042507759487420936,
+        "ci_high": 0.04695410864332293,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.1556911892361111,
-        "ci_low": 0.1546115451388889,
-        "ci_high": 0.15672743055555557,
+        "value": 0.2649251302083333,
+        "ci_low": 0.26125203450520834,
+        "ci_high": 0.26927137586805555,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 131.0888888888889,
-        "ci_low": 128.66111111111113,
-        "ci_high": 134.01125,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.20513344683895077,
-        "ci_low": 0.20134999504271436,
-        "ci_high": 0.20970609030890308,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "time_to_first_detection": {
         "estimator": "iqm",
-        "value": 28.91111111111111,
-        "ci_low": 17.77180555555556,
-        "ci_high": 40.64513888888888,
+        "value": 112.84428200129955,
+        "ci_low": 102.83617283950619,
+        "ci_high": 123.38987897985706,
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "ece": 0.10950574690668693,
-      "signed_calibration_error": -0.10950574690668695,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 6.768538204245401
+      "ece": 0.11056425480860593,
+      "signed_calibration_error": -0.11056425480860593,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 6.8870230766841285
     },
     "greedy_entropy@T3": {
       "agent": "greedy_entropy",
@@ -307,73 +307,73 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.04158367664583189,
-        "ci_low": 0.035130646686297964,
-        "ci_high": 0.04631657176974023,
+        "value": 1.738038725828644e-05,
+        "ci_low": 0.0,
+        "ci_high": 4.3455718136234754e-05,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.16286267303854107,
-        "ci_low": 0.1591709959367942,
-        "ci_high": 0.1664676081325017,
+        "value": 4.831739909541426e-05,
+        "ci_low": 0.0,
+        "ci_high": 0.0001217730586232066,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.16613098087292988,
-        "ci_low": 0.14089163968907212,
-        "ci_high": 0.18448561927387808,
+        "value": 0.011111111111111112,
+        "ci_low": 0.0,
+        "ci_high": 0.027777777777777776,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.1612307844130364,
-        "ci_low": 0.14773956969121757,
-        "ci_high": 0.1713775824795005,
+        "value": 9.621632428649973e-05,
+        "ci_low": 0.0,
+        "ci_high": 0.00024248269862304952,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.15665147569444446,
-        "ci_low": 0.15605468749999998,
-        "ci_high": 0.15712348090277775,
+        "value": 0.3186848958333333,
+        "ci_low": 0.3168292914496528,
+        "ci_high": 0.32158230251736114,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 132.99444444444444,
-        "ci_low": 130.38888888888889,
-        "ci_high": 136.26666666666668,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.2081139216735246,
-        "ci_low": 0.2040708815832275,
-        "ci_high": 0.21324825338372894,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "time_to_first_detection": {
         "estimator": "iqm",
-        "value": 24.355555555555554,
-        "ci_low": 17.083194444444445,
-        "ci_high": 36.19458333333333,
-        "n": 15,
+        "value": 147.33333333333334,
+        "ci_low": 146.66666666666666,
+        "ci_high": 161.0,
+        "n": 5,
         "ci_stratified_by": "seed"
       },
-      "ece": 0.16523716034107186,
-      "signed_calibration_error": -0.16523716034107186,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 10.1528073063681
+      "ece": 0.16447717418436344,
+      "signed_calibration_error": -0.16447717418436344,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 10.33053461502619
     },
     "greedy_entropy@T4": {
       "agent": "greedy_entropy",
@@ -382,73 +382,65 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.04162033555138312,
-        "ci_low": 0.03547383557840365,
-        "ci_high": 0.04612107997880951,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.16611735556629673,
-        "ci_low": 0.1635250383286251,
-        "ci_high": 0.17021721839411147,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.1633610897697077,
-        "ci_low": 0.13964885837678448,
-        "ci_high": 0.18069356394501687,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.1613307202524006,
-        "ci_low": 0.14838943115681152,
-        "ci_high": 0.1716030650152207,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.15944552951388888,
-        "ci_low": 0.15912000868055556,
-        "ci_high": 0.15968967013888888,
+        "value": 0.3399793836805556,
+        "ci_low": 0.3385795084635416,
+        "ci_high": 0.3413031684027778,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 135.67222222222225,
-        "ci_low": 133.08333333333337,
-        "ci_high": 139.1501388888889,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.2123226013794619,
-        "ci_low": 0.2082694757870994,
-        "ci_high": 0.21775968920624636,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "time_to_first_detection": {
-        "estimator": "iqm",
-        "value": 24.950000000000003,
-        "ci_low": 16.811111111111114,
-        "ci_high": 35.745277777777765,
-        "n": 15,
-        "ci_stratified_by": "seed"
-      },
-      "ece": 0.1974574544753542,
-      "signed_calibration_error": -0.19745745447535423,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 13.537076408490803
+      "ece": 0.19570985017373432,
+      "signed_calibration_error": -0.19570985017373432,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 13.774046153368257
     },
     "lawnmower@T0.3": {
       "agent": "lawnmower",
@@ -457,33 +449,33 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.09216617933723129,
-        "ci_low": 0.07873829539125533,
-        "ci_high": 0.10213032581453557,
+        "value": 0.06913986354775777,
+        "ci_low": 0.06024588380673863,
+        "ci_high": 0.07454421644388695,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.3603617248662112,
-        "ci_low": 0.3548519411285594,
-        "ci_high": 0.3648821766619493,
+        "value": 0.27393722370959367,
+        "ci_low": 0.2650700843088381,
+        "ci_high": 0.2815036461176488,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.30864646128614287,
-        "ci_low": 0.27094644522472805,
-        "ci_high": 0.3374520709774902,
+        "value": 0.4054874663766607,
+        "ci_low": 0.36728490915833223,
+        "ci_high": 0.4273421397025377,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.32851695656531527,
-        "ci_low": 0.3045879828532536,
-        "ci_high": 0.3469439148729525,
+        "value": 0.3209653733574889,
+        "ci_low": 0.3101662740088205,
+        "ci_high": 0.3300458994658502,
         "n": 15,
         "ci_stratified_by": "seed"
       },
@@ -497,33 +489,33 @@
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 128.83333333333334,
-        "ci_low": 125.96083333333334,
-        "ci_high": 132.5,
+        "value": 62.099999999999994,
+        "ci_low": 61.42777777777778,
+        "ci_high": 63.583333333333336,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.20180659983291413,
-        "ci_low": 0.1973070697577262,
-        "ci_high": 0.20755012531328168,
+        "value": 0.09727443609022483,
+        "ci_low": 0.09622145641882413,
+        "ci_high": 0.0995979532163735,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "time_to_first_detection": {
         "estimator": "iqm",
-        "value": 9.794444444444444,
-        "ci_low": 7.577777777777778,
-        "ci_high": 13.400138888888886,
+        "value": 16.105555555555558,
+        "ci_low": 11.183333333333332,
+        "ci_high": 21.778055555555554,
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "ece": 0.1264577702209442,
-      "signed_calibration_error": 0.12368982330811411,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 1.0152807306368101
+      "ece": 0.1323071291715052,
+      "signed_calibration_error": 0.12225087553614516,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 1.0330534615026186
     },
     "lawnmower@T0.5": {
       "agent": "lawnmower",
@@ -532,33 +524,33 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.08793685602896065,
-        "ci_low": 0.07512705374547424,
-        "ci_high": 0.09759685672514547,
+        "value": 0.05328425229740979,
+        "ci_low": 0.046313265803397036,
+        "ci_high": 0.057270128446114864,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.34489378454832703,
-        "ci_low": 0.33927825981308424,
-        "ci_high": 0.3497296307004714,
+        "value": 0.20941132645368593,
+        "ci_low": 0.20248627759266494,
+        "ci_high": 0.21638405965127075,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.334568094730441,
-        "ci_low": 0.2947910649743863,
-        "ci_high": 0.3648216219931976,
+        "value": 0.5779635333098888,
+        "ci_low": 0.5353140898457004,
+        "ci_high": 0.6016512287732886,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.33527314840913613,
-        "ci_low": 0.3125452211841543,
-        "ci_high": 0.35306953542245184,
+        "value": 0.30456689287972694,
+        "ci_low": 0.2953040983706602,
+        "ci_high": 0.3111866973295505,
         "n": 15,
         "ci_stratified_by": "seed"
       },
@@ -572,33 +564,33 @@
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 108.63333333333333,
-        "ci_low": 106.19999999999999,
-        "ci_high": 111.73888888888888,
+        "value": 23.049999999999997,
+        "ci_low": 22.700000000000003,
+        "ci_high": 23.561111111111114,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.1701649958228893,
-        "ci_low": 0.16635338345864537,
-        "ci_high": 0.17502958785853392,
+        "value": 0.036105889724310516,
+        "ci_low": 0.03555764411027543,
+        "ci_high": 0.03690650236702841,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "time_to_first_detection": {
         "estimator": "iqm",
-        "value": 10.277777777777779,
-        "ci_low": 8.149999999999999,
-        "ci_high": 13.605555555555554,
+        "value": 19.172222222222224,
+        "ci_low": 14.450000000000001,
+        "ci_high": 24.894444444444446,
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "ece": 0.0862365701344426,
-      "signed_calibration_error": 0.08376501274887621,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 1.6921345510613504
+      "ece": 0.09168930473506134,
+      "signed_calibration_error": 0.07958341929132393,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 1.7217557691710321
     },
     "lawnmower@T1": {
       "agent": "lawnmower",
@@ -607,33 +599,33 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.07735484544695014,
-        "ci_low": 0.0657372598162067,
-        "ci_high": 0.08621379838485038,
+        "value": 0.01161758563074344,
+        "ci_low": 0.00998155109997208,
+        "ci_high": 0.012914230019493083,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.3029605208678746,
-        "ci_low": 0.29618138485160483,
-        "ci_high": 0.3087684896125394,
+        "value": 0.04744518110901486,
+        "ci_low": 0.04505985728254624,
+        "ci_high": 0.05003892091871295,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.3930141917555153,
-        "ci_low": 0.34970668461742116,
-        "ci_high": 0.4269571728898756,
+        "value": 0.8039564316807216,
+        "ci_low": 0.7767357676872936,
+        "ci_high": 0.8314721580972086,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.3383194306532482,
-        "ci_low": 0.3182370800524338,
-        "ci_high": 0.3544127616623469,
+        "value": 0.08889039936785642,
+        "ci_low": 0.08463145046716308,
+        "ci_high": 0.09364569187264582,
         "n": 15,
         "ci_stratified_by": "seed"
       },
@@ -647,33 +639,33 @@
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 73.55555555555556,
-        "ci_low": 71.86652777777779,
-        "ci_high": 75.43888888888888,
+        "value": 1.583333333333333,
+        "ci_low": 1.5277777777777777,
+        "ci_high": 1.6499999999999997,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.11521860206070647,
-        "ci_low": 0.11257288185742048,
-        "ci_high": 0.11816868560289524,
+        "value": 0.0024801587301587114,
+        "ci_low": 0.00239313561681981,
+        "ci_high": 0.0025845864661653943,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "time_to_first_detection": {
         "estimator": "iqm",
-        "value": 11.455555555555556,
-        "ci_low": 9.155555555555557,
-        "ci_high": 15.016805555555555,
+        "value": 64.6,
+        "ci_low": 52.544444444444444,
+        "ci_high": 80.40569444444445,
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "ece": 0.014463078232887894,
-      "signed_calibration_error": -0.0019988409060311585,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 3.3842691021227007
+      "ece": 0.025591445058199155,
+      "signed_calibration_error": -0.00636847648904325,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 3.4435115383420642
     },
     "lawnmower@T2": {
       "agent": "lawnmower",
@@ -682,33 +674,33 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.047410192147033896,
-        "ci_low": 0.039899662350319956,
-        "ci_high": 0.05279692286271194,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.18440310168609195,
-        "ci_low": 0.17914345602923276,
-        "ci_high": 0.1887075851265551,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.6471026898808228,
-        "ci_low": 0.5976368811153847,
-        "ci_high": 0.677667842129623,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.2861822367749522,
-        "ci_low": 0.2745668997523947,
-        "ci_high": 0.2936940660880238,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
@@ -722,33 +714,25 @@
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 15.294444444444444,
-        "ci_low": 14.794444444444444,
-        "ci_high": 15.77222222222222,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.023957463102199768,
-        "ci_low": 0.023174255082149646,
-        "ci_high": 0.02470586187691433,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "time_to_first_detection": {
-        "estimator": "iqm",
-        "value": 17.266666666666666,
-        "ci_low": 14.344444444444443,
-        "ci_high": 20.255555555555553,
-        "n": 15,
-        "ci_stratified_by": "seed"
-      },
-      "ece": 0.10950574690668693,
-      "signed_calibration_error": -0.10950574690668695,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 6.768538204245401
+      "ece": 0.11056425480860593,
+      "signed_calibration_error": -0.11056425480860593,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 6.8870230766841285
     },
     "lawnmower@T3": {
       "agent": "lawnmower",
@@ -757,33 +741,33 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.020215469228626975,
-        "ci_low": 0.016595307713728646,
-        "ci_high": 0.0230350181008074,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.07952141941533242,
-        "ci_low": 0.07602091634110933,
-        "ci_high": 0.08249950611599381,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.6735109412415147,
-        "ci_low": 0.6269164974079056,
-        "ci_high": 0.7102315249072156,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.14086051485664366,
-        "ci_low": 0.13461641801482038,
-        "ci_high": 0.14675598056621955,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
@@ -797,33 +781,25 @@
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 5.538888888888889,
-        "ci_low": 5.344444444444445,
-        "ci_high": 5.688888888888888,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.008676204399888546,
-        "ci_low": 0.00837162350320239,
-        "ci_high": 0.008911166805903582,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "time_to_first_detection": {
-        "estimator": "iqm",
-        "value": 40.638888888888886,
-        "ci_low": 31.677777777777774,
-        "ci_high": 51.62777777777778,
-        "n": 15,
-        "ci_stratified_by": "seed"
-      },
-      "ece": 0.16523716034107186,
-      "signed_calibration_error": -0.16523716034107186,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 10.1528073063681
+      "ece": 0.16447717418436344,
+      "signed_calibration_error": -0.16447717418436344,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 10.33053461502619
     },
     "lawnmower@T4": {
       "agent": "lawnmower",
@@ -832,33 +808,33 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.004977722082985203,
-        "ci_low": 0.004098788638262292,
-        "ci_high": 0.0057087162350319826,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.01925023590361293,
-        "ci_low": 0.018328262143701514,
-        "ci_high": 0.020106801425990528,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.9444444444444444,
-        "ci_low": 0.8999999999999999,
-        "ci_high": 0.9777777777777779,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.03749395313641601,
-        "ci_low": 0.03572131854163057,
-        "ci_high": 0.039165231819684204,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
@@ -886,19 +862,11 @@
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "time_to_first_detection": {
-        "estimator": "iqm",
-        "value": 140.60000000000002,
-        "ci_low": 127.4498611111111,
-        "ci_high": 161.23333333333332,
-        "n": 15,
-        "ci_stratified_by": "seed"
-      },
-      "ece": 0.1974574544753542,
-      "signed_calibration_error": -0.19745745447535423,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 13.537076408490803
+      "ece": 0.19570985017373432,
+      "signed_calibration_error": -0.19570985017373432,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 13.774046153368257
     },
     "oracle@T0.3": {
       "agent": "oracle",
@@ -907,73 +875,73 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.25053549126670405,
-        "ci_low": 0.21517640773498103,
-        "ci_high": 0.2719372266463009,
+        "value": 0.21371113355197377,
+        "ci_low": 0.19878188928359808,
+        "ci_high": 0.22186452676826726,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.9904884488403565,
-        "ci_low": 0.9815199804804103,
-        "ci_high": 0.9975797039919093,
+        "value": 0.8864198405450997,
+        "ci_low": 0.8382219667402186,
+        "ci_high": 0.9461480114344064,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.7719807817990232,
-        "ci_low": 0.7641217365852195,
-        "ci_high": 0.7807763510277872,
+        "value": 0.8588558326642302,
+        "ci_low": 0.8517955089768978,
+        "ci_high": 0.866853565415419,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.8665190330928989,
-        "ci_low": 0.8574960618052956,
-        "ci_high": 0.8739328308987677,
+        "value": 0.868252655260143,
+        "ci_low": 0.8423631035102925,
+        "ci_high": 0.896392038169264,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.2630099826388889,
-        "ci_low": 0.22809475368923615,
-        "ci_high": 0.2899251302083333,
+        "value": 0.23257378472222223,
+        "ci_low": 0.21890733506944446,
+        "ci_high": 0.24337022569444441,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 44.6,
-        "ci_low": 38.91666666666666,
-        "ci_high": 50.566944444444445,
+        "value": 21.16111111111111,
+        "ci_low": 19.833333333333332,
+        "ci_high": 22.600138888888893,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.06983241889972286,
-        "ci_low": 0.06093521501597522,
-        "ci_high": 0.07916225071503637,
+        "value": 0.03312351993881527,
+        "ci_low": 0.031047991458748744,
+        "ci_high": 0.03537283029238222,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "time_to_first_detection": {
         "estimator": "iqm",
-        "value": 1.6777777777777778,
-        "ci_low": 1.4555555555555555,
-        "ci_high": 1.8722222222222225,
+        "value": 2.761111111111111,
+        "ci_low": 2.494444444444445,
+        "ci_high": 3.1333333333333333,
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "ece": 0.1264577702209442,
-      "signed_calibration_error": 0.12368982330811411,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 1.0152807306368101
+      "ece": 0.1323071291715052,
+      "signed_calibration_error": 0.12225087553614516,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 1.0330534615026186
     },
     "oracle@T0.5": {
       "agent": "oracle",
@@ -982,73 +950,73 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.2488688907092588,
-        "ci_low": 0.21455530126978797,
-        "ci_high": 0.26919282135837186,
+        "value": 0.1768794637603326,
+        "ci_low": 0.17233309786256082,
+        "ci_high": 0.1805910150899431,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.986472850694621,
-        "ci_low": 0.9743311474500594,
-        "ci_high": 0.9958996043528254,
+        "value": 0.7491336277740321,
+        "ci_low": 0.6900644103082808,
+        "ci_high": 0.8399597870214627,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.7949483815339431,
-        "ci_low": 0.7887352858904016,
-        "ci_high": 0.8026223364028651,
+        "value": 0.9391917613766694,
+        "ci_low": 0.934944152980395,
+        "ci_high": 0.942569377302648,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.8800772895071177,
-        "ci_low": 0.8717174085546924,
-        "ci_high": 0.8863160096612881,
+        "value": 0.8241245383563426,
+        "ci_low": 0.7860574217794806,
+        "ci_high": 0.8789977123095128,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.2645724826388889,
-        "ci_low": 0.23111979166666666,
-        "ci_high": 0.2891984049479167,
+        "value": 0.1953342013888889,
+        "ci_low": 0.19058159722222223,
+        "ci_high": 0.20132934570312502,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 39.36666666666667,
-        "ci_low": 34.48888888888889,
-        "ci_high": 43.61680555555555,
+        "value": 7.111111111111111,
+        "ci_low": 6.6611111111111105,
+        "ci_high": 7.700138888888888,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.061629415708788535,
-        "ci_low": 0.05399619987683892,
-        "ci_high": 0.068275104945207,
+        "value": 0.011129662196273215,
+        "ci_low": 0.010424347260418543,
+        "ci_high": 0.01205240457662016,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "time_to_first_detection": {
         "estimator": "iqm",
-        "value": 1.7999999999999998,
-        "ci_low": 1.5111111111111113,
-        "ci_high": 2.1055555555555556,
+        "value": 3.7722222222222217,
+        "ci_low": 3.261111111111111,
+        "ci_high": 4.3999999999999995,
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "ece": 0.0862365701344426,
-      "signed_calibration_error": 0.08376501274887621,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 1.6921345510613504
+      "ece": 0.09168930473506134,
+      "signed_calibration_error": 0.07958341929132393,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 1.7217557691710321
     },
     "oracle@T1": {
       "agent": "oracle",
@@ -1057,73 +1025,73 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.24347372729399686,
-        "ci_low": 0.21248286704436514,
-        "ci_high": 0.2606080785521365,
+        "value": 0.08242993273362803,
+        "ci_low": 0.08179244646534806,
+        "ci_high": 0.08318103249627655,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.9698285713163111,
-        "ci_low": 0.946199652937326,
-        "ci_high": 0.9903528966147627,
+        "value": 0.35619128793930915,
+        "ci_low": 0.3229121008912723,
+        "ci_high": 0.41183420341775373,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.8380884979394843,
-        "ci_low": 0.8325027411657874,
-        "ci_high": 0.8435034014379276,
+        "value": 0.9914384792762961,
+        "ci_low": 0.9897426747718667,
+        "ci_high": 0.9928128490458268,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.8984996338854229,
-        "ci_low": 0.8837688785459308,
-        "ci_high": 0.9074469304847662,
+        "value": 0.5143715711563566,
+        "ci_low": 0.479821456166168,
+        "ci_high": 0.5722817352623754,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.26219075520833335,
-        "ci_low": 0.23142347547743056,
-        "ci_high": 0.28370225694444445,
+        "value": 0.09812825520833333,
+        "ci_low": 0.09509006076388889,
+        "ci_high": 0.10208889431423611,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 28.77777777777778,
-        "ci_low": 25.59444444444445,
-        "ci_high": 31.727916666666665,
+        "value": 0.44999999999999996,
+        "ci_low": 0.3888888888888889,
+        "ci_high": 0.5444444444444445,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.0450498336749586,
-        "ci_low": 0.04007286181790563,
-        "ci_high": 0.04965898597998637,
+        "value": 0.0007041978720804762,
+        "ci_low": 0.000608542421165458,
+        "ci_high": 0.0008520499812284657,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "time_to_first_detection": {
         "estimator": "iqm",
-        "value": 2.0,
-        "ci_low": 1.7444444444444445,
-        "ci_high": 2.1611111111111105,
+        "value": 9.277777777777779,
+        "ci_low": 8.416527777777778,
+        "ci_high": 10.316666666666666,
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "ece": 0.014463078232887894,
-      "signed_calibration_error": -0.0019988409060311585,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 3.3842691021227007
+      "ece": 0.025591445058199155,
+      "signed_calibration_error": -0.00636847648904325,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 3.4435115383420642
     },
     "oracle@T2": {
       "agent": "oracle",
@@ -1132,73 +1100,73 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.218245474499968,
-        "ci_low": 0.19978116786308742,
-        "ci_high": 0.22835282024881517,
+        "value": 0.004261530443700066,
+        "ci_low": 0.004044228766282685,
+        "ci_high": 0.004479097529276319,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.8879918839585722,
-        "ci_low": 0.8375950267173244,
-        "ci_high": 0.945434158025209,
+        "value": 0.018748024311847557,
+        "ci_low": 0.016122438132630118,
+        "ci_high": 0.022582315245886275,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.9120027520301668,
-        "ci_low": 0.9077848367282009,
-        "ci_high": 0.9149978006564695,
+        "value": 0.8444444444444444,
+        "ci_low": 0.8222222222222222,
+        "ci_high": 0.85,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.8951557289955093,
-        "ci_low": 0.8667916948835662,
-        "ci_high": 0.925662553193947,
+        "value": 0.03628382867811869,
+        "ci_low": 0.0313556398972018,
+        "ci_high": 0.043370286088133446,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.24681532118055557,
-        "ci_low": 0.22976318359375,
-        "ci_high": 0.25951104058159713,
+        "value": 0.009971788194444445,
+        "ci_low": 0.009364013671875,
+        "ci_high": 0.010237630208333334,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 13.100000000000001,
-        "ci_low": 12.077777777777778,
-        "ci_high": 14.166666666666668,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.02050506157148058,
-        "ci_low": 0.018907599332948184,
-        "ci_high": 0.022172565875835375,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "time_to_first_detection": {
         "estimator": "iqm",
-        "value": 2.7333333333333334,
-        "ci_low": 2.516666666666667,
-        "ci_high": 2.8944444444444444,
+        "value": 79.79153050108933,
+        "ci_low": 72.83769063180829,
+        "ci_high": 85.54731413398693,
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "ece": 0.10950574690668693,
-      "signed_calibration_error": -0.10950574690668695,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 6.768538204245401
+      "ece": 0.11056425480860593,
+      "signed_calibration_error": -0.11056425480860593,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 6.8870230766841285
     },
     "oracle@T3": {
       "agent": "oracle",
@@ -1207,73 +1175,65 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.19369611321250288,
-        "ci_low": 0.18576968678462305,
-        "ci_high": 0.19933834866092334,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.8006510982642607,
-        "ci_low": 0.7340153341037975,
-        "ci_high": 0.89110122110911,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.914683105852683,
-        "ci_low": 0.9048815962455142,
-        "ci_high": 0.921710010164751,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.8472969114082923,
-        "ci_low": 0.8050450149961811,
-        "ci_high": 0.8995080468930428,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.2323350694444445,
-        "ci_low": 0.22242255316840281,
-        "ci_high": 0.24024522569444443,
+        "value": 0.004503038194444444,
+        "ci_low": 0.003933376736111112,
+        "ci_high": 0.004969618055555555,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 11.53888888888889,
-        "ci_low": 10.06111111111111,
-        "ci_high": 13.188888888888888,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.01806060687653721,
-        "ci_low": 0.015749485129539397,
-        "ci_high": 0.020641795787444104,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "time_to_first_detection": {
-        "estimator": "iqm",
-        "value": 3.7277777777777783,
-        "ci_low": 3.3222222222222224,
-        "ci_high": 4.094444444444445,
-        "n": 15,
-        "ci_stratified_by": "seed"
-      },
-      "ece": 0.16523716034107186,
-      "signed_calibration_error": -0.16523716034107186,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 10.1528073063681
+      "ece": 0.16447717418436344,
+      "signed_calibration_error": -0.16447717418436344,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 10.33053461502619
     },
     "oracle@T4": {
       "agent": "oracle",
@@ -1282,73 +1242,65 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.18069944738514418,
-        "ci_low": 0.1761941038916332,
-        "ci_high": 0.18465579362345808,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.7513077445707649,
-        "ci_low": 0.6812941468335192,
-        "ci_high": 0.8516580704300862,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.9152210670312342,
-        "ci_low": 0.9051343002482466,
-        "ci_high": 0.9235543087163975,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.8165996241406119,
-        "ci_low": 0.7706581644038214,
-        "ci_high": 0.8776905171806656,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.22331271701388886,
-        "ci_low": 0.215858154296875,
-        "ci_high": 0.23027343749999998,
+        "value": 0.004503038194444444,
+        "ci_low": 0.003933376736111112,
+        "ci_high": 0.004969618055555555,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 10.761111111111111,
-        "ci_low": 9.333194444444446,
-        "ci_high": 12.22236111111111,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.01684246716455163,
-        "ci_low": 0.014607997668404184,
-        "ci_high": 0.01912938823094679,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "time_to_first_detection": {
-        "estimator": "iqm",
-        "value": 4.411111111111111,
-        "ci_low": 4.011111111111111,
-        "ci_high": 4.755555555555556,
-        "n": 15,
-        "ci_stratified_by": "seed"
-      },
-      "ece": 0.1974574544753542,
-      "signed_calibration_error": -0.19745745447535423,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 13.537076408490803
+      "ece": 0.19570985017373432,
+      "signed_calibration_error": -0.19570985017373432,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 13.774046153368257
     },
     "ppo@T0.3": {
       "agent": "ppo",
@@ -1357,73 +1309,73 @@
       "n_runs": 45,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.08013695580512567,
-        "ci_low": 0.07451709702349463,
-        "ci_high": 0.08430967486650394,
+        "value": 0.06396692985408463,
+        "ci_low": 0.059759811763496394,
+        "ci_high": 0.06719419550703631,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.3171314777697945,
-        "ci_low": 0.31248574901546217,
-        "ci_high": 0.32292329113287344,
+        "value": 0.2570735637994147,
+        "ci_low": 0.25218581343022467,
+        "ci_high": 0.262939339855472,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.3237116581720805,
-        "ci_low": 0.30525322104919156,
-        "ci_high": 0.336040398829938,
+        "value": 0.42929630547638,
+        "ci_low": 0.4087462623010817,
+        "ci_high": 0.44456436038140057,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.3117202221654071,
-        "ci_low": 0.30539642039734133,
-        "ci_high": 0.31701713780131435,
+        "value": 0.3151623651998431,
+        "ci_low": 0.3088772844104289,
+        "ci_high": 0.3210663880730883,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.2816873301630434,
-        "ci_low": 0.27966191830842385,
-        "ci_high": 0.283646877122962,
+        "value": 0.26652725883152173,
+        "ci_low": 0.2638840119735055,
+        "ci_high": 0.2688965905230978,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 106.77391304347827,
-        "ci_low": 105.5391304347826,
-        "ci_high": 108.2957065217391,
+        "value": 52.88043478260869,
+        "ci_low": 52.21516304347824,
+        "ci_high": 53.593532608695654,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.1671000230237136,
-        "ci_low": 0.16516181691543047,
-        "ci_high": 0.16948241474945272,
+        "value": 0.08275030734164848,
+        "ci_low": 0.08170832844072287,
+        "ci_high": 0.08386516068783738,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "time_to_first_detection": {
         "estimator": "iqm",
-        "value": 10.447826086956523,
-        "ci_low": 8.695597826086956,
-        "ci_high": 12.697989130434781,
+        "value": 14.860869565217392,
+        "ci_low": 12.452065217391306,
+        "ci_high": 17.537065217391305,
         "n": 45,
         "ci_stratified_by": "seed"
       },
-      "ece": 0.1264577702209442,
-      "signed_calibration_error": 0.12368982330811412,
-      "accuracy": 0.8069815195071871,
-      "reference_temperature": 3.384269102122699,
-      "effective_divisor": 1.0152807306368101
+      "ece": 0.13230712917150522,
+      "signed_calibration_error": 0.12225087553614519,
+      "accuracy": 0.8021902806297052,
+      "reference_temperature": 3.4435115383420625,
+      "effective_divisor": 1.033053461502619
     },
     "ppo@T0.5": {
       "agent": "ppo",
@@ -1432,73 +1384,73 @@
       "n_runs": 45,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.07662200508333307,
-        "ci_low": 0.07089994893336281,
-        "ci_high": 0.08084315786877412,
+        "value": 0.056560195051742077,
+        "ci_low": 0.053821893901395204,
+        "ci_high": 0.0584279079861703,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.30417449354062465,
-        "ci_low": 0.29885659057880176,
-        "ci_high": 0.3094460387447674,
+        "value": 0.22817723203084492,
+        "ci_low": 0.22124997715621167,
+        "ci_high": 0.2363382265766945,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.3329427639568732,
-        "ci_low": 0.3133951201856083,
-        "ci_high": 0.3465787072898044,
+        "value": 0.5745531784346013,
+        "ci_low": 0.5611647427824138,
+        "ci_high": 0.5855139514185779,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.3093945682144891,
-        "ci_low": 0.3027124969331468,
-        "ci_high": 0.31440658292381113,
+        "value": 0.3224447343424674,
+        "ci_low": 0.31616281902921434,
+        "ci_high": 0.33088908883475515,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.2701575237771739,
-        "ci_low": 0.2677924910835597,
-        "ci_high": 0.27200237771739133,
+        "value": 0.24297299592391305,
+        "ci_low": 0.24175223972486407,
+        "ci_high": 0.24403023097826085,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 97.77608695652175,
-        "ci_low": 96.73038043478262,
-        "ci_high": 98.92831521739129,
+        "value": 25.35,
+        "ci_low": 24.980434782608693,
+        "ci_high": 25.695652173913043,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.15300238466644442,
-        "ci_low": 0.15136164723418735,
-        "ci_high": 0.1548098452353915,
+        "value": 0.0396716771456876,
+        "ci_low": 0.03909277903768586,
+        "ci_high": 0.04021349865746662,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "time_to_first_detection": {
         "estimator": "iqm",
-        "value": 11.68913043478261,
-        "ci_low": 9.523858695652175,
-        "ci_high": 14.000000000000002,
+        "value": 17.358695652173914,
+        "ci_low": 14.404239130434783,
+        "ci_high": 21.093478260869563,
         "n": 45,
         "ci_stratified_by": "seed"
       },
-      "ece": 0.08623657013444262,
-      "signed_calibration_error": 0.08376501274887621,
-      "accuracy": 0.8069815195071871,
-      "reference_temperature": 3.384269102122699,
-      "effective_divisor": 1.6921345510613495
+      "ece": 0.09168930473506137,
+      "signed_calibration_error": 0.07958341929132394,
+      "accuracy": 0.8021902806297052,
+      "reference_temperature": 3.4435115383420625,
+      "effective_divisor": 1.7217557691710312
     },
     "ppo@T1": {
       "agent": "ppo",
@@ -1507,73 +1459,73 @@
       "n_runs": 45,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.06949835510638418,
-        "ci_low": 0.06411949654895407,
-        "ci_high": 0.07352617281561463,
+        "value": 0.04111174992268934,
+        "ci_low": 0.03971247502319012,
+        "ci_high": 0.04242455896426545,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.274674468561615,
-        "ci_low": 0.26981817044940987,
-        "ci_high": 0.27927772801428413,
+        "value": 0.17048781192325194,
+        "ci_low": 0.16243356029634426,
+        "ci_high": 0.18156459351480886,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.3331886046992244,
-        "ci_low": 0.3116869589712246,
-        "ci_high": 0.34764243902413405,
+        "value": 0.8966726291548628,
+        "ci_low": 0.8915485582582628,
+        "ci_high": 0.9010097955271312,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.29415557182536217,
-        "ci_low": 0.2877678451831296,
-        "ci_high": 0.2998984279215911,
+        "value": 0.28397693870964436,
+        "ci_low": 0.2730659697064326,
+        "ci_high": 0.298958746258099,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.2516092051630435,
-        "ci_low": 0.2504819123641305,
-        "ci_high": 0.252689845872962,
+        "value": 0.20855341372282607,
+        "ci_low": 0.206489841627038,
+        "ci_high": 0.21008624532948375,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 87.50869565217391,
-        "ci_low": 86.62826086956522,
-        "ci_high": 88.41521739130435,
+        "value": 2.734782608695652,
+        "ci_low": 2.652173913043478,
+        "ci_high": 2.8108695652173914,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.136944396308014,
-        "ci_low": 0.13556547212986708,
-        "ci_high": 0.13836488978902794,
+        "value": 0.004279662101434326,
+        "ci_low": 0.004150654706769878,
+        "ci_high": 0.0043988821253423075,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "time_to_first_detection": {
         "estimator": "iqm",
-        "value": 12.31086956521739,
-        "ci_low": 10.010815217391306,
-        "ci_high": 15.173913043478258,
+        "value": 24.902173913043477,
+        "ci_low": 22.304184782608697,
+        "ci_high": 27.83695652173913,
         "n": 45,
         "ci_stratified_by": "seed"
       },
-      "ece": 0.014463078232887887,
-      "signed_calibration_error": -0.0019988409060311585,
-      "accuracy": 0.8069815195071871,
-      "reference_temperature": 3.384269102122699,
-      "effective_divisor": 3.384269102122699
+      "ece": 0.025591445058199148,
+      "signed_calibration_error": -0.006368476489043253,
+      "accuracy": 0.8021902806297052,
+      "reference_temperature": 3.4435115383420625,
+      "effective_divisor": 3.4435115383420625
     },
     "ppo@T2": {
       "agent": "ppo",
@@ -1582,73 +1534,73 @@
       "n_runs": 45,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.053911117115507015,
-        "ci_low": 0.04990350956314773,
-        "ci_high": 0.0566536354484125,
+        "value": 0.00787569995634155,
+        "ci_low": 0.007637349049099925,
+        "ci_high": 0.008090033581847587,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.21070033302553634,
-        "ci_low": 0.20760802019025834,
-        "ci_high": 0.2142486561040848,
+        "value": 0.03308115683206718,
+        "ci_low": 0.029982183048053196,
+        "ci_high": 0.036768252442310516,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.3093283939801601,
-        "ci_low": 0.29127708184105855,
-        "ci_high": 0.32167900541288863,
+        "value": 0.9869565217391304,
+        "ci_low": 0.9782608695652174,
+        "ci_high": 0.9956521739130434,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.24632692135199186,
-        "ci_low": 0.24185268551857486,
-        "ci_high": 0.25041713287902484,
+        "value": 0.06350979274017261,
+        "ci_low": 0.057802234223433814,
+        "ci_high": 0.07030362587648963,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.23677394701086957,
-        "ci_low": 0.23597359035326085,
-        "ci_high": 0.2378141983695652,
+        "value": 0.20397843070652172,
+        "ci_low": 0.1996432362432065,
+        "ci_high": 0.20831590735394026,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 75.86739130434783,
-        "ci_low": 74.95652173913045,
-        "ci_high": 76.76086956521738,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.11872783398240132,
-        "ci_low": 0.1173033546428389,
-        "ci_high": 0.12012314459530117,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "time_to_first_detection": {
         "estimator": "iqm",
-        "value": 17.8,
-        "ci_low": 15.215217391304348,
-        "ci_high": 20.619619565217388,
+        "value": 98.28407068395627,
+        "ci_low": 93.85768052377323,
+        "ci_high": 102.38138062547674,
         "n": 45,
         "ci_stratified_by": "seed"
       },
-      "ece": 0.10950574690668698,
-      "signed_calibration_error": -0.10950574690668699,
-      "accuracy": 0.8069815195071871,
-      "reference_temperature": 3.384269102122699,
-      "effective_divisor": 6.768538204245398
+      "ece": 0.110564254808606,
+      "signed_calibration_error": -0.110564254808606,
+      "accuracy": 0.8021902806297052,
+      "reference_temperature": 3.4435115383420625,
+      "effective_divisor": 6.887023076684125
     },
     "ppo@T3": {
       "agent": "ppo",
@@ -1657,73 +1609,73 @@
       "n_runs": 45,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.04300419049353625,
-        "ci_low": 0.039845594264639114,
-        "ci_high": 0.04536277002099171,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.169804045486748,
-        "ci_low": 0.16691621046932018,
-        "ci_high": 0.17217088110860707,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.25611842179967814,
-        "ci_low": 0.2392586377469239,
-        "ci_high": 0.26738431209352004,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.1993044355567026,
-        "ci_low": 0.19506710299074828,
-        "ci_high": 0.2029317839447088,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.23300356657608695,
-        "ci_low": 0.23216069760529895,
-        "ci_high": 0.2338485585088315,
+        "value": 0.29050611413043476,
+        "ci_low": 0.2885911493716032,
+        "ci_high": 0.2922045367697011,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 79.72391304347826,
-        "ci_low": 78.55217391304348,
-        "ci_high": 80.9196195652174,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.12476433585191549,
-        "ci_low": 0.12293051631235595,
-        "ci_high": 0.1266379976640171,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "time_to_first_detection": {
-        "estimator": "iqm",
-        "value": 24.97391304347826,
-        "ci_low": 21.72168478260869,
-        "ci_high": 28.84347826086956,
-        "n": 45,
-        "ci_stratified_by": "seed"
+        "estimator": "mean",
+        "value": 287.6666666666667,
+        "ci_low": NaN,
+        "ci_high": NaN,
+        "n": 3,
+        "ci_stratified_by": null
       },
-      "ece": 0.1652371603410719,
-      "signed_calibration_error": -0.1652371603410719,
-      "accuracy": 0.8069815195071871,
-      "reference_temperature": 3.384269102122699,
-      "effective_divisor": 10.152807306368103
+      "ece": 0.16447717418436347,
+      "signed_calibration_error": -0.16447717418436347,
+      "accuracy": 0.8021902806297052,
+      "reference_temperature": 3.4435115383420625,
+      "effective_divisor": 10.330534615026188
     },
     "ppo@T4": {
       "agent": "ppo",
@@ -1732,73 +1684,65 @@
       "n_runs": 45,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.03610175402540681,
-        "ci_low": 0.0332904869690396,
-        "ci_high": 0.03828126528192094,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.14219387449314305,
-        "ci_low": 0.1402406811057829,
-        "ci_high": 0.1443485706909647,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.2195605963557792,
-        "ci_low": 0.2034211466373558,
-        "ci_high": 0.23143146962494932,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.16800432159282397,
-        "ci_low": 0.1641606694174754,
-        "ci_high": 0.1716924709213247,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.23177649456521732,
-        "ci_low": 0.23068953804347822,
-        "ci_high": 0.23285071331521737,
+        "value": 0.3150135869565217,
+        "ci_low": 0.3138502038043478,
+        "ci_high": 0.3160029403023098,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 82.7695652173913,
-        "ci_low": 81.83913043478262,
-        "ci_high": 83.7195652173913,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 45,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.1295276831615897,
-        "ci_low": 0.1280707010712124,
-        "ci_high": 0.1310103758001123,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 45,
         "ci_stratified_by": "seed"
       },
-      "time_to_first_detection": {
-        "estimator": "iqm",
-        "value": 35.25652173913044,
-        "ci_low": 32.4608695652174,
-        "ci_high": 38.96532608695652,
-        "n": 45,
-        "ci_stratified_by": "seed"
-      },
-      "ece": 0.19745745447535412,
-      "signed_calibration_error": -0.19745745447535434,
-      "accuracy": 0.8069815195071871,
-      "reference_temperature": 3.384269102122699,
-      "effective_divisor": 13.537076408490796
+      "ece": 0.19570985017373432,
+      "signed_calibration_error": -0.19570985017373432,
+      "accuracy": 0.8021902806297052,
+      "reference_temperature": 3.4435115383420625,
+      "effective_divisor": 13.77404615336825
     },
     "random@T0.3": {
       "agent": "random",
@@ -1807,73 +1751,73 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.039565164654894076,
-        "ci_low": 0.03382023815563657,
-        "ci_high": 0.04401816905793397,
+        "value": 0.03512341830925854,
+        "ci_low": 0.030907068155964508,
+        "ci_high": 0.0382585929578815,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.15870361947048225,
-        "ci_low": 0.156760347753129,
-        "ci_high": 0.16044377974876708,
+        "value": 0.1397337653714038,
+        "ci_low": 0.13482115411873097,
+        "ci_high": 0.14589193699963476,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.23851979354986674,
-        "ci_low": 0.20684711546857265,
-        "ci_high": 0.2629266614404096,
+        "value": 0.3673999012173956,
+        "ci_low": 0.33177145953883547,
+        "ci_high": 0.39520012379464287,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.18582925365797054,
-        "ci_low": 0.1752336107667915,
-        "ci_high": 0.19540282063459377,
+        "value": 0.19833596651418203,
+        "ci_low": 0.1926071342824605,
+        "ci_high": 0.20553343240155325,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.16443684895833335,
-        "ci_low": 0.16443684895833335,
-        "ci_high": 0.16443684895833335,
+        "value": 0.16679687499999998,
+        "ci_low": 0.16679687499999998,
+        "ci_high": 0.16679687499999998,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 78.27222222222223,
-        "ci_low": 76.80000000000001,
-        "ci_high": 80.17791666666665,
+        "value": 35.961111111111116,
+        "ci_low": 35.13888888888889,
+        "ci_high": 36.82222222222222,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.12247140546857081,
-        "ci_low": 0.12016822441083175,
-        "ci_high": 0.12545852117546805,
+        "value": 0.056278716168776825,
+        "ci_low": 0.05499452681996327,
+        "ci_high": 0.05762779175403283,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "time_to_first_detection": {
         "estimator": "iqm",
-        "value": 22.855555555555558,
-        "ci_low": 14.827777777777776,
-        "ci_high": 32.17236111111111,
+        "value": 31.36111111111111,
+        "ci_low": 20.933333333333334,
+        "ci_high": 40.48333333333333,
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "ece": 0.1264577702209442,
-      "signed_calibration_error": 0.12368982330811411,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 1.0152807306368101
+      "ece": 0.1323071291715052,
+      "signed_calibration_error": 0.12225087553614516,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 1.0330534615026186
     },
     "random@T0.5": {
       "agent": "random",
@@ -1882,73 +1826,73 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.038739509716495125,
-        "ci_low": 0.03303631432564732,
-        "ci_high": 0.0431674215141372,
+        "value": 0.03002829408505783,
+        "ci_low": 0.026645312220332756,
+        "ci_high": 0.03266345811540308,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.1554999628773411,
-        "ci_low": 0.1533784449330295,
-        "ci_high": 0.15758708679237526,
+        "value": 0.12034700354148094,
+        "ci_low": 0.11568648895943152,
+        "ci_high": 0.12612790787587383,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.23980668084317683,
-        "ci_low": 0.20775878297159547,
-        "ci_high": 0.26431917776499997,
+        "value": 0.5087161055905283,
+        "ci_low": 0.4678534770957535,
+        "ci_high": 0.5419909278745347,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.18405111702558247,
-        "ci_low": 0.17363054858397098,
-        "ci_high": 0.19370528248089178,
+        "value": 0.19108213400567428,
+        "ci_low": 0.18545777391768647,
+        "ci_high": 0.19878983243158008,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.16443684895833335,
-        "ci_low": 0.16443684895833335,
-        "ci_high": 0.16443684895833335,
+        "value": 0.16679687499999998,
+        "ci_low": 0.16679687499999998,
+        "ci_high": 0.16679687499999998,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 76.21111111111112,
-        "ci_low": 74.73333333333333,
-        "ci_high": 78.01666666666668,
+        "value": 16.333333333333332,
+        "ci_low": 15.894444444444446,
+        "ci_high": 16.744444444444447,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.11924483711428871,
-        "ci_low": 0.11693110583337551,
-        "ci_high": 0.12207466894939868,
+        "value": 0.025560947398682643,
+        "ci_low": 0.024874410864092297,
+        "ci_high": 0.02620438467436822,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "time_to_first_detection": {
         "estimator": "iqm",
-        "value": 23.055555555555557,
-        "ci_low": 15.055416666666668,
-        "ci_high": 33.099999999999994,
+        "value": 33.20497076023392,
+        "ci_low": 23.821359649122808,
+        "ci_high": 41.74997807017543,
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "ece": 0.0862365701344426,
-      "signed_calibration_error": 0.08376501274887621,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 1.6921345510613504
+      "ece": 0.09168930473506134,
+      "signed_calibration_error": 0.07958341929132393,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 1.7217557691710321
     },
     "random@T1": {
       "agent": "random",
@@ -1957,73 +1901,73 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.03692288236383578,
-        "ci_low": 0.03156006283478368,
-        "ci_high": 0.0411286789689419,
+        "value": 0.014553137139512765,
+        "ci_low": 0.01296198432830005,
+        "ci_high": 0.015639912251188003,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.14846033532387543,
-        "ci_low": 0.14614495462650787,
-        "ci_high": 0.1504540256898133,
+        "value": 0.05924436551706966,
+        "ci_low": 0.05653864098820921,
+        "ci_high": 0.06194377003401802,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.23586768639177555,
-        "ci_low": 0.20435536751923933,
-        "ci_high": 0.25997438852653887,
+        "value": 0.8094210120986228,
+        "ci_low": 0.7851819734811215,
+        "ci_high": 0.8341378922525055,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.177594894662032,
-        "ci_low": 0.16756954050225284,
-        "ci_high": 0.1870946690424337,
+        "value": 0.10893678134421798,
+        "ci_low": 0.104558039593105,
+        "ci_high": 0.11341924288632946,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.16443684895833335,
-        "ci_low": 0.16443684895833335,
-        "ci_high": 0.16443684895833335,
+        "value": 0.16679687499999998,
+        "ci_low": 0.16679687499999998,
+        "ci_high": 0.16679687499999998,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 74.52777777777777,
-        "ci_low": 72.96666666666665,
-        "ci_high": 76.30555555555556,
+        "value": 1.6444444444444444,
+        "ci_low": 1.583333333333333,
+        "ci_high": 1.6944444444444444,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.11661238008888085,
-        "ci_low": 0.11416405615756431,
-        "ci_high": 0.11939793465271491,
+        "value": 0.002573784737196377,
+        "ci_low": 0.0024781350499719092,
+        "ci_high": 0.0026519095257379974,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "time_to_first_detection": {
         "estimator": "iqm",
-        "value": 23.75,
-        "ci_low": 15.505555555555553,
-        "ci_high": 33.866805555555544,
+        "value": 58.498375568551005,
+        "ci_low": 48.407174301494486,
+        "ci_high": 69.85555555555555,
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "ece": 0.014463078232887894,
-      "signed_calibration_error": -0.0019988409060311585,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 3.3842691021227007
+      "ece": 0.025591445058199155,
+      "signed_calibration_error": -0.00636847648904325,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 3.4435115383420642
     },
     "random@T2": {
       "agent": "random",
@@ -2032,73 +1976,73 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.03075132526088661,
-        "ci_low": 0.026318183577636822,
-        "ci_high": 0.03463764684265172,
+        "value": 0.0007042327661486012,
+        "ci_low": 0.0005737773559101671,
+        "ci_high": 0.0008259296628389044,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.12492752515199025,
-        "ci_low": 0.12302059512069288,
-        "ci_high": 0.1273168380596974,
+        "value": 0.002855156225801927,
+        "ci_low": 0.0022700840654653765,
+        "ci_high": 0.003381534215299847,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.21468548828373843,
-        "ci_low": 0.18647486528458265,
-        "ci_high": 0.23961603269160753,
+        "value": 0.38333333333333336,
+        "ci_low": 0.3055555555555556,
+        "ci_high": 0.4444444444444444,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.1536688459720421,
-        "ci_low": 0.14553892374897293,
-        "ci_high": 0.16314675196200373,
+        "value": 0.005657003300133379,
+        "ci_low": 0.00450464486510291,
+        "ci_high": 0.006698281390951109,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.16443684895833335,
-        "ci_low": 0.16443684895833335,
-        "ci_high": 0.16443684895833335,
+        "value": 0.16679687499999998,
+        "ci_low": 0.16679687499999998,
+        "ci_high": 0.16679687499999998,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 70.51666666666667,
-        "ci_low": 69.14444444444445,
-        "ci_high": 72.18888888888888,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.11033662131698387,
-        "ci_low": 0.10818633655710194,
-        "ci_high": 0.11295259187300233,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "time_to_first_detection": {
         "estimator": "iqm",
-        "value": 31.13888888888889,
-        "ci_low": 19.511111111111113,
-        "ci_high": 44.57222222222222,
+        "value": 207.8777777777778,
+        "ci_low": 190.30910714285716,
+        "ci_high": 222.91966490299825,
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "ece": 0.10950574690668693,
-      "signed_calibration_error": -0.10950574690668695,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 6.768538204245401
+      "ece": 0.11056425480860593,
+      "signed_calibration_error": -0.11056425480860593,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 6.8870230766841285
     },
     "random@T3": {
       "agent": "random",
@@ -2107,73 +2051,65 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.02616200914363638,
-        "ci_low": 0.02234693957772341,
-        "ci_high": 0.029413177237247935,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.10599389963794888,
-        "ci_low": 0.1041398749604642,
-        "ci_high": 0.10797643701249383,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.1849992968274018,
-        "ci_low": 0.15930516292300204,
-        "ci_high": 0.20694213372982947,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.1309937550457889,
-        "ci_low": 0.12376408813879602,
-        "ci_high": 0.13874475194636757,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.16443684895833335,
-        "ci_low": 0.16443684895833335,
-        "ci_high": 0.16443684895833335,
+        "value": 0.16679687499999998,
+        "ci_low": 0.16679687499999998,
+        "ci_high": 0.16679687499999998,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 72.71111111111111,
-        "ci_low": 71.14444444444445,
-        "ci_high": 74.61125,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.11377071161812043,
-        "ci_low": 0.1113137958274,
-        "ci_high": 0.11674675095722235,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "time_to_first_detection": {
-        "estimator": "iqm",
-        "value": 38.63333333333334,
-        "ci_low": 26.333055555555557,
-        "ci_high": 53.12277777777778,
-        "n": 15,
-        "ci_stratified_by": "seed"
-      },
-      "ece": 0.16523716034107186,
-      "signed_calibration_error": -0.16523716034107186,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 10.1528073063681
+      "ece": 0.16447717418436344,
+      "signed_calibration_error": -0.16447717418436344,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 10.33053461502619
     },
     "random@T4": {
       "agent": "random",
@@ -2182,73 +2118,65 @@
       "n_runs": 15,
       "detections_per_joule": {
         "estimator": "iqm",
-        "value": 0.023276369098409525,
-        "ci_low": 0.019894788744683135,
-        "ci_high": 0.026195377897701926,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "recall": {
         "estimator": "iqm",
-        "value": 0.09373898364516337,
-        "ci_low": 0.09200520234651724,
-        "ci_high": 0.09565541233113685,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "precision": {
         "estimator": "iqm",
-        "value": 0.16556920760901367,
-        "ci_low": 0.14170833693117485,
-        "ci_high": 0.18519193453867336,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "f1": {
         "estimator": "iqm",
-        "value": 0.11634624289918026,
-        "ci_low": 0.10998102997149775,
-        "ci_high": 0.12315245727819085,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "coverage": {
         "estimator": "iqm",
-        "value": 0.16443684895833335,
-        "ci_low": 0.16443684895833335,
-        "ci_high": 0.16443684895833335,
+        "value": 0.16679687499999998,
+        "ci_low": 0.16679687499999998,
+        "ci_high": 0.16679687499999998,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms": {
         "estimator": "iqm",
-        "value": 74.34444444444445,
-        "ci_low": 72.80000000000001,
-        "ci_high": 76.35555555555555,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
       "false_alarms_per_joule": {
         "estimator": "iqm",
-        "value": 0.11632639117991947,
-        "ci_low": 0.11390470587812336,
-        "ci_high": 0.1194779746215421,
+        "value": 0.0,
+        "ci_low": 0.0,
+        "ci_high": 0.0,
         "n": 15,
         "ci_stratified_by": "seed"
       },
-      "time_to_first_detection": {
-        "estimator": "iqm",
-        "value": 43.300000000000004,
-        "ci_low": 30.23305555555556,
-        "ci_high": 59.550138888888874,
-        "n": 15,
-        "ci_stratified_by": "seed"
-      },
-      "ece": 0.1974574544753542,
-      "signed_calibration_error": -0.19745745447535423,
-      "accuracy": 0.8069815195071866,
-      "reference_temperature": 3.3842691021227007,
-      "effective_divisor": 13.537076408490803
+      "ece": 0.19570985017373432,
+      "signed_calibration_error": -0.19570985017373432,
+      "accuracy": 0.8021902806297057,
+      "reference_temperature": 3.4435115383420642,
+      "effective_divisor": 13.774046153368257
     }
   },
   "conditions": {
@@ -2260,73 +2188,73 @@
         "n_runs": 15,
         "detections_per_joule": {
           "estimator": "iqm",
-          "value": 0.06276641760765828,
-          "ci_low": 0.05541048561073036,
-          "ci_high": 0.0707976172386563,
+          "value": 0.061023907133307395,
+          "ci_low": 0.0530341428965141,
+          "ci_high": 0.06669575945425932,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "recall": {
           "estimator": "iqm",
-          "value": 0.25212605453205345,
-          "ci_low": 0.24168175969918004,
-          "ci_high": 0.2652728984103416,
+          "value": 0.24304560016091903,
+          "ci_low": 0.23659041305262682,
+          "ci_high": 0.24910908496216047,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "precision": {
           "estimator": "iqm",
-          "value": 0.2410093811230204,
-          "ci_low": 0.21626314033085753,
-          "ci_high": 0.26741326406707955,
+          "value": 0.39373643763721833,
+          "ci_low": 0.35503357839937894,
+          "ci_high": 0.4207327585148474,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "f1": {
           "estimator": "iqm",
-          "value": 0.24153700544645285,
-          "ci_low": 0.2303092780162992,
-          "ci_high": 0.2586263955986143,
+          "value": 0.2947191265722127,
+          "ci_low": 0.2847299796834059,
+          "ci_high": 0.3043107949321112,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "coverage": {
           "estimator": "iqm",
-          "value": 0.25689561631944446,
-          "ci_low": 0.25538736979166665,
-          "ci_high": 0.25868069118923614,
+          "value": 0.28116861979166674,
+          "ci_low": 0.2788789876302083,
+          "ci_high": 0.28332817925347226,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "false_alarms": {
           "estimator": "iqm",
-          "value": 123.71666666666667,
-          "ci_low": 121.19430555555556,
-          "ci_high": 126.21111111111112,
+          "value": 57.5611111111111,
+          "ci_low": 56.05,
+          "ci_high": 59.233333333333334,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "false_alarms_per_joule": {
           "estimator": "iqm",
-          "value": 0.1935992241018607,
-          "ci_low": 0.1896526611229921,
-          "ci_high": 0.19750409482436496,
+          "value": 0.09007112855993221,
+          "ci_low": 0.0877072846702691,
+          "ci_high": 0.09268051075788608,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "time_to_first_detection": {
           "estimator": "iqm",
-          "value": 13.233333333333333,
-          "ci_low": 9.933333333333334,
-          "ci_high": 17.44458333333333,
+          "value": 18.544444444444444,
+          "ci_low": 14.049999999999999,
+          "ci_high": 24.050277777777776,
           "n": 15,
           "ci_stratified_by": "seed"
         },
-        "ece": 0.12769433434735816,
-        "signed_calibration_error": 0.12493979267612691,
-        "accuracy": 0.8069815195071866,
-        "reference_temperature": 0.9948652296372827,
-        "effective_divisor": 0.9948652296372827
+        "ece": 0.133921672919374,
+        "signed_calibration_error": 0.12468077814921455,
+        "accuracy": 0.8021902806297057,
+        "reference_temperature": 0.9962554614708714,
+        "effective_divisor": 0.9962554614708714
       },
       "lawnmower": {
         "agent": "lawnmower",
@@ -2335,33 +2263,33 @@
         "n_runs": 15,
         "detections_per_joule": {
           "estimator": "iqm",
-          "value": 0.09216617933723129,
-          "ci_low": 0.07873829539125533,
-          "ci_high": 0.10213032581453557,
+          "value": 0.06960978835978784,
+          "ci_low": 0.06058549150654369,
+          "ci_high": 0.07498781676413199,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "recall": {
           "estimator": "iqm",
-          "value": 0.3603617248662112,
-          "ci_low": 0.3548519411285594,
-          "ci_high": 0.3648821766619493,
+          "value": 0.2754861503833936,
+          "ci_low": 0.266672244944375,
+          "ci_high": 0.2832345733231938,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "precision": {
           "estimator": "iqm",
-          "value": 0.30735518718264015,
-          "ci_low": 0.26977773747436823,
-          "ci_high": 0.33602334731274286,
+          "value": 0.40698081166608596,
+          "ci_low": 0.3684952990375524,
+          "ci_high": 0.4287642973392632,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "f1": {
           "estimator": "iqm",
-          "value": 0.32778328371722076,
-          "ci_low": 0.3038834791808492,
-          "ci_high": 0.3462080256829999,
+          "value": 0.3227065685419219,
+          "ci_low": 0.3115875160172694,
+          "ci_high": 0.33158018782040405,
           "n": 15,
           "ci_stratified_by": "seed"
         },
@@ -2375,33 +2303,33 @@
         },
         "false_alarms": {
           "estimator": "iqm",
-          "value": 129.65555555555557,
-          "ci_low": 126.75541666666666,
-          "ci_high": 133.29444444444445,
+          "value": 62.099999999999994,
+          "ci_low": 61.42777777777778,
+          "ci_high": 63.583333333333336,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "false_alarms_per_joule": {
           "estimator": "iqm",
-          "value": 0.20309454191032986,
-          "ci_low": 0.19855171783625583,
-          "ci_high": 0.20879455583402795,
+          "value": 0.09727443609022483,
+          "ci_low": 0.09622145641882413,
+          "ci_high": 0.0995979532163735,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "time_to_first_detection": {
           "estimator": "iqm",
-          "value": 9.794444444444444,
-          "ci_low": 7.577777777777778,
-          "ci_high": 13.400138888888886,
+          "value": 16.105555555555558,
+          "ci_low": 11.183333333333332,
+          "ci_high": 21.766666666666666,
           "n": 15,
           "ci_stratified_by": "seed"
         },
-        "ece": 0.12769433434735816,
-        "signed_calibration_error": 0.12493979267612691,
-        "accuracy": 0.8069815195071866,
-        "reference_temperature": 0.9948652296372827,
-        "effective_divisor": 0.9948652296372827
+        "ece": 0.133921672919374,
+        "signed_calibration_error": 0.12468077814921455,
+        "accuracy": 0.8021902806297057,
+        "reference_temperature": 0.9962554614708714,
+        "effective_divisor": 0.9962554614708714
       },
       "oracle": {
         "agent": "oracle",
@@ -2410,73 +2338,73 @@
         "n_runs": 15,
         "detections_per_joule": {
           "estimator": "iqm",
-          "value": 0.25053924754290907,
-          "ci_low": 0.2151778051013561,
-          "ci_high": 0.2719376162804442,
+          "value": 0.2149128806115945,
+          "ci_low": 0.19889401143609592,
+          "ci_high": 0.22382119089820124,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "recall": {
           "estimator": "iqm",
-          "value": 0.9905141690049655,
-          "ci_low": 0.9815618560028029,
-          "ci_high": 0.9975834144986284,
+          "value": 0.892682240706692,
+          "ci_low": 0.8478487580291053,
+          "ci_high": 0.9474237082023226,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "precision": {
           "estimator": "iqm",
-          "value": 0.771047573762844,
-          "ci_low": 0.7631510056035866,
-          "ci_high": 0.7798652024566388,
+          "value": 0.8634778172493289,
+          "ci_low": 0.8563975509184721,
+          "ci_high": 0.87125628569972,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "f1": {
           "estimator": "iqm",
-          "value": 0.8658559059483795,
-          "ci_low": 0.8568286623256002,
-          "ci_high": 0.873336669717641,
+          "value": 0.8744425849195724,
+          "ci_low": 0.8489272866705527,
+          "ci_high": 0.9000860551601216,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "coverage": {
           "estimator": "iqm",
-          "value": 0.26295572916666665,
-          "ci_low": 0.22804050021701394,
-          "ci_high": 0.2899251302083333,
+          "value": 0.23428819444444443,
+          "ci_low": 0.2188259548611111,
+          "ci_high": 0.24630533854166664,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "false_alarms": {
           "estimator": "iqm",
-          "value": 44.77777777777778,
-          "ci_low": 39.05555555555556,
-          "ci_high": 50.86125,
+          "value": 20.377777777777776,
+          "ci_low": 19.283333333333335,
+          "ci_high": 21.938888888888886,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "false_alarms_per_joule": {
           "estimator": "iqm",
-          "value": 0.07010970587681781,
-          "ci_low": 0.06115025748417365,
-          "ci_high": 0.07961576207780709,
+          "value": 0.03189894544535413,
+          "ci_low": 0.030188307479008643,
+          "ci_high": 0.03434201343452241,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "time_to_first_detection": {
           "estimator": "iqm",
-          "value": 1.6833333333333333,
-          "ci_low": 1.4611111111111112,
-          "ci_high": 1.8777777777777775,
+          "value": 2.677777777777778,
+          "ci_low": 2.2777777777777777,
+          "ci_high": 3.105555555555555,
           "n": 15,
           "ci_stratified_by": "seed"
         },
-        "ece": 0.12769433434735816,
-        "signed_calibration_error": 0.12493979267612691,
-        "accuracy": 0.8069815195071866,
-        "reference_temperature": 0.9948652296372827,
-        "effective_divisor": 0.9948652296372827
+        "ece": 0.133921672919374,
+        "signed_calibration_error": 0.12468077814921455,
+        "accuracy": 0.8021902806297057,
+        "reference_temperature": 0.9962554614708714,
+        "effective_divisor": 0.9962554614708714
       },
       "ppo": {
         "agent": "ppo",
@@ -2485,73 +2413,73 @@
         "n_runs": 45,
         "detections_per_joule": {
           "estimator": "iqm",
-          "value": 0.08113610195007549,
-          "ci_low": 0.07537173093651695,
-          "ci_high": 0.08530681859548776,
+          "value": 0.06320413932574279,
+          "ci_low": 0.0593806465363346,
+          "ci_high": 0.0657316715975331,
           "n": 45,
           "ci_stratified_by": "seed"
         },
         "recall": {
           "estimator": "iqm",
-          "value": 0.32000572742165395,
-          "ci_low": 0.3143887533456069,
-          "ci_high": 0.32532792316932396,
+          "value": 0.2535435188888117,
+          "ci_low": 0.24856944995262542,
+          "ci_high": 0.25883889347411476,
           "n": 45,
           "ci_stratified_by": "seed"
         },
         "precision": {
           "estimator": "iqm",
-          "value": 0.3225980425193584,
-          "ci_low": 0.3031557811791472,
-          "ci_high": 0.3365765727068796,
+          "value": 0.4223775686759319,
+          "ci_low": 0.40339730535079593,
+          "ci_high": 0.4340574384881876,
           "n": 45,
           "ci_stratified_by": "seed"
         },
         "f1": {
           "estimator": "iqm",
-          "value": 0.3139519883326268,
-          "ci_low": 0.30665944367131903,
-          "ci_high": 0.31969252475114346,
+          "value": 0.31025120937401945,
+          "ci_low": 0.3057874080290334,
+          "ci_high": 0.31474064562225745,
           "n": 45,
           "ci_stratified_by": "seed"
         },
         "coverage": {
           "estimator": "iqm",
-          "value": 0.28195057744565216,
-          "ci_low": 0.2788404381793478,
-          "ci_high": 0.2854216202445652,
+          "value": 0.2703422214673913,
+          "ci_low": 0.26819160793138586,
+          "ci_high": 0.27233355978260865,
           "n": 45,
           "ci_stratified_by": "seed"
         },
         "false_alarms": {
           "estimator": "iqm",
-          "value": 108.24347826086958,
-          "ci_low": 106.70652173913044,
-          "ci_high": 109.61961956521738,
+          "value": 53.73478260869565,
+          "ci_low": 53.008695652173905,
+          "ci_high": 54.560869565217395,
           "n": 45,
           "ci_stratified_by": "seed"
         },
         "false_alarms_per_joule": {
           "estimator": "iqm",
-          "value": 0.16938814521362694,
-          "ci_low": 0.16698389482127696,
-          "ci_high": 0.17154177595354528,
+          "value": 0.08408912656312903,
+          "ci_low": 0.08295040511994567,
+          "ci_high": 0.08538431100859042,
           "n": 45,
           "ci_stratified_by": "seed"
         },
         "time_to_first_detection": {
           "estimator": "iqm",
-          "value": 10.326086956521738,
-          "ci_low": 8.480434782608695,
-          "ci_high": 12.76961956521739,
+          "value": 15.576086956521738,
+          "ci_low": 12.93032608695652,
+          "ci_high": 18.17608695652174,
           "n": 45,
           "ci_stratified_by": "seed"
         },
-        "ece": 0.12769433434735808,
-        "signed_calibration_error": 0.12493979267612693,
-        "accuracy": 0.8069815195071871,
-        "reference_temperature": 0.9948652296372831,
-        "effective_divisor": 0.9948652296372831
+        "ece": 0.1339216729193741,
+        "signed_calibration_error": 0.1246807781492146,
+        "accuracy": 0.8021902806297052,
+        "reference_temperature": 0.9962554614708714,
+        "effective_divisor": 0.9962554614708714
       },
       "random": {
         "agent": "random",
@@ -2560,73 +2488,73 @@
         "n_runs": 15,
         "detections_per_joule": {
           "estimator": "iqm",
-          "value": 0.039565164654894076,
-          "ci_low": 0.03382023815563657,
-          "ci_high": 0.04401816905793397,
+          "value": 0.03531459368287457,
+          "ci_low": 0.031045069997671978,
+          "ci_high": 0.03848515243487835,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "recall": {
           "estimator": "iqm",
-          "value": 0.15870361947048225,
-          "ci_low": 0.156760347753129,
-          "ci_high": 0.16044377974876708,
+          "value": 0.1404530443776833,
+          "ci_low": 0.13550115923460745,
+          "ci_high": 0.1465995176578501,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "precision": {
           "estimator": "iqm",
-          "value": 0.23828101194582313,
-          "ci_low": 0.20658518399537298,
-          "ci_high": 0.2626162355432657,
+          "value": 0.3675269694637565,
+          "ci_low": 0.331695979574941,
+          "ci_high": 0.3958320948106493,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "f1": {
           "estimator": "iqm",
-          "value": 0.18575483569026469,
-          "ci_low": 0.17518857861639625,
-          "ci_high": 0.19532388791296346,
+          "value": 0.199120722578347,
+          "ci_low": 0.19336882129987684,
+          "ci_high": 0.206410725378006,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "coverage": {
           "estimator": "iqm",
-          "value": 0.16443684895833335,
-          "ci_low": 0.16443684895833335,
-          "ci_high": 0.16443684895833335,
+          "value": 0.16679687499999998,
+          "ci_low": 0.16679687499999998,
+          "ci_high": 0.16679687499999998,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "false_alarms": {
           "estimator": "iqm",
-          "value": 78.41111111111111,
-          "ci_low": 76.96666666666665,
-          "ci_high": 80.35,
+          "value": 36.150000000000006,
+          "ci_low": 35.33888888888889,
+          "ci_high": 37.02222222222222,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "false_alarms_per_joule": {
           "estimator": "iqm",
-          "value": 0.12268872697502202,
-          "ci_low": 0.12042893240830632,
-          "ci_high": 0.12572712393021687,
+          "value": 0.05657503659486082,
+          "ci_low": 0.05530552911195896,
+          "ci_high": 0.05793948466286849,
           "n": 15,
           "ci_stratified_by": "seed"
         },
         "time_to_first_detection": {
           "estimator": "iqm",
-          "value": 22.855555555555558,
-          "ci_low": 14.827777777777776,
-          "ci_high": 32.17236111111111,
+          "value": 31.11111111111111,
+          "ci_low": 20.783194444444444,
+          "ci_high": 40.11666666666666,
           "n": 15,
           "ci_stratified_by": "seed"
         },
-        "ece": 0.12769433434735816,
-        "signed_calibration_error": 0.12493979267612691,
-        "accuracy": 0.8069815195071866,
-        "reference_temperature": 0.9948652296372827,
-        "effective_divisor": 0.9948652296372827
+        "ece": 0.133921672919374,
+        "signed_calibration_error": 0.12468077814921455,
+        "accuracy": 0.8021902806297057,
+        "reference_temperature": 0.9962554614708714,
+        "effective_divisor": 0.9962554614708714
       }
     }
   },
@@ -2652,48 +2580,48 @@
       "high": 4.0,
       "agents": {
         "greedy_entropy": {
-          "T0.3": 0.06237224097683033,
-          "T4": 0.04162033555138312,
-          "ratio": 1.498600147032154,
-          "probability_of_improvement": 0.8844444444444445,
-          "ci_low": 1.2336666120827395,
-          "ci_high": 1.8347753318095072,
+          "T0.3": 0.062047670591106115,
+          "T4": 0.0,
+          "ratio": null,
+          "probability_of_improvement": 1.0,
+          "ci_low": NaN,
+          "ci_high": NaN,
           "ci_stratified_by": "seed"
         },
         "lawnmower": {
-          "T0.3": 0.09216617933723129,
-          "T4": 0.004977722082985203,
-          "ratio": 18.515734265734267,
+          "T0.3": 0.06913986354775777,
+          "T4": 0.0,
+          "ratio": null,
           "probability_of_improvement": 1.0,
-          "ci_low": 14.999999999999998,
-          "ci_high": 23.091910066006598,
+          "ci_low": NaN,
+          "ci_high": NaN,
           "ci_stratified_by": "seed"
         },
         "oracle": {
-          "T0.3": 0.25053549126670405,
-          "T4": 0.18069944738514418,
-          "ratio": 1.3864762449035652,
-          "probability_of_improvement": 0.9066666666666666,
-          "ci_low": 1.1946237830759687,
-          "ci_high": 1.5155290441096465,
+          "T0.3": 0.21371113355197377,
+          "T4": 0.0,
+          "ratio": null,
+          "probability_of_improvement": 1.0,
+          "ci_low": NaN,
+          "ci_high": NaN,
           "ci_stratified_by": "seed"
         },
         "ppo": {
-          "T0.3": 0.08013695580512567,
-          "T4": 0.03610175402540681,
-          "ratio": 2.219752418365292,
+          "T0.3": 0.06396692985408463,
+          "T4": 0.0,
+          "ratio": null,
           "probability_of_improvement": 1.0,
-          "ci_low": 2.01538282721416,
-          "ci_high": 2.4495835442942027,
+          "ci_low": NaN,
+          "ci_high": NaN,
           "ci_stratified_by": "seed"
         },
         "random": {
-          "T0.3": 0.039565164654894076,
-          "T4": 0.023276369098409525,
-          "ratio": 1.6997996761272172,
-          "probability_of_improvement": 0.9333333333333333,
-          "ci_low": 1.3949816952697653,
-          "ci_high": 2.0549297434083784,
+          "T0.3": 0.03512341830925854,
+          "T4": 0.0,
+          "ratio": null,
+          "probability_of_improvement": 1.0,
+          "ci_low": NaN,
+          "ci_high": NaN,
           "ci_stratified_by": "seed"
         }
       }
@@ -2703,48 +2631,48 @@
       "high": 1.0,
       "agents": {
         "greedy_entropy": {
-          "T0.3": 0.06237224097683033,
-          "T1": 0.04477910416409601,
-          "ratio": 1.3928871990887335,
-          "probability_of_improvement": 0.8222222222222222,
-          "ci_low": 1.1470144000506792,
-          "ci_high": 1.7471533011431957,
+          "T0.3": 0.062047670591106115,
+          "T1": 0.036063799019704884,
+          "ratio": 1.7204973485240398,
+          "probability_of_improvement": 0.9555555555555556,
+          "ci_low": 1.4419323405714606,
+          "ci_high": 2.024976214716789,
           "ci_stratified_by": "seed"
         },
         "lawnmower": {
-          "T0.3": 0.09216617933723129,
-          "T1": 0.07735484544695014,
-          "ratio": 1.1914726065924177,
-          "probability_of_improvement": 0.7333333333333333,
-          "ci_low": 0.982902535396773,
-          "ci_high": 1.4464056369373732,
+          "T0.3": 0.06913986354775777,
+          "T1": 0.01161758563074344,
+          "ratio": 5.95131086142322,
+          "probability_of_improvement": 1.0,
+          "ci_low": 4.993047991765321,
+          "ci_high": 7.028585702390865,
           "ci_stratified_by": "seed"
         },
         "oracle": {
-          "T0.3": 0.25053549126670405,
-          "T1": 0.24347372729399686,
-          "ratio": 1.0290042135190218,
-          "probability_of_improvement": 0.6355555555555555,
-          "ci_low": 0.8686632646902833,
-          "ci_high": 1.2048469495476155,
+          "T0.3": 0.21371113355197377,
+          "T1": 0.08242993273362803,
+          "ratio": 2.592639912039967,
+          "probability_of_improvement": 1.0,
+          "ci_low": 2.4099583230712565,
+          "ci_high": 2.6957228299347475,
           "ci_stratified_by": "seed"
         },
         "ppo": {
-          "T0.3": 0.08013695580512567,
-          "T1": 0.06949835510638418,
-          "ratio": 1.1530770143042453,
-          "probability_of_improvement": 0.7550617283950617,
-          "ci_low": 1.0477716075618762,
-          "ci_high": 1.2715227202379213,
+          "T0.3": 0.06396692985408463,
+          "T1": 0.04111174992268934,
+          "ratio": 1.5559281707632115,
+          "probability_of_improvement": 0.9841975308641975,
+          "ci_low": 1.446374046965406,
+          "ci_high": 1.6531234780814614,
           "ci_stratified_by": "seed"
         },
         "random": {
-          "T0.3": 0.039565164654894076,
-          "T1": 0.03692288236383578,
-          "ratio": 1.0715621891330533,
-          "probability_of_improvement": 0.5955555555555555,
-          "ci_low": 0.8844178029831502,
-          "ci_high": 1.2975686154792287,
+          "T0.3": 0.03512341830925854,
+          "T1": 0.014553137139512765,
+          "ratio": 2.4134602713181375,
+          "probability_of_improvement": 1.0,
+          "ci_low": 2.0841360432550387,
+          "ci_high": 2.7853778025564924,
           "ci_stratified_by": "seed"
         }
       }
@@ -2754,48 +2682,48 @@
       "high": 4.0,
       "agents": {
         "greedy_entropy": {
-          "T1": 0.04477910416409601,
-          "T4": 0.04162033555138312,
-          "ratio": 1.0758948377245343,
-          "probability_of_improvement": 0.6044444444444445,
-          "ci_low": 0.8636936740946183,
-          "ci_high": 1.3055299977174442,
+          "T1": 0.036063799019704884,
+          "T4": 0.0,
+          "ratio": null,
+          "probability_of_improvement": 1.0,
+          "ci_low": NaN,
+          "ci_high": NaN,
           "ci_stratified_by": "seed"
         },
         "lawnmower": {
-          "T1": 0.07735484544695014,
-          "T4": 0.004977722082985203,
-          "ratio": 15.540209790209792,
+          "T1": 0.01161758563074344,
+          "T4": 0.0,
+          "ratio": null,
           "probability_of_improvement": 1.0,
-          "ci_low": 12.535384615384615,
-          "ci_high": 19.394656704017716,
+          "ci_low": NaN,
+          "ci_high": NaN,
           "ci_stratified_by": "seed"
         },
         "oracle": {
-          "T1": 0.24347372729399686,
-          "T4": 0.18069944738514418,
-          "ratio": 1.347396081267781,
-          "probability_of_improvement": 0.9066666666666666,
-          "ci_low": 1.1794299582420837,
-          "ci_high": 1.456596806745664,
+          "T1": 0.08242993273362803,
+          "T4": 0.0,
+          "ratio": null,
+          "probability_of_improvement": 1.0,
+          "ci_low": NaN,
+          "ci_high": NaN,
           "ci_stratified_by": "seed"
         },
         "ppo": {
-          "T1": 0.06949835510638418,
-          "T4": 0.03610175402540681,
-          "ratio": 1.9250686561510093,
+          "T1": 0.04111174992268934,
+          "T4": 0.0,
+          "ratio": null,
           "probability_of_improvement": 1.0,
-          "ci_low": 1.7383796008814776,
-          "ci_high": 2.13098775066873,
+          "ci_low": NaN,
+          "ci_high": NaN,
           "ci_stratified_by": "seed"
         },
         "random": {
-          "T1": 0.03692288236383578,
-          "T4": 0.023276369098409525,
-          "ratio": 1.5862818727324066,
-          "probability_of_improvement": 0.8933333333333333,
-          "ci_low": 1.3010786129210234,
-          "ci_high": 1.9190079063178371,
+          "T1": 0.014553137139512765,
+          "T4": 0.0,
+          "ratio": null,
+          "probability_of_improvement": 1.0,
+          "ci_low": NaN,
+          "ci_high": NaN,
           "ci_stratified_by": "seed"
         }
       }
@@ -2805,158 +2733,161 @@
     "T0.3": [
       {
         "agent": "oracle",
-        "detections_per_joule": 0.25053549126670405
+        "detections_per_joule": 0.21371113355197377
       },
       {
         "agent": "lawnmower",
-        "detections_per_joule": 0.09216617933723129
+        "detections_per_joule": 0.06913986354775777
       },
       {
         "agent": "ppo",
-        "detections_per_joule": 0.08013695580512567
+        "detections_per_joule": 0.06396692985408463
       },
       {
         "agent": "greedy_entropy",
-        "detections_per_joule": 0.06237224097683033
+        "detections_per_joule": 0.062047670591106115
       },
       {
         "agent": "random",
-        "detections_per_joule": 0.039565164654894076
+        "detections_per_joule": 0.03512341830925854
       }
     ],
     "T0.5": [
       {
         "agent": "oracle",
-        "detections_per_joule": 0.2488688907092588
-      },
-      {
-        "agent": "lawnmower",
-        "detections_per_joule": 0.08793685602896065
+        "detections_per_joule": 0.1768794637603326
       },
       {
         "agent": "ppo",
-        "detections_per_joule": 0.07662200508333307
+        "detections_per_joule": 0.056560195051742077
+      },
+      {
+        "agent": "lawnmower",
+        "detections_per_joule": 0.05328425229740979
       },
       {
         "agent": "greedy_entropy",
-        "detections_per_joule": 0.05438724433834218
+        "detections_per_joule": 0.04838502282530134
       },
       {
         "agent": "random",
-        "detections_per_joule": 0.038739509716495125
+        "detections_per_joule": 0.03002829408505783
       }
     ],
     "T1": [
       {
         "agent": "oracle",
-        "detections_per_joule": 0.24347372729399686
-      },
-      {
-        "agent": "lawnmower",
-        "detections_per_joule": 0.07735484544695014
+        "detections_per_joule": 0.08242993273362803
       },
       {
         "agent": "ppo",
-        "detections_per_joule": 0.06949835510638418
+        "detections_per_joule": 0.04111174992268934
       },
       {
         "agent": "greedy_entropy",
-        "detections_per_joule": 0.04477910416409601
+        "detections_per_joule": 0.036063799019704884
       },
       {
         "agent": "random",
-        "detections_per_joule": 0.03692288236383578
+        "detections_per_joule": 0.014553137139512765
+      },
+      {
+        "agent": "lawnmower",
+        "detections_per_joule": 0.01161758563074344
       }
     ],
     "T2": [
       {
-        "agent": "oracle",
-        "detections_per_joule": 0.218245474499968
-      },
-      {
         "agent": "ppo",
-        "detections_per_joule": 0.053911117115507015
-      },
-      {
-        "agent": "lawnmower",
-        "detections_per_joule": 0.047410192147033896
+        "detections_per_joule": 0.00787569995634155
       },
       {
         "agent": "greedy_entropy",
-        "detections_per_joule": 0.04018103765211832
+        "detections_per_joule": 0.00558102423106415
+      },
+      {
+        "agent": "oracle",
+        "detections_per_joule": 0.004261530443700066
       },
       {
         "agent": "random",
-        "detections_per_joule": 0.03075132526088661
+        "detections_per_joule": 0.0007042327661486012
+      },
+      {
+        "agent": "lawnmower",
+        "detections_per_joule": 0.0
       }
     ],
     "T3": [
       {
-        "agent": "oracle",
-        "detections_per_joule": 0.19369611321250288
-      },
-      {
-        "agent": "ppo",
-        "detections_per_joule": 0.04300419049353625
-      },
-      {
         "agent": "greedy_entropy",
-        "detections_per_joule": 0.04158367664583189
-      },
-      {
-        "agent": "random",
-        "detections_per_joule": 0.02616200914363638
+        "detections_per_joule": 1.738038725828644e-05
       },
       {
         "agent": "lawnmower",
-        "detections_per_joule": 0.020215469228626975
+        "detections_per_joule": 0.0
+      },
+      {
+        "agent": "random",
+        "detections_per_joule": 0.0
+      },
+      {
+        "agent": "ppo",
+        "detections_per_joule": 0.0
+      },
+      {
+        "agent": "oracle",
+        "detections_per_joule": 0.0
       }
     ],
     "T4": [
       {
-        "agent": "oracle",
-        "detections_per_joule": 0.18069944738514418
-      },
-      {
-        "agent": "greedy_entropy",
-        "detections_per_joule": 0.04162033555138312
-      },
-      {
-        "agent": "ppo",
-        "detections_per_joule": 0.03610175402540681
+        "agent": "lawnmower",
+        "detections_per_joule": 0.0
       },
       {
         "agent": "random",
-        "detections_per_joule": 0.023276369098409525
+        "detections_per_joule": 0.0
       },
       {
-        "agent": "lawnmower",
-        "detections_per_joule": 0.004977722082985203
+        "agent": "greedy_entropy",
+        "detections_per_joule": 0.0
+      },
+      {
+        "agent": "ppo",
+        "detections_per_joule": 0.0
+      },
+      {
+        "agent": "oracle",
+        "detections_per_joule": 0.0
       }
     ]
   },
   "n_rows": 735,
-  "source_csv": "results/sweep_results.csv",
+  "source_csv": "/kaggle/working/results/sweep_results.csv",
   "estimator": "iqm + stratified bootstrap (Agarwal et al. 2021)",
   "environment": {
     "0.75": {
-      "morisita_mean": 1.6128218393270868,
-      "morisita_sd": 0.2801905348666253,
-      "prevalence_mean": 0.11806640625,
-      "n_seeds": 30
+      "morisita_mean": 2.6118208774475993,
+      "morisita_sd": 0.5114905848564443,
+      "prevalence_mean": 0.1169921875,
+      "n_seeds": 30,
+      "quadrat": 4
     },
     "1.5": {
-      "morisita_mean": 1.4799145637295426,
-      "morisita_sd": 0.21533533557274873,
-      "prevalence_mean": 0.16998697916666666,
-      "n_seeds": 30
+      "morisita_mean": 2.081484789479403,
+      "morisita_sd": 0.8127214663758715,
+      "prevalence_mean": 0.16689453125,
+      "n_seeds": 30,
+      "quadrat": 4
     },
     "3": {
-      "morisita_mean": 1.2840657971334428,
-      "morisita_sd": 0.12850908656122648,
-      "prevalence_mean": 0.18330078125,
-      "n_seeds": 30
+      "morisita_mean": 1.3497580662067141,
+      "morisita_sd": 0.24196365367028239,
+      "prevalence_mean": 0.17233072916666667,
+      "n_seeds": 30,
+      "quadrat": 4
     }
   },
-  "run_id": "r2026-11-13"
+  "run_id": "r2026-12-08"
 }

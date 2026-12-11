@@ -1,18 +1,22 @@
 {
   "experiment": "04_sweep",
-  "run_id": "r2026-11-13",
-  "timestamp": "2026-11-13T13:41:26+00:00",
-  "git_commit": "fe6b33d4179506a0ba576b122b722dabb7cd5e47",
+  "run_id": "r2026-12-08",
+  "timestamp": "2026-12-09T17:07:25+00:00",
+  "git_commit": "91c82468948c0ba63c426061b07b682f08ddf1da",
   "pool_split": "shift_eval",
   "reference_condition": "shift_fitted",
   "named_conditions": [
     "lab_fitted"
   ],
   "reference_temperatures": {
-    "shift_fitted": 3.3842691021227007,
-    "lab_fitted": 0.994865229637283
+    "shift_fitted": 3.4435115383420634,
+    "lab_fitted": 0.9962554614708711
   },
-  "perception_checkpoint_sha256": "03b3b6d2c018c72eb78b96babf1c7fbfdec7fc7eded28678c97a089a0421b5e5",
+  "calibration_prevalences": {
+    "shift_fitted": 0.7186858316221766,
+    "lab_fitted": 0.7256876227897839
+  },
+  "perception_checkpoint_sha256": "4624169ad00d298d3acf2cd1ab5d3a539c555b2fdf71a5fdb63bf505be5a68dd",
   "ppo_train_seeds": [
     0,
     1,

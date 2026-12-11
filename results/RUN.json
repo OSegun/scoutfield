@@ -1,194 +1,207 @@
 {
-  "run_id": "r2026-11-13",
+  "run_id": "r2026-12-08",
   "store": "https://huggingface.co/datasets/OSegun/scoutfield-artifacts",
-  "store_revision": "a966683c1c7fba5bebb91e981e3c80061e1f260e",
-  "store_run_url": "https://huggingface.co/datasets/OSegun/scoutfield-artifacts/tree/a966683c1c7fba5bebb91e981e3c80061e1f260e/runs/r2026-11-13",
-  "promoted_at": "2026-11-16T17:59:05+00:00",
-  "promoted_by_commit": "1cb3aae658f61e402f23fb498c9c4935a4c44a0f",
+  "store_revision": "3d51e66e08756d434ef13eba1a8922474d8b4a3d",
+  "store_run_url": "https://huggingface.co/datasets/OSegun/scoutfield-artifacts/tree/3d51e66e08756d434ef13eba1a8922474d8b4a3d/runs/r2026-12-08",
+  "promoted_at": "2026-12-09T21:16:22+00:00",
+  "promoted_by_commit": "6225db5441b2d88fa34e24d5aee8e657aa13e8bd",
   "stage_commits": {
-    "01_perception": "193ec3f779f0c3d37ed1c29ce5be160609853751",
-    "02_calibration": "193ec3f779f0c3d37ed1c29ce5be160609853751",
-    "03_ppo": "184c3c56c902cd58bf28911a2c61a919a18d58bd",
-    "04_sweep": "fe6b33d4179506a0ba576b122b722dabb7cd5e47",
-    "05_tau": "fe6b33d4179506a0ba576b122b722dabb7cd5e47",
-    "06_figures": "1cb3aae658f61e402f23fb498c9c4935a4c44a0f",
-    "07_uncertainty": "1cb3aae658f61e402f23fb498c9c4935a4c44a0f",
-    "08_deployment": "cde47de3834d125d29ba2f5c3868568b0104c1a5"
+    "01_perception": "748d7ff1722f7861f99ac4b9071c0a5a7bcf909a",
+    "02_calibration": "748d7ff1722f7861f99ac4b9071c0a5a7bcf909a",
+    "03_ppo": "748d7ff1722f7861f99ac4b9071c0a5a7bcf909a",
+    "04_sweep": "91c82468948c0ba63c426061b07b682f08ddf1da",
+    "05_tau": "91c82468948c0ba63c426061b07b682f08ddf1da",
+    "06_figures": "91c82468948c0ba63c426061b07b682f08ddf1da",
+    "07_uncertainty": "748d7ff1722f7861f99ac4b9071c0a5a7bcf909a",
+    "08_deployment": "91c82468948c0ba63c426061b07b682f08ddf1da",
+    "09_energy": "91c82468948c0ba63c426061b07b682f08ddf1da"
   },
   "files": [
     {
       "path": "results/leakage_report.json",
       "stage": "01_perception",
-      "sha256": "a222bb944279c5cd2f5017d1936448ac9d1dc4c0e402e9345678803c8b514f3e",
-      "store_commit": "b8e33372846b11f6d975df385ecba68a48c54753"
+      "sha256": "376b2c0ac5691ee005652c6097cd1f1baf40d66f5b0c559be1ab272d85e64b03",
+      "store_commit": "76310932560cbf1abb6eacd8997275293cf6b3c2"
     },
     {
       "path": "results/perception_summary.json",
       "stage": "01_perception",
-      "sha256": "1c6fec2dc753c3c093c4239b6bb81bb51d71c225bbd00253ad8a30ebdbf1abb0",
-      "store_commit": "da02ae3f43a25c9516a9038329162415e3589ba9"
+      "sha256": "938d08a337d4a91e53a09c30bdec140c5f58743513d5d0e312f05446c1017a38",
+      "store_commit": "4f79039c5ab8230768effb831887c71259927625"
     },
     {
       "path": "results/calibration_sweep.json",
       "stage": "02_calibration",
-      "sha256": "e396d94103273e3fbc32be4403c482febf7aebf9675443213283eb47c63ac15b",
-      "store_commit": "80c2006d70e60cddb6044954b150c57cd0e22307"
+      "sha256": "ec884f69eda186850dade76d513c129770f4448346175caa4b3a3a9463b3b30f",
+      "store_commit": "688239006785ca91277cbd1f5be12a5d6c686ad8"
     },
     {
       "path": "results/ppo_curve_seed0.json",
       "stage": "03_ppo",
-      "sha256": "4ebfcca67478649059a5f79c5eca8879cedfc331f63ce42898fcf54e73c11b09",
-      "store_commit": "79d36ed183ff8431c33d41f948b32e2d9a160e23"
+      "sha256": "f3a2c909fc6d816fdf37f2b41d58c72fae2b3ca8cbf1dfe73cf2722864820355",
+      "store_commit": "8d9d04b09cc538b921f491bc63f4802403a725fa"
     },
     {
       "path": "results/ppo_curve_seed1.json",
       "stage": "03_ppo",
-      "sha256": "3475b3f10a5c24694e1a40902168803c2e11c95a23ecd7b02d4992f7b30011a0",
-      "store_commit": "6cdbf05fbc76189e7777916225d8a892f81b829d"
+      "sha256": "26a6798ec2336117107123350d58b3e5cde741bbf6c252db446a6a06c6f1afd0",
+      "store_commit": "b8d3c296c42ddb24a799c0d12a502d261592de64"
     },
     {
       "path": "results/ppo_curve_seed2.json",
       "stage": "03_ppo",
-      "sha256": "c4570fcb85d884b3fe24b2f6bd05b080a91547162183975c29e16f80f26c409e",
-      "store_commit": "cbf66bf8871c53c1c0b1b2787a31d71aa267aee0"
+      "sha256": "e89dc2447200c514d14225608bdc587efc1ae19eb80ebcf960c13f51b88570b2",
+      "store_commit": "cca81d071ff70ee5ca57396b8e530e0b1b141088"
     },
     {
       "path": "results/summary.json",
       "stage": "04_sweep",
-      "sha256": "3e6559ff24f07182e8dcd1adb724ed7dc2214ecbe7ae9fac50d0094cdb28b1e8",
-      "store_commit": "9eaf81155587cb6e4fd34adff2bfed2e20b00b7b"
+      "sha256": "2cf68d653a38fda06680d0dc3602427266536170822da2241e97f4479655d27a",
+      "store_commit": "a369e3c00616fd2d3da99b1ea636d41a860b08ea"
     },
     {
       "path": "results/sweep_metadata.json",
       "stage": "04_sweep",
-      "sha256": "dbde2791dc295b46051266e6432454b6893ada444086466cc1e9d3560185c2a5",
-      "store_commit": "9eaf81155587cb6e4fd34adff2bfed2e20b00b7b"
+      "sha256": "1e6aa0d6e4dfa7083249c0ac2eaa8cd36c83129d2cbe7f76008b89ba339b2ac9",
+      "store_commit": "a369e3c00616fd2d3da99b1ea636d41a860b08ea"
     },
     {
       "path": "results/sweep_results.csv",
       "stage": "04_sweep",
-      "sha256": "f3ee6cc678b87f9dd4d1691d6d37bca83df54123173ec8c7faf02a2331103a57",
-      "store_commit": "9eaf81155587cb6e4fd34adff2bfed2e20b00b7b"
+      "sha256": "b3b3e748026b47316a5c919479ffb8aaad33dd775e6ed497798ee83f533d9f82",
+      "store_commit": "a369e3c00616fd2d3da99b1ea636d41a860b08ea"
     },
     {
       "path": "results/tau_sensitivity.csv",
       "stage": "05_tau",
-      "sha256": "05b0db9a9263eddb5acfd5e0817d45aeaba359dc313e88831f9675f6cfc81be9",
-      "store_commit": "c05093b21c03c580315036df1190e89abf680831"
+      "sha256": "f4092ca3fe323af692da866e8cf3434f7ba89d88108c5390f0cb74408a029571",
+      "store_commit": "98df6e7395d96828608cd4d143cf9ea1b6eca18b"
     },
     {
       "path": "results/tau_sensitivity_summary.json",
       "stage": "05_tau",
-      "sha256": "b45165a19f93849c497d1b44cfbb80bdaf16f736af46bc6b6e95cb75f5be622c",
-      "store_commit": "c05093b21c03c580315036df1190e89abf680831"
+      "sha256": "5f64e7d2d6ea6e032378548b85ef3ca0a05a6372588cf4cbd406d6a6a74c8f55",
+      "store_commit": "98df6e7395d96828608cd4d143cf9ea1b6eca18b"
     },
     {
       "path": "figures/Figure10_Temperature_Sweep_Real_Classifier.png",
       "stage": "06_figures",
-      "sha256": "84ad6ac4f99760010e36128b86d63c97a77a48782c19bef2afe23e40e8ec90a4",
-      "store_commit": "d6951aef111e1552921beab0c31b155770c1f68e"
+      "sha256": "03b1eab8cde1384651f0cb4c68ee706de726764ff61dce614b3900149cfa65c0",
+      "store_commit": "4be70b2698fa71374103e07b45d9f09b6635c1e8"
     },
     {
       "path": "figures/Figure11_Coverage_Ceiling_Field32.png",
       "stage": "06_figures",
       "sha256": "1e7b2f93323732ac0548ec12d7d16ce083590b30efb5cbc8bb70e13bee6356e4",
-      "store_commit": "d6951aef111e1552921beab0c31b155770c1f68e"
+      "store_commit": "4be70b2698fa71374103e07b45d9f09b6635c1e8"
     },
     {
       "path": "figures/Figure12_PPO_Learning_Curves.png",
       "stage": "06_figures",
-      "sha256": "ebb9ed608e639103ee0a7ed1d41876cc421dfe710d51247c574edb87eb2cfb86",
-      "store_commit": "d6951aef111e1552921beab0c31b155770c1f68e"
+      "sha256": "8ef6040f25d1fee639438532e9daefc29276cdb4ed278540d8c480d8711fa24e",
+      "store_commit": "4be70b2698fa71374103e07b45d9f09b6635c1e8"
     },
     {
       "path": "figures/Figure13_Detections_Per_Joule_By_Temperature.png",
       "stage": "06_figures",
-      "sha256": "41578d8a3a6c4e265e02a2a1ae18603525c937a487c36f26167bddf4fc66b193",
-      "store_commit": "d6951aef111e1552921beab0c31b155770c1f68e"
+      "sha256": "5904041cf76f113f238d77a89cb7928ba946b7651fd8583cc51a91cdc97f9dad",
+      "store_commit": "4be70b2698fa71374103e07b45d9f09b6635c1e8"
     },
     {
       "path": "figures/Figure14_Tau_Sensitivity_Surface.png",
       "stage": "06_figures",
-      "sha256": "697be4e2883923dfa3440f293704b6dfbd324cb664aaaf576d901a12d8b36693",
-      "store_commit": "9a0ad347dcd203a0c9c94870f770b480033a5854"
+      "sha256": "4cf58de07d1a2fa298c17fec48db75d4051f31d51f8a8ec2be1fcf13a573b847",
+      "store_commit": "4be70b2698fa71374103e07b45d9f09b6635c1e8"
     },
     {
       "path": "figures/Figure15_Regret_Against_Oracle.png",
       "stage": "06_figures",
-      "sha256": "781dbe13ebae7110c9b834203e2fb597ed04b3a6d921fdea225a41bd624eafe9",
-      "store_commit": "d6951aef111e1552921beab0c31b155770c1f68e"
+      "sha256": "5bcf94508073fa9fa7ee56f509bfe5708c4b5940f38f1b6a37665c06d1944105",
+      "store_commit": "4be70b2698fa71374103e07b45d9f09b6635c1e8"
     },
     {
       "path": "figures/Figure16_Uncertainty_Method_Comparison.png",
       "stage": "06_figures",
-      "sha256": "a3d3edd1347368ea8d5cc20b014eb57c5d018f24e29d86c20e48938bda9ad41f",
-      "store_commit": "3d590797b43a544dfe70b72c1ef0f888e3b6918a"
+      "sha256": "d15766765660faf1eff7e16427943b2a3c377678e6759fc8177fd5bf7ff96dff",
+      "store_commit": "4be70b2698fa71374103e07b45d9f09b6635c1e8"
     },
     {
       "path": "figures/Figure9_Perception_Calibration_Under_Shift.png",
       "stage": "06_figures",
-      "sha256": "d4eb9898f8214d207d417560c771b036a6d57ca3eff527a4aa88162610368f00",
-      "store_commit": "d6951aef111e1552921beab0c31b155770c1f68e"
+      "sha256": "400ebcf92de4ce4dca58d8589f79e06f5cb626db66ae98758ca136d2f45fe61e",
+      "store_commit": "4be70b2698fa71374103e07b45d9f09b6635c1e8"
     },
     {
       "path": "results/member1_summary.json",
       "stage": "07_uncertainty",
-      "sha256": "d4b0d3c7edd91148f050d59da8dc6b015b6ebb8d767c45adb42040bb5f2ced4d",
-      "store_commit": "59e170bfcb3cc997850d4e2d3f4140991358f698"
+      "sha256": "43379f77287731a2b98926ca591aa40704be8947289c5caa02d046b3cd51cf1e",
+      "store_commit": "2bb7bfa632bc9f67e397d2c7d78bce56fcb53b73"
     },
     {
       "path": "results/member2_summary.json",
       "stage": "07_uncertainty",
-      "sha256": "af6cec5f919e9823f8519ec5f0bff22b1d808a9bc49e73f2c84a2b2be78f7d2a",
-      "store_commit": "3af0a00434eed52ab817e82df448f502f305bad9"
+      "sha256": "c5a2eb336392b236df446501ece5c9e9f995342bc62d315ba8e3798f16bc3e9b",
+      "store_commit": "dcf5338ec843cb16972c106dd759dc3c13c94496"
     },
     {
       "path": "results/member3_summary.json",
       "stage": "07_uncertainty",
-      "sha256": "313b81b1c66f37d80e49030e15241aba4aa4073c8f80153de9ca493432bde1f8",
-      "store_commit": "85dac59c9aa37dcd8341d2ac39963d37df6c931a"
+      "sha256": "eca0d074043f603f5803e63fa0cf70c8181ab10cf9484ae5c2e574876579ddbc",
+      "store_commit": "fdfd19a44a9f45ed4595e8adacaae3059cd77ee5"
     },
     {
       "path": "results/member4_summary.json",
       "stage": "07_uncertainty",
-      "sha256": "2bb89ebf0a0eb3027b8f015aaecb346b613f11b755705466a5366888ff232096",
-      "store_commit": "c021f127fb273b07c4f016dbfaa0fb04de7eeb2b"
+      "sha256": "3c4c1f5c91e8176cc17d879ccb12025a45336f9e4c7edf53aff2345a67bee846",
+      "store_commit": "5cab2dfca99429c844b559a7402a7a5cccfc82d8"
     },
     {
       "path": "results/uncertainty_comparison.json",
       "stage": "07_uncertainty",
-      "sha256": "11a1ce8cf03bd7f1358e3fc06d2c60c4fd641fcc8f89c41eec942d3ec1c8f760",
-      "store_commit": "08cfe8793031a9886d95f98e77f048c2d71a81a8"
+      "sha256": "da3cae0fe0711eca6ae4523ea7590577ade5e6b0fc3b5819920b629d43d45c4f",
+      "store_commit": "7268083bebdd1525ebd9aa8f2f41642d31aa38c1"
     },
     {
       "path": "results/demo_logit_check.json",
       "stage": "08_deployment",
-      "sha256": "6084a50a80da4f84b67f57707ac5f74a4ab9356047aeae2c1d71846eaff99f18",
-      "store_commit": "041310fddfd7d60459d94c0bb15900b81af6ea83"
+      "sha256": "5ad3a3117cc5c2b8f061e9b22006b663f94f40ed6bda6358aaf722f4bf63fa0d",
+      "store_commit": "e4ffa13be19398403120c0553f4782678ec3e42f"
     },
     {
       "path": "results/demo_samples.json",
       "stage": "08_deployment",
-      "sha256": "7c37691e8035ba65c0a02b8178ccdbf1116d16ac0fe5045ef581c6b39e5a50b5",
-      "store_commit": "0a3067d1ace674749cccc6f03cc8672ef7a52d0f"
+      "sha256": "ed4a45dac6062063186b84e8ba4643bfca3828a0bd70ba4921fcf5b24ba0309c",
+      "store_commit": "b8b3c08dfb69f5abfef1ea446d26bf711dad967f"
     },
     {
       "path": "results/deployment_latency.json",
       "stage": "08_deployment",
-      "sha256": "48b9e41c2170defbf5422b288fa1044aac09e7da7bc15df13b35bb2b2661528b",
-      "store_commit": "20e9efd6592a2edb7f47624886ccc8c062d2bc89"
+      "sha256": "627eb3c4cfcae01b710875823501af34bf4cc0120b09fd9953bf715b3f21f17c",
+      "store_commit": "e6543b0cf5f695a5590f9faef5f7673ba9d72d60"
     },
     {
       "path": "results/export_record.json",
       "stage": "08_deployment",
-      "sha256": "98c24587eb618b03f64459d96d21fcdc2001cd210085f1d364cfc2c97dc4cd67",
-      "store_commit": "0608995f75b3bea6a9ea24c23c960bda5a250471"
+      "sha256": "2cf1b78400a7ff502a7da83eea1b7f87ffa8ead86e9fe9bce666c6365dbab476",
+      "store_commit": "08e036a50d3df836fea24a973abee6cf2ce5aa57"
     },
     {
       "path": "results/policy_export_record.json",
       "stage": "08_deployment",
-      "sha256": "efb69ed1f7da5664c47cebdaa03264d8d79aa3e7e54857673813b1df562368b7",
-      "store_commit": "85105bde7abe538b666987ebec8f0e642f66484d"
+      "sha256": "bd00919d5f5235e90d9c1c29e2f6ab9206eff83c5fb644798857ff2b03429c89",
+      "store_commit": "32ca80b3ba336293d052e8d93a2cc8cdc8ca72e8"
+    },
+    {
+      "path": "results/energy_sensitivity.csv",
+      "stage": "09_energy",
+      "sha256": "699f6be20832de7d5a34150d39b90a6c07aa1cbfd1b0b9d33cffd9417c11071a",
+      "store_commit": "921db27152872927bab11c8cc86de35497e5cced"
+    },
+    {
+      "path": "results/energy_sensitivity_summary.json",
+      "stage": "09_energy",
+      "sha256": "1d406339ec596b39ddc18053b64cfd331ab5ef9b6794a5e0ca4f707cb9f5690a",
+      "store_commit": "921db27152872927bab11c8cc86de35497e5cced"
     }
   ]
 }

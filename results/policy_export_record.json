@@ -1,13 +1,13 @@
 {
-  "run_id": "r2026-11-13",
-  "exported_at": "2026-11-14T15:52:26+00:00",
+  "run_id": "r2026-12-08",
+  "exported_at": "2026-12-09T20:40:18+00:00",
   "checkpoint": {
-    "source": "store runs/r2026-11-13/03_ppo/ppo_seed0.zip",
-    "sha256": "2142b85473e7dfc49ebcf9126ac7a25825a4bfe69d179bc6b14dae40925114c6"
+    "source": "store runs/r2026-12-08/03_ppo/ppo_seed0.zip",
+    "sha256": "bee4a7d2c181dcffa5f64d502b3a26afb538ff3f7f43149bbe455c8e29a49b50"
   },
   "onnx": {
     "file": "policy_ppo_seed0.onnx",
-    "sha256": "c2e202db2f37ede1ad56245ca1564887a18d01ad98badbf736dedc61620ea23c",
+    "sha256": "c651337624bbded059b955317bf6c69d3159e882667ddd5d27a4cf82e09c7076",
     "bytes": 493817,
     "opset": 18,
     "input": {
@@ -29,10 +29,10 @@
     }
   },
   "verification": {
-    "n_observations": 1115,
+    "n_observations": 1122,
     "episodes": 3,
     "actions_identical": true,
-    "max_abs_score_diff": 7.62939453125e-06,
+    "max_abs_score_diff": 1.1444091796875e-05,
     "atol": 0.0001,
     "temperatures": [
       0.3,
@@ -41,7 +41,7 @@
     ],
     "verified_on": "PPO episodes on the shift_eval pool at the shift_fitted reference"
   },
-  "git_commit": "a75747a8120f817433217dc9902ff963c35c5ffe",
+  "git_commit": "91c82468948c0ba63c426061b07b682f08ddf1da",
   "git_dirty": false,
   "versions": {
     "python": "3.13.2",

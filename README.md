@@ -17,7 +17,7 @@ software: see [`docs/PROVENANCE.md`](docs/PROVENANCE.md).
 [![python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-> **Status: complete for run `r2026-11-13`.** Every stage of the pipeline has run end to
+> **Status: complete for run `r2026-12-08`.** Every stage of the pipeline has run end to
 > end, and the results are reported in
 > [`docs/RESULTS.md`](docs/RESULTS.md).
 > The classifier's ONNX latency is measured on a laptop; temperature scaling, MC-dropout
@@ -66,39 +66,44 @@ document is wrong.
 
 ## What this run measured
 
-Run `r2026-11-13`: 735 evaluation runs and a 2610-run τ sweep, on PlantDoc field images
-the classifier was never trained on, with `T` relative to the temperature fitted on field
-images. Detections per joule degrades by the ratios below across three spans of `T`
-(IQM, 95% stratified bootstrap CI). The earlier pilot study's values for the same spans
-are beside them (related work, below).
+Run `r2026-12-08`: 735 evaluation runs, a 2610-run τ sweep and an 1800-run energy-model
+sweep, on PlantDoc field images the classifier was never trained on, with `T` relative
+to the temperature fitted on field images. Detections per energy unit at τ = 0.75 (IQM,
+95% stratified bootstrap CI):
 
-| Planner | Full, `T` 0.3 → 4 | Overconfident, `T` 0.3 → 1 | Underconfident, `T` 1 → 4 |
+| Planner | `T` = 0.3 | `T` = 1 (calibrated) | `T` = 4 |
 | --- | --- | --- | --- |
-| Lawnmower | 18.52 [15.00, 23.09] (pilot 13.41) | 1.19 [0.98, 1.45] (pilot 1.23) | 15.54 [12.54, 19.39] (pilot 10.86) |
-| GreedyEntropy | 1.50 [1.23, 1.83] (pilot 1.84) | 1.39 [1.15, 1.75] (pilot 1.59) | 1.08 [0.86, 1.31] (pilot 1.16) |
-| PPO | 2.22 [2.02, 2.45] | 1.15 [1.05, 1.27] | 1.93 [1.74, 2.13] |
-| Random | 1.70 [1.39, 2.05] | 1.07 [0.88, 1.30] | 1.59 [1.30, 1.92] |
-| Oracle | 1.39 [1.19, 1.52] | 1.03 [0.87, 1.20] | 1.35 [1.18, 1.46] |
+| Oracle | 0.2137 [0.1988, 0.2219] | 0.0824 [0.0818, 0.0832] | 0 |
+| Lawnmower | 0.0691 [0.0602, 0.0745] | 0.0116 [0.0100, 0.0129] | 0 |
+| PPO | 0.0640 [0.0598, 0.0672] | 0.0411 [0.0397, 0.0424] | 0 |
+| GreedyEntropy | 0.0620 [0.0535, 0.0673] | 0.0361 [0.0314, 0.0396] | 0 |
+| Random | 0.0351 [0.0309, 0.0383] | 0.0146 [0.0130, 0.0156] | 0 |
 
-The pilot used a surrogate classifier on a 12 × 12 field, so the spans are matched and
-the magnitudes are not expected to be. All at τ = 0.75; across the τ grid Lawnmower's
-underconfident ratio runs from 1.13 at τ = 0.55 to no detections at all at `T` = 4 for
-τ ≥ 0.85. Of the five predictions registered before the run, four held and one (P5) did
-not; the rules and values are in `docs/RESULTS.md`, section *"5. Pre-registered
-predictions"*.
+The planners' belief update corrects each reported probability for the base rate of the
+images it was calibrated on (Saerens et al., 2002). Under that update a softened
+classifier stops all confirmation: from `T` = 3 no planner calls a single cell, at any τ
+in the grid, so the underconfident degradation ratio has no finite value. On the
+overconfident half (`T` 0.3 → 1) every planner's score falls, Lawnmower's most (5.95
+[4.99, 7.03]) and PPO's least (1.56 [1.45, 1.65]). At the calibrated point PPO scores 3.5
+times Lawnmower's detections per energy unit. Of the five predictions registered before
+the run, one held (P5), two did not (P1, P4) and two cannot be judged by their rules
+because the ratios they compare are not finite; `docs/RESULTS.md`, section *"5.
+Pre-registered predictions"*, has the rules and values. Rankings are the same under all
+five energy models in stage 09, and keeping the energy to fly home costs about 1% of the
+budget.
 
 The classifier's own uncertainty was compared three ways on the same field images. Raw,
 temperature scaling, MC-dropout and a five-member deep ensemble are all overconfident by
-a similar margin (ECE 0.1274, 0.1246 and 0.1178), and each needs a fitted temperature
-near 3.2 to 3.3. With it, MC-dropout (0.0137) and temperature scaling (0.0145) end close
-and the ensemble ends worse (0.0238). MC-dropout's and the ensemble's spread is about
-three times larger on wrong predictions than on right ones. Details in
-`docs/RESULTS.md`, section *"7. Uncertainty methods"*.
+a similar margin (ECE 0.1337, 0.1297 and 0.1155), and each needs a fitted temperature
+between 3.17 and 3.44. With it, the three end within 0.0031 ECE of each other; this is
+one pool of images and not a ranking. MC-dropout's and the ensemble's spread is larger on
+wrong predictions than on right ones. Details in `docs/RESULTS.md`, section *"7.
+Uncertainty methods"*.
 
 **Checkpoints and every intermediate file** (classifier weights, logit pools, PPO
 policies, resume state and the run manifest) are in the public artefact store, pinned to
 the revision the results were taken from:
-[`runs/r2026-11-13`](https://huggingface.co/datasets/OSegun/scoutfield-artifacts/tree/a966683c1c7fba5bebb91e981e3c80061e1f260e/runs/r2026-11-13).
+[`runs/r2026-12-08`](https://huggingface.co/datasets/OSegun/scoutfield-artifacts/tree/3d51e66e08756d434ef13eba1a8922474d8b4a3d/runs/r2026-12-08).
 `results/RUN.json` lists every file promoted into this repository with its SHA-256;
 `docs/REPRODUCING.md` shows how to download the run and check it.
 
@@ -361,7 +366,7 @@ Cite this repository, the release a number appears in, and the run it comes from
   version = {0.2.0},
   url     = {https://github.com/OSegun/scoutfield},
   note    = {Research engineering project, Miva Open University.
-             Supervisor: Dr. Chukwuemeka Odi Agwu. Results: run r2026-11-13
+             Supervisor: Dr. Chukwuemeka Odi Agwu. Results: run r2026-12-08
              in the Hugging Face artefact store}
 }
 ```
@@ -388,6 +393,10 @@ reinforcement learning at the edge of the statistical precipice. *NeurIPS 34*.
 
 Guo, C., Pleiss, G., Sun, Y., & Weinberger, K. Q. (2017). On calibration of modern neural
 networks. *ICML 34*.
+
+Saerens, M., Latinne, P., & Decaestecker, C. (2002). Adjusting the outputs of a
+classifier to new a priori probabilities: A simple procedure. *Neural Computation,
+14*(1), 21–41. https://doi.org/10.1162/089976602753284446
 
 Schulman, J., Wolski, F., Dhariwal, P., Radford, A., & Klimov, O. (2017). Proximal policy
 optimization algorithms. *arXiv:1707.06347*.

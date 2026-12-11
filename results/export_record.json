@@ -1,13 +1,13 @@
 {
-  "run_id": "r2026-11-13",
-  "exported_at": "2026-11-14T13:08:02+00:00",
+  "run_id": "r2026-12-08",
+  "exported_at": "2026-12-09T20:31:28+00:00",
   "checkpoint": {
-    "source": "store runs/r2026-11-13/01_perception/best.pt",
-    "sha256": "03b3b6d2c018c72eb78b96babf1c7fbfdec7fc7eded28678c97a089a0421b5e5"
+    "source": "store runs/r2026-12-08/01_perception/selected.pt",
+    "sha256": "4624169ad00d298d3acf2cd1ab5d3a539c555b2fdf71a5fdb63bf505be5a68dd"
   },
   "onnx": {
     "file": "classifier.onnx",
-    "sha256": "3afde6d9763ec14abf403badd465797ad07ea53f221efbf6fe5f1fe51318cf33",
+    "sha256": "fc3f97e0559252965820db50d880151a4f15b61f00f46e60ab0e1f402adc2692",
     "bytes": 16731923,
     "opset": 18,
     "input": {
@@ -30,13 +30,13 @@
     }
   },
   "verification": {
-    "max_abs_diff": 1.9550323486328125e-05,
+    "max_abs_diff": 1.1920928955078125e-05,
     "n_images": 65,
     "atol": 0.0001,
     "predictions_identical": true,
     "verified_on": "seeded random input (seed 0), batch sizes 1 and 8"
   },
-  "git_commit": "1e0a35e42c70007c773d9053f546f83dae22ad52",
+  "git_commit": "91c82468948c0ba63c426061b07b682f08ddf1da",
   "git_dirty": false,
   "versions": {
     "python": "3.13.2",
