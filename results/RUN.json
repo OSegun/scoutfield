@@ -3,15 +3,14 @@
   "store": "https://huggingface.co/datasets/OSegun/scoutfield-artifacts",
   "store_revision": "3d51e66e08756d434ef13eba1a8922474d8b4a3d",
   "store_run_url": "https://huggingface.co/datasets/OSegun/scoutfield-artifacts/tree/3d51e66e08756d434ef13eba1a8922474d8b4a3d/runs/r2026-12-08",
-  "promoted_at": "2026-12-09T21:16:22+00:00",
-  "promoted_by_commit": "6225db5441b2d88fa34e24d5aee8e657aa13e8bd",
+  "promoted_at": "2026-12-11T22:01:46+00:00",
+  "promoted_by_commit": "93b0e3c8adc3c13e0353a0db54b1dd130f9291e0",
   "stage_commits": {
     "01_perception": "748d7ff1722f7861f99ac4b9071c0a5a7bcf909a",
     "02_calibration": "748d7ff1722f7861f99ac4b9071c0a5a7bcf909a",
     "03_ppo": "748d7ff1722f7861f99ac4b9071c0a5a7bcf909a",
     "04_sweep": "91c82468948c0ba63c426061b07b682f08ddf1da",
     "05_tau": "91c82468948c0ba63c426061b07b682f08ddf1da",
-    "06_figures": "91c82468948c0ba63c426061b07b682f08ddf1da",
     "07_uncertainty": "748d7ff1722f7861f99ac4b9071c0a5a7bcf909a",
     "08_deployment": "91c82468948c0ba63c426061b07b682f08ddf1da",
     "09_energy": "91c82468948c0ba63c426061b07b682f08ddf1da"
@@ -82,54 +81,6 @@
       "stage": "05_tau",
       "sha256": "5f64e7d2d6ea6e032378548b85ef3ca0a05a6372588cf4cbd406d6a6a74c8f55",
       "store_commit": "98df6e7395d96828608cd4d143cf9ea1b6eca18b"
-    },
-    {
-      "path": "figures/Figure10_Temperature_Sweep_Real_Classifier.png",
-      "stage": "06_figures",
-      "sha256": "03b1eab8cde1384651f0cb4c68ee706de726764ff61dce614b3900149cfa65c0",
-      "store_commit": "4be70b2698fa71374103e07b45d9f09b6635c1e8"
-    },
-    {
-      "path": "figures/Figure11_Coverage_Ceiling_Field32.png",
-      "stage": "06_figures",
-      "sha256": "1e7b2f93323732ac0548ec12d7d16ce083590b30efb5cbc8bb70e13bee6356e4",
-      "store_commit": "4be70b2698fa71374103e07b45d9f09b6635c1e8"
-    },
-    {
-      "path": "figures/Figure12_PPO_Learning_Curves.png",
-      "stage": "06_figures",
-      "sha256": "8ef6040f25d1fee639438532e9daefc29276cdb4ed278540d8c480d8711fa24e",
-      "store_commit": "4be70b2698fa71374103e07b45d9f09b6635c1e8"
-    },
-    {
-      "path": "figures/Figure13_Detections_Per_Joule_By_Temperature.png",
-      "stage": "06_figures",
-      "sha256": "5904041cf76f113f238d77a89cb7928ba946b7651fd8583cc51a91cdc97f9dad",
-      "store_commit": "4be70b2698fa71374103e07b45d9f09b6635c1e8"
-    },
-    {
-      "path": "figures/Figure14_Tau_Sensitivity_Surface.png",
-      "stage": "06_figures",
-      "sha256": "4cf58de07d1a2fa298c17fec48db75d4051f31d51f8a8ec2be1fcf13a573b847",
-      "store_commit": "4be70b2698fa71374103e07b45d9f09b6635c1e8"
-    },
-    {
-      "path": "figures/Figure15_Regret_Against_Oracle.png",
-      "stage": "06_figures",
-      "sha256": "5bcf94508073fa9fa7ee56f509bfe5708c4b5940f38f1b6a37665c06d1944105",
-      "store_commit": "4be70b2698fa71374103e07b45d9f09b6635c1e8"
-    },
-    {
-      "path": "figures/Figure16_Uncertainty_Method_Comparison.png",
-      "stage": "06_figures",
-      "sha256": "d15766765660faf1eff7e16427943b2a3c377678e6759fc8177fd5bf7ff96dff",
-      "store_commit": "4be70b2698fa71374103e07b45d9f09b6635c1e8"
-    },
-    {
-      "path": "figures/Figure9_Perception_Calibration_Under_Shift.png",
-      "stage": "06_figures",
-      "sha256": "400ebcf92de4ce4dca58d8589f79e06f5cb626db66ae98758ca136d2f45fe61e",
-      "store_commit": "4be70b2698fa71374103e07b45d9f09b6635c1e8"
     },
     {
       "path": "results/member1_summary.json",

@@ -3,3 +3,6 @@
 *.npz binary
 *.pt binary
 *.zip binary
+# Promoted results are checked byte for byte against the SHA-256 in
+# results/RUN.json, so git stores them exactly as the run wrote them.
+results/** -text
